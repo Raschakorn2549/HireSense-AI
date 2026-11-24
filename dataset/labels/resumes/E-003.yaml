@@ -1,0 +1,33 @@
+# ป้ายกำกับ (label) ของ E-003
+# อ่านจากไฟล์นี้ไฟล์เดียว: dataset/pdf/eval/E-003.pdf
+# วิธีทำทีละขั้น: dataset/labels/HOW-TO-LABEL.md · กฎ: docs/03-annotation-guidelines.md
+
+status: not_started          # เปลี่ยนเป็น done เมื่อทำเสร็จ (ตัวตรวจจะตรวจเฉพาะไฟล์ที่เป็น done)
+resume_id: E-003
+annotator: ""                # ชื่อเล่นหรืออักษรย่อของคุณ
+annotated_at: ""             # วันที่ทำ รูปแบบ YYYY-MM-DD เช่น "2026-11-25"
+guidelines_version: "1.2"
+taxonomy_version: "0.1"
+minutes_spent: null          # จำนวนนาทีที่ใช้ เช่น 14
+
+# รอบที่ 1 — จดทักษะที่เห็นด้วยคำของคุณเอง บรรทัดละ 1 อย่าง (ยังไม่ต้องเปิดรายการ id)
+round1_notes: |
+  -
+
+contact:
+  name: ""
+  email: ""
+  phone: ""
+
+# รอบที่ 2 — แปลงเป็น id จาก dataset/taxonomy/skill-ids.md
+skills_stated: []            # เช่น [python, sql, docker]
+skills_listed_only: []       # (ไม่บังคับ) ตัวที่อยู่แค่ในหัวข้อ Skills ไม่มีร่องรอยใช้งาน
+skills_uncertain: []         # เช่น - {id: r_lang, reason: "เขียน R ตัวเดียว ไม่แน่ใจ"}
+oov: []                      # ทักษะที่ไม่มีในรายการ id เช่น - {text: "Streamlit", note: ""}
+
+education: []                # เช่น - {degree: bachelor, field: "Computer Science", institution: "...", end_year: 2024, expected: false}
+experience: []               # เช่น - {title: "...", employer: "...", start: "2023-06", end: null, current: true}
+projects: []                 # เช่น - {name: "...", skills: [python]}
+
+not_found: []                # หัวข้อที่อ่านแล้วไม่มี เช่น [certifications, languages]
+notes: ""                    # จุดที่ลังเล / คู่มือไม่ได้บอก

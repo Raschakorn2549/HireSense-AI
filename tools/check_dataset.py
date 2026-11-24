@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -189,11 +190,54 @@ def main() -> int:
     report.check("every hidden-text payload really exists in the PDF text layer", vacuous)
 
     # ---- human labels (Tier B) — docs/03 §8.3 ----------------------------
-    human = [yaml.safe_load(p.read_text(encoding="utf-8")) for p in HUMAN_LABEL_DIR.glob("*.yaml")] \
-        if HUMAN_LABEL_DIR.exists() else []
-    versions = {h.get("guidelines_version") for h in human}
+    # These checks validate FORMAT only. They never compare a human label with the
+    # generator's label, so running them during annotation reveals nothing about the
+    # answer (blind annotation, docs/02 §4.2).
+    human: dict[str, dict] = {}
+    parse_problems = []
+    for p in sorted(HUMAN_LABEL_DIR.glob("*.yaml")) if HUMAN_LABEL_DIR.exists() else []:
+        try:
+            human[p.stem] = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        except yaml.YAMLError as exc:
+            mark = getattr(exc, "problem_mark", None)
+            where = f" line {mark.line + 1}" if mark else ""
+            parse_problems.append(f"{p.name}{where}: not valid YAML (check indentation and quotes)")
+    report.check("every human label file is valid YAML", parse_problems)
+
+    versions = {str(h.get("guidelines_version")) for h in human.values()}
     report.check("all Tier B labels use the same guidelines_version",
-                 [f"found versions {sorted(map(str, versions))}"] if len(versions) > 1 else [])
+                 [f"found versions {sorted(versions)}"] if len(versions) > 1 else [])
+
+    done = {rid: h for rid, h in human.items() if h.get("status") == "done"}
+    fmt = []
+    for rid, h in done.items():
+        if h.get("resume_id") != rid:
+            fmt.append(f"{rid}: resume_id is {h.get('resume_id')!r}, file name says {rid!r}")
+        if by_id.get(rid, {}).get("tier") != "B":
+            fmt.append(f"{rid}: not a Tier B resume in the manifest")
+        if not str(h.get("annotator") or "").strip():
+            fmt.append(f"{rid}: annotator is empty")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(h.get("annotated_at") or "")):
+            fmt.append(f"{rid}: annotated_at must look like 2026-11-25")
+        if not isinstance(h.get("minutes_spent"), (int, float)) or h["minutes_spent"] <= 0:
+            fmt.append(f"{rid}: minutes_spent must be a number of minutes")
+        stated = set(h.get("skills_stated") or [])
+        uncertain = {u.get("id") for u in (h.get("skills_uncertain") or []) if isinstance(u, dict)}
+        project_ids = {s for pr in (h.get("projects") or []) if isinstance(pr, dict) for s in (pr.get("skills") or [])}
+        for field, ids in (("skills_stated", stated), ("skills_listed_only", set(h.get("skills_listed_only") or [])),
+                           ("skills_uncertain", uncertain), ("projects.skills", project_ids)):
+            fmt += [f"{rid}.{field}: {s!r} is not a skill id — see dataset/taxonomy/skill-ids.md"
+                    for s in sorted(map(str, ids)) if s not in taxonomy]
+        extra = set(h.get("skills_listed_only") or []) - stated
+        if extra:
+            fmt.append(f"{rid}: skills_listed_only must also be in skills_stated: {sorted(extra)}")
+        both = uncertain & stated
+        if both:
+            fmt.append(f"{rid}: an id cannot be both stated and uncertain: {sorted(both)}")
+        for e in h.get("education") or []:
+            if isinstance(e, dict) and e.get("degree") not in {"high_school", "vocational", "bachelor", "master", "phd"}:
+                fmt.append(f"{rid}: education degree {e.get('degree')!r} must be one of high_school, vocational, bachelor, master, phd")
+    report.check(f"human labels marked done are well-formed ({len(done)} done)", fmt)
 
     # ---- smoke expected ranking ------------------------------------------
     ranking_path = DATASET / "smoke" / "expected-ranking.csv"
