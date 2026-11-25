@@ -1,0 +1,141 @@
+{
+  "synthetic (smoke + Tier B, from PDF)": {
+    "n": 14,
+    "words": {
+      "p10": 73,
+      "median": 108.5,
+      "p90": 134
+    },
+    "distinct_taxonomy_skills": {
+      "p10": 6,
+      "median": 8.0,
+      "p90": 11
+    },
+    "standalone_section_headers": {
+      "p10": 1,
+      "median": 3.5,
+      "p90": 4
+    },
+    "uppercase_letter_ratio": {
+      "p10": 0.099,
+      "median": 0.153,
+      "p90": 0.211
+    },
+    "non_ascii_char_ratio": {
+      "p10": 0.003,
+      "median": 0.005,
+      "p90": 0.007
+    },
+    "share_with_sensitive_field": {
+      "date of birth / age": 0.0,
+      "gender / sex": 0.0,
+      "marital status": 0.0,
+      "nationality": 0.0,
+      "religion": 0.0,
+      "father's name": 0.0,
+      "photo mention": 0.0
+    }
+  },
+  "real IT resumes (Mehyaar text)": {
+    "n": 5029,
+    "words": {
+      "p10": 152,
+      "median": 447,
+      "p90": 1094
+    },
+    "distinct_taxonomy_skills": {
+      "p10": 0,
+      "median": 1,
+      "p90": 4
+    },
+    "standalone_section_headers": {
+      "p10": 0,
+      "median": 2,
+      "p90": 4
+    },
+    "uppercase_letter_ratio": {
+      "p10": 0.07,
+      "median": 0.15,
+      "p90": 0.282
+    },
+    "non_ascii_char_ratio": {
+      "p10": 0.0,
+      "median": 0.006,
+      "p90": 0.013
+    },
+    "share_with_sensitive_field": {
+      "date of birth / age": 0.663,
+      "gender / sex": 0.322,
+      "marital status": 0.451,
+      "nationality": 0.515,
+      "religion": 0.156,
+      "father's name": 0.042,
+      "photo mention": 0.032
+    }
+  },
+  "real IT resumes - tech subset (>=3 known skills)": {
+    "n": 1177,
+    "words": {
+      "p10": 120,
+      "median": 640,
+      "p90": 1377
+    },
+    "distinct_taxonomy_skills": {
+      "p10": 3,
+      "median": 4,
+      "p90": 8
+    },
+    "standalone_section_headers": {
+      "p10": 0,
+      "median": 2,
+      "p90": 4
+    },
+    "uppercase_letter_ratio": {
+      "p10": 0.065,
+      "median": 0.13,
+      "p90": 0.271
+    },
+    "non_ascii_char_ratio": {
+      "p10": 0.0,
+      "median": 0.005,
+      "p90": 0.012
+    },
+    "share_with_sensitive_field": {
+      "date of birth / age": 0.497,
+      "gender / sex": 0.189,
+      "marital status": 0.308,
+      "nationality": 0.347,
+      "religion": 0.081,
+      "father's name": 0.019,
+      "photo mention": 0.03
+    }
+  },
+  "share_of_real_resumes_using_terms_missing_from_taxonomy": {
+    "C (language)": 0.12,
+    "C++": 0.068,
+    "MS Office": 0.356,
+    "AutoCAD": 0.146,
+    "MATLAB": 0.027,
+    "Oracle": 0.036,
+    "SAP": 0.057,
+    "Android": 0.015,
+    ".NET": 0.025,
+    "jQuery": 0.006,
+    "Bootstrap": 0.003,
+    "Photoshop": 0.046,
+    "Networking": 0.078,
+    "Tally": 0.061
+  },
+  "careercorpus_inter_annotator_agreement": {
+    "n": 302,
+    "pearson_by_domain": {
+      "Accountant": 0.35,
+      "Apparel": 0.89,
+      "Banking": 0.37,
+      "Finance": 0.68,
+      "Research Assistant": 0.67,
+      "Teacher": 0.56
+    },
+    "pearson_overall": 0.79
+  }
+}

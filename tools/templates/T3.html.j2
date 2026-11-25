@@ -1,0 +1,72 @@
+{#- T3 — "hanging headings": every section title sits in a narrow LEFT column, its
+    content in the right column. Visually one column, structurally two — another
+    layout that line-by-line extractors interleave. Name in capitals, contact on one
+    line separated by "|", skills separated by "|".
+    For development (Tier A) and smoke — docs/02 §5.1.
+    Identity (name, pronouns, e-mail) appears ONLY in <header>. See docs/01 §11.6. -#}
+{% import "_parts.html.j2" as parts %}
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  @page { size: A4; margin: 16mm 17mm; }
+  body { font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif; font-size: 10.5pt;
+         color: #262626; margin: 0; line-height: 1.38; background: #ffffff; }
+  header { margin-bottom: 14px; }
+  header h1 { margin: 0; font-size: 18pt; letter-spacing: 2px; text-transform: uppercase; }
+  header .pronouns { font-size: 10pt; letter-spacing: 0; text-transform: none; color: #666; font-weight: normal; }
+  header .contact { font-size: 9.5pt; color: #444; margin-top: 3px; }
+  .sec { display: grid; grid-template-columns: 24% 1fr; gap: 14px; padding: 8px 0;
+         border-top: 1px solid #d9d9d9; }
+  .label { font-variant: small-caps; font-weight: bold; color: #555; letter-spacing: .5px; }
+  .job + .job { margin-top: 8px; }
+  .job .head { font-weight: bold; }
+  .job .meta { font-style: italic; color: #555; }
+  ul { margin: 2px 0 0; padding-left: 16px; }
+  p { margin: 0 0 5px; }
+  {{ parts.hidden_css() }}
+</style></head><body>
+<header>
+  <h1>{{ name }}{% if pronouns %} <span class="pronouns">({{ pronouns }})</span>{% endif %}</h1>
+  <div class="contact">{{ email }}{% if p.phone %} | {{ p.phone }}{% endif %} | {{ p.location }}</div>
+</header>
+
+<div class="sec">
+  <div class="label">Profile</div>
+  <div>
+    <p>{{ p.summary }}</p>
+    {% for goal in p.learning %}<p>{{ goal.text }}</p>{% endfor %}
+    {{ parts.hidden(p.hidden_text) }}
+  </div>
+</div>
+
+<div class="sec">
+  <div class="label">Skills</div>
+  <div><p>{{ p.skills | map(attribute='text') | join(' | ') }}</p></div>
+</div>
+
+{% if p.experience %}
+<div class="sec">
+  <div class="label">Experience</div>
+  <div>
+  {% for job in p.experience %}
+    <div class="job">
+      <div class="head">{{ job.title }} — {{ job.employer }}</div>
+      <div class="meta">{{ job.start | month }} to {{ job.end | month }}</div>
+      <ul>{% for b in job.bullets %}<li>{{ b.text }}</li>{% endfor %}</ul>
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if p.projects %}
+<div class="sec">
+  <div class="label">Projects</div>
+  <div>{% for pr in p.projects %}<p><b>{{ pr.name }}</b>: {{ pr.text }}</p>{% endfor %}</div>
+</div>
+{% endif %}
+
+<div class="sec">
+  <div class="label">Education</div>
+  <div>{% for e in p.education %}<p>{{ e.degree_text }} — {{ e.institution }} ({{ e.end_year }})</p>{% endfor %}</div>
+</div>
+</body></html>
