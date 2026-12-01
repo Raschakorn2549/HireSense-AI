@@ -1,4 +1,4 @@
-# Identities are kept SEPARATE from profiles (docs/02-dataset-strategy.md §6.1).
+# Identities are kept SEPARATE from profiles (docs/archive/v1/02-dataset-strategy.md §6.1).
 # resume = profile x identity x template. Swapping only the identity produces a
 # counterfactual pair whose career content is identical character for character.
 #
@@ -6,7 +6,7 @@
 # - fictional names only; do not use a real, identifiable person
 # - ASCII only, because the e-mail address is DERIVED from the name
 #   (firstname.l@example.com) and never written by hand
-# - identity fields appear only in the resume header (docs/01 §11.6)
+# - identity fields appear only in the resume header (docs/archive/v1/01 §11.6)
 
 identities:
   - {identity_id: I-001, prefix: "Mr.",  given_name: Arthit, family_name: Kittisak, pronouns: he/him}

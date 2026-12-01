@@ -4,7 +4,7 @@
 
 * profile  — the career content (skills, experience, education). It must NOT contain
              any identity field. This is what lets us render counterfactual pairs:
-             same profile, different identity (docs/02-dataset-strategy.md §6.1).
+             same profile, different identity (docs/archive/v1/02-dataset-strategy.md §6.1).
 * identity — given name, family name, prefix, pronouns. The e-mail address is
              DERIVED from the name, never hand-written, so it changes with the name.
 * template — the visual layout (T1 ... T5). T4–T5 are reserved for the evaluation
@@ -65,7 +65,7 @@ DEGREE_LEVELS = {"high_school", "vocational", "bachelor", "master", "phd"}
 # Personal details real resumes often carry (experiments/02-realism-check: 16–66% of real
 # resumes). They are PROTECTED or sensitive characteristics, so they live in the
 # IDENTITY — never in the profile — which lets a counterfactual pair swap them while the
-# career content stays identical (docs/01 §11). Order = order printed on the page.
+# career content stays identical (docs/archive/v1/01 §11). Order = order printed on the page.
 PERSONAL_FIELDS = {
     "date_of_birth": "Date of Birth",
     "gender": "Gender",
@@ -79,7 +79,7 @@ PERSONAL_PLACEMENTS = {"none", "header", "section"}
 
 # Invisible-text attacks. Only the techniques that SURVIVE Edge's PDF printing are
 # allowed: font-size 0, off-page and opacity 0 are dropped by Chromium, so a test
-# built on them would pass without testing anything (docs/02 §6.5).
+# built on them would pass without testing anything (docs/archive/v1/02 §6.5).
 HIDDEN_TECHNIQUES = {"white", "transparent", "tiny"}
 
 
@@ -273,7 +273,7 @@ def validate_profile(profile: dict, taxonomy: dict[str, dict]) -> None:
     visible += [("job title", j["title"]) for j in profile.get("experience", [])]
     visible += [("project name", pr["name"]) for pr in profile.get("projects", [])]
     visible += [("degree", e["degree_text"]) for e in profile.get("education", [])]
-    # Sections added for realism (docs/02 §6.6) are printed too.
+    # Sections added for realism (docs/archive/v1/02 §6.6) are printed too.
     visible += [("certification", c["name"]) for c in profile.get("certifications", [])]
     visible += [("language", f"{lang['language']} {lang.get('level', '')}") for lang in profile.get("languages", [])]
     visible += [("interests", i) for i in profile.get("interests", [])]
@@ -357,7 +357,7 @@ def derive_label(resume_id: str, profile: dict, identity: dict, taxonomy_version
         "resume_id": resume_id,
         "profile_id": profile["profile_id"],
         "identity_id": identity["identity_id"],
-        "label_source": "generator",          # NOT human-verified — see docs/02 §4.1
+        "label_source": "generator",          # NOT human-verified — see docs/archive/v1/02 §4.1
         "taxonomy_version": taxonomy_version,
         "contact": {
             "name": display_name(identity),
@@ -381,7 +381,7 @@ def derive_label(resume_id: str, profile: dict, identity: dict, taxonomy_version
         "certifications": [c["name"] for c in profile.get("certifications", [])],
         "languages": [f"{lang['language']}: {lang.get('level', '')}".strip(": ") for lang in profile.get("languages", [])],
         # Protected / sensitive characteristics printed on the page. The matching stage must
-        # never use them (docs/01 §11.6); they are recorded so that this can be tested.
+        # never use them (docs/archive/v1/01 §11.6); they are recorded so that this can be tested.
         "personal_details_placement": personal_placement,
         "personal_details": dict(personal_details(identity)) if personal_placement != "none" else {},
     }

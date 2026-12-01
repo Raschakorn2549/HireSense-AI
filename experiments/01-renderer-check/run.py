@@ -1,6 +1,6 @@
 """Experiment 01 — renderer check.
 
-Questions this script answers (see docs/02-dataset-strategy.md §6.1, §6.2):
+Questions this script answers (see docs/archive/v1/02-dataset-strategy.md §6.1, §6.2):
 
   1. When Edge (via Playwright) prints a TWO-COLUMN resume to PDF, in what order
      do PDF text extractors read the text back? Column by column, or line by line

@@ -1,6 +1,6 @@
 """HireSense AI — dataset integrity checker.
 
-Implements the checks promised in docs/02-dataset-strategy.md §8 and
+Implements the checks promised in docs/archive/v1/02-dataset-strategy.md §8 and
 docs/03-annotation-guidelines.md §8.3, plus one end-to-end check: every skill a
 generated label claims must actually be readable back out of the rendered PDF.
 (A label can be perfectly consistent with its profile and still be wrong if the
@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "dataset"
 MANIFEST_PATH = DATASET / "manifest.csv"
 
-# Where each kind of file lives (docs/02 §7).
+# Where each kind of file lives (docs/archive/v1/02 §7).
 PDF_DIRS = {
     ("smoke", ""): DATASET / "smoke" / "pdf",
     ("eval", "A"): DATASET / "pdf" / "dev",
@@ -202,7 +202,7 @@ def main() -> int:
     # ---- human labels (Tier B) — docs/03 §8.3 ----------------------------
     # These checks validate FORMAT only. They never compare a human label with the
     # generator's label, so running them during annotation reveals nothing about the
-    # answer (blind annotation, docs/02 §4.2).
+    # answer (blind annotation, docs/archive/v1/02 §4.2).
     human: dict[str, dict] = {}
     parse_problems = []
     for p in sorted(HUMAN_LABEL_DIR.glob("*.yaml")) if HUMAN_LABEL_DIR.exists() else []:

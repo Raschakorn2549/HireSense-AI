@@ -1,7 +1,7 @@
 # Tier B — first 8 resumes, used for the annotation pilot (docs/03 §10).
 # This file contains only ids, so it is safe to open. The profiles it points to
 # and the generated labels are the answer key: the annotator must NOT open
-# dataset/profiles/eval/ or dataset/labels/generated/ (blind annotation, docs/02 §4.2).
+# dataset/profiles/eval/ or dataset/labels/generated/ (blind annotation, docs/archive/v1/02 §4.2).
 role: eval
 tier: B
 profiles_dir: ../profiles/eval

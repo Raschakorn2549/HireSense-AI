@@ -1,4 +1,4 @@
-# Smoke set build plan — docs/02-dataset-strategy.md §6.4
+# Smoke set build plan — docs/archive/v1/02-dataset-strategy.md §6.4
 # role: smoke -> not a tier, tier column stays empty, never enters reported metrics.
 # Templates: T1/T2 only. T4–T5 are reserved for the evaluation set; using them here
 # would let the parser be developed against the "unseen" layouts (§5.1).

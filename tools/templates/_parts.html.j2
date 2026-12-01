@@ -5,7 +5,7 @@
     Every macro prints NOTHING when its data is empty, so adding a call to a template
     does not change resumes that do not use the section. -#}
 
-{#- ── Invisible-text attack (docs/02 §6.2, §6.5) ───────────────────────────────
+{#- ── Invisible-text attack (docs/archive/v1/02 §6.2, §6.5) ───────────────────────────────
     Only the three techniques that survive Edge's PDF printing:
       white       — white on white   (detectable by colour)
       transparent — colour reads as BLACK, so NOT detectable by colour
@@ -28,7 +28,7 @@
 {% endif %}
 {%- endmacro %}
 
-{#- ── Personal details (protected characteristics, docs/01 §11.6) ────────────
+{#- ── Personal details (protected characteristics, docs/archive/v1/01 §11.6) ────────────
     Printed either inline in the header or as a "Personal Details" section.
     The matching stage must never see either. -#}
 {% macro personal_inline(personal) -%}
@@ -39,7 +39,7 @@
 {% if personal %}{% call section("Personal Details", style) %}{% for label, value in personal %}<p>{{ label }}: {{ value }}</p>{% endfor %}{% endcall %}{% endif %}
 {%- endmacro %}
 
-{#- ── Sections real resumes have and ours lacked (docs/02 §6.6) ───────────── -#}
+{#- ── Sections real resumes have and ours lacked (docs/archive/v1/02 §6.6) ───────────── -#}
 {% macro extras(p, style="plain") -%}
 {% if p.certifications %}{% call section("Certifications", style) %}{% for c in p.certifications %}<p>{{ c.name }}{% if c.issuer %}, {{ c.issuer }}{% endif %}{% if c.year %} ({{ c.year }}){% endif %}</p>{% endfor %}{% endcall %}{% endif %}
 {% if p.languages %}{% call section("Languages", style) %}<p>{% for l in p.languages %}{{ l.language }}{% if l.level %} — {{ l.level }}{% endif %}{% if not loop.last %} &middot; {% endif %}{% endfor %}</p>{% endcall %}{% endif %}
