@@ -2,7 +2,7 @@ resume_id: E-002
 profile_id: P-E002
 identity_id: I-008
 label_source: generator
-taxonomy_version: '0.2'
+taxonomy_version: '0.3'
 contact:
   name: Ms. Nattaya Phromsri
   email: nattaya.p@example.com
@@ -12,6 +12,7 @@ skills_stated:
 - excel
 - machine_learning
 - power_bi
+- presentation
 - python
 - sql
 - statistics

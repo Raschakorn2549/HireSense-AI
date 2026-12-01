@@ -2,7 +2,7 @@ resume_id: S-006
 profile_id: P-S006
 identity_id: I-006
 label_source: generator
-taxonomy_version: '0.2'
+taxonomy_version: '0.3'
 contact:
   name: Ms. Meilin Tan
   email: meilin.t@example.com

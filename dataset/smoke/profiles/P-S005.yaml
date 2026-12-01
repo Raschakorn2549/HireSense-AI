@@ -17,6 +17,6 @@ experience:
     bullets:
       - {text: "Ran the month-end close for three business units.", skills: []}
       - {text: "Built reconciliation workbooks in Excel used by the whole finance team.", skills: [excel]}
-      - {text: "Presented quarterly results to the finance director.", skills: []}
+      - {text: "Presented quarterly results to the finance director.", skills: [presentation]}
 education:
   - {degree: bachelor, degree_text: "B.Acc. Accounting", field: "Accounting", institution: "Example University", end_year: 2020}

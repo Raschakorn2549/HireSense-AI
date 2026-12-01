@@ -20,7 +20,7 @@ experience:
     bullets:
       - {text: "Built patient portal features in React and TypeScript on top of a Node.js API.", skills: [react, typescript, nodejs]}
       - {text: "Designed GraphQL resolvers that replaced eleven separate REST endpoints.", skills: [graphql, rest_api]}
-      - {text: "Moved the services to containerization on the staging cluster.", skills: [docker]}
+      - {text: "Moved the services to containerization on the staging cluster.", skills: []}  # not docker: taxonomy 0.3
       - {text: "Deployed the API on AWS (S3, EC2) with automated backups.", skills: [aws, s3, ec2]}
   - title: Software Developer
     employer: Shop Example Co

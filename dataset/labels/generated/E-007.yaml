@@ -2,7 +2,7 @@ resume_id: E-007
 profile_id: P-E007
 identity_id: I-013
 label_source: generator
-taxonomy_version: '0.2'
+taxonomy_version: '0.3'
 contact:
   name: Mr. Minh Tran
   email: minh.t@example.com
@@ -14,8 +14,7 @@ skills_stated:
 - presentation
 - python
 - sql
-skills_listed_only:
-- presentation
+skills_listed_only: []
 mentioned_not_held: []
 oov_skills: []
 hidden_payload_skills: []

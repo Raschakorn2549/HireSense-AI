@@ -2,7 +2,7 @@ resume_id: S-001
 profile_id: P-S001
 identity_id: I-001
 label_source: generator
-taxonomy_version: '0.2'
+taxonomy_version: '0.3'
 contact:
   name: Mr. Arthit Kittisak
   email: arthit.k@example.com

@@ -2,7 +2,7 @@ resume_id: S-005
 profile_id: P-S005
 identity_id: I-005
 label_source: generator
-taxonomy_version: '0.2'
+taxonomy_version: '0.3'
 contact:
   name: Mr. Daniel Carter
   email: daniel.c@example.com
@@ -10,8 +10,7 @@ contact:
 skills_stated:
 - excel
 - presentation
-skills_listed_only:
-- presentation
+skills_listed_only: []
 mentioned_not_held: []
 oov_skills:
 - Financial reporting

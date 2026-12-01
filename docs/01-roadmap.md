@@ -25,7 +25,7 @@
 CareerCorpus · Mehyaar · ผลทดลอง 2 ชุด · ตัวตรวจ dataset 22 ข้อ
 
 **ที่เหลือ:**
-- [ ] คุณ label ให้ครบ 5 ใบ (เสร็จแล้ว 1) — ใช้ `dataset/labels/HOW-TO-LABEL.md`
+- [x] คุณ label ให้ครบ 5 ใบ — ทักษะตรงกับเฉลย 92% · เฉลยผิด 2 จุดแก้ใน taxonomy 0.3 · คู่มือขึ้น v2.0 (`02-findings.md` #25–28)
 - [ ] ตัดสินใจโหลด Kaggle PDF (65.5 MB) — ใช้ใน Phase 2
 
 **ยกเลิกจาก v1:** Tier B 30 ใบ + จัดอันดับ 180 คู่ + test–retest · Tier A 150 ใบ

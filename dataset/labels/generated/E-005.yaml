@@ -2,14 +2,13 @@ resume_id: E-005
 profile_id: P-E005
 identity_id: I-011
 label_source: generator
-taxonomy_version: '0.2'
+taxonomy_version: '0.3'
 contact:
   name: Mr. Rahul Desai
   email: rahul.d@example.com
   phone: 080-000-0105
 skills_stated:
 - aws
-- docker
 - ec2
 - graphql
 - mongodb

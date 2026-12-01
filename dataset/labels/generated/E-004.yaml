@@ -2,7 +2,7 @@ resume_id: E-004
 profile_id: P-E004
 identity_id: I-010
 label_source: generator
-taxonomy_version: '0.2'
+taxonomy_version: '0.3'
 contact:
   name: Ms. Hana Takeda
   email: hana.t@example.com

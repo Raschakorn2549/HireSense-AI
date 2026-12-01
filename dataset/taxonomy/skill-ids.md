@@ -1,4 +1,4 @@
-# รายการ skill id (taxonomy 0.2)
+# รายการ skill id (taxonomy 0.3)
 
 > ⚙️ ไฟล์นี้สร้างอัตโนมัติจาก `skills.v0.yaml` — **อย่าแก้ไฟล์นี้โดยตรง**
 > ใช้ในรอบที่ 2 ของการ label: หาทักษะที่จดไว้ แล้วคัดลอก **id** ไปใส่ในไฟล์ label
@@ -109,7 +109,7 @@
 | `airflow` | Apache Airflow | apache airflow, airflow |
 | `autocad` | AutoCAD | auto cad |
 | `dbt` | dbt ⚠️ | data build tool |
-| `docker` | Docker | containerization, containers |
+| `docker` | Docker |  |
 | `dvc` | DVC | data version control |
 | `git` | Git | github, gitlab, version control |
 | `github_actions` | GitHub Actions |  |
@@ -159,5 +159,5 @@
 |---|---|---|
 | `leadership` | Leadership | team lead, team leader, led a team |
 | `mentoring` | Mentoring | coaching, mentored |
-| `presentation` | Presentation | presenting, public speaking, stakeholder presentation |
+| `presentation` | Presentation | presenting, presented, public speaking, stakeholder presentation |
 | `technical_writing` | Technical Writing | documentation, technical documentation |

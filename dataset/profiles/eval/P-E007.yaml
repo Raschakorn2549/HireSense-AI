@@ -17,7 +17,7 @@ experience:
     bullets:
       - {text: "Taught mathematics to around 150 students per year.", skills: []}
       - {text: "Tracked student results in Excel and shared progress reports with parents.", skills: [excel]}
-      - {text: "Ran parent evenings and presented term results to the school board.", skills: []}
+      - {text: "Ran parent evenings and presented term results to the school board.", skills: [presentation]}
 projects:
   - {name: "Bike sharing analysis", text: "Cleaned two years of trip data with Pandas and answered demand questions in SQL.", skills: [pandas, sql]}
   - {name: "Sales dashboard", text: "Built a Power BI dashboard from a public retail dataset using Python for data preparation.", skills: [power_bi, python]}

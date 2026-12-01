@@ -34,6 +34,11 @@
 # ────────────────────────────────────────────────────────────────────────
 # CHANGELOG
 #
+# 0.3 (2026-12-01) — แก้ 2 จุดที่ pilot annotation 5 ใบพบว่าเฉลยอัตโนมัติผิด (docs/02-findings.md)
+#   − docker aliases: containerization containers  (ให้เครดิตเกินจริง — ไม่ผ่านกฎ alias)
+#   + presentation alias: presented                 ("presented term results to the board" คือหลักฐานการใช้งาน)
+#   ไม่มีการลบหรือเปลี่ยน id ใด ๆ
+#
 # 0.2 (2026-12-01) — เพิ่ม 14 ทักษะที่วัดได้จาก resume จริง 5,029 ใบ (experiments/02-realism-check)
 #   ร้อยละของ resume จริงที่พบ: MS Office 36 · AutoCAD 15 · C 12 · Networking 8 · C++ 7 · Tally 6 · SAP 6 ·
 #   Photoshop 5 · Oracle 4 · MATLAB 3 · .NET 2 · Android 2 · jQuery 1 · Bootstrap <1
@@ -51,7 +56,7 @@
 #
 # 0   (2026-11-17) — seed จากความรู้สายงาน 104 ทักษะ
 
-taxonomy_version: "0.2"
+taxonomy_version: "0.3"
 
 skills:
 
@@ -505,11 +510,11 @@ skills:
   - id: docker
     canonical: Docker
     category: tool
-    aliases: [containerization, containers]
     related: [kubernetes, linux]
     notes: >
-      คำว่า containerization เพียว ๆ ถือเป็น alias หรือไม่ — ตัดสินว่า "ใช่"
-      เพราะในบริบท resume มันหมายถึงเทคโนโลยีเดียวกันแทบทุกครั้ง
+      containerization / containers ไม่ใช่ alias (เปลี่ยนใน 0.3 จาก pilot annotation):
+      ถ้า resume เขียนแค่ "containerization" เราพูดไม่ได้ว่าผู้สมัครระบุ Docker
+      เพราะอาจเป็น Podman, containerd หรือ buildpacks ก็ได้ — ไม่ผ่านกฎ alias ข้างบน
       แต่ถ้า annotator ไม่มั่นใจ ให้ใส่ skills_uncertain ตามคู่มือ §4.1
       ⚠️ รายการนี้คือเคสที่คาดว่าจะมีข้อโต้แย้ง — ทบทวนหลัง pilot
 
@@ -703,7 +708,7 @@ skills:
   - id: presentation
     canonical: Presentation
     category: soft
-    aliases: ["presenting", "public speaking", "stakeholder presentation"]
+    aliases: ["presenting", "presented", "public speaking", "stakeholder presentation"]
 
   - id: technical_writing
     canonical: Technical Writing

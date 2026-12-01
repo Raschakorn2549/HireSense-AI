@@ -2,7 +2,7 @@ resume_id: E-001
 profile_id: P-E001
 identity_id: I-007
 label_source: generator
-taxonomy_version: '0.2'
+taxonomy_version: '0.3'
 contact:
   name: Mr. Kittipong Charoenrat
   email: kittipong.c@example.com

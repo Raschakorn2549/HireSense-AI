@@ -21,6 +21,6 @@ experience:
       - {text: "Built Power BI dashboards used in the Monday operations meeting.", skills: [power_bi]}
       - {text: "Cleaned survey data in Excel with pivot tables before analysis.", skills: [excel]}
 projects:
-  - {name: "Churn analysis", text: "Explored customer churn in Python and presented findings to the class.", skills: [python]}
+  - {name: "Churn analysis", text: "Explored customer churn in Python and presented findings to the class.", skills: [python, presentation]}
 education:
   - {degree: bachelor, degree_text: "B.Sc. Statistics", field: "Statistics", institution: "Example University", end_year: 2024, skills: [statistics]}

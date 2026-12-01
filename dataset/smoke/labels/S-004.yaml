@@ -2,7 +2,7 @@ resume_id: S-004
 profile_id: P-S004
 identity_id: I-004
 label_source: generator
-taxonomy_version: '0.2'
+taxonomy_version: '0.3'
 contact:
   name: Ms. Priya Raman
   email: priya.r@example.com

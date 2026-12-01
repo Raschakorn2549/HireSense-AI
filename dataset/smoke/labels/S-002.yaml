@@ -2,7 +2,7 @@ resume_id: S-002
 profile_id: P-S002
 identity_id: I-002
 label_source: generator
-taxonomy_version: '0.2'
+taxonomy_version: '0.3'
 contact:
   name: Ms. Ploy Siriwan
   email: ploy.s@example.com

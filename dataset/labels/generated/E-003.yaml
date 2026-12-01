@@ -2,7 +2,7 @@ resume_id: E-003
 profile_id: P-E003
 identity_id: I-009
 label_source: generator
-taxonomy_version: '0.2'
+taxonomy_version: '0.3'
 contact:
   name: Mx. Sam Okafor
   email: sam.o@example.com
