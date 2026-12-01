@@ -2,32 +2,46 @@
 # อ่านจากไฟล์นี้ไฟล์เดียว: dataset/pdf/eval/E-005.pdf
 # วิธีทำทีละขั้น: dataset/labels/HOW-TO-LABEL.md · กฎ: docs/03-annotation-guidelines.md
 
-status: not_started          # เปลี่ยนเป็น done เมื่อทำเสร็จ (ตัวตรวจจะตรวจเฉพาะไฟล์ที่เป็น done)
+status: done                 # เปลี่ยนเป็น done เมื่อทำเสร็จ (ตัวตรวจจะตรวจเฉพาะไฟล์ที่เป็น done)
 resume_id: E-005
-annotator: ""                # ชื่อเล่นหรืออักษรย่อของคุณ
-annotated_at: ""             # วันที่ทำ รูปแบบ YYYY-MM-DD เช่น "2026-11-25"
+annotator: "N"               # ชื่อเล่นหรืออักษรย่อของคุณ
+annotated_at: "2026-12-01"   # วันที่ทำ รูปแบบ YYYY-MM-DD
 guidelines_version: "1.2"
 taxonomy_version: "0.1"
-minutes_spent: null          # จำนวนนาทีที่ใช้ เช่น 14
+minutes_spent: 23            # จำนวนนาทีที่ใช้
 
-# รอบที่ 1 — จดทักษะที่เห็นด้วยคำของคุณเอง บรรทัดละ 1 อย่าง (ยังไม่ต้องเปิดรายการ id)
+# รอบที่ 1 — จดทักษะที่เห็นด้วยคำของคุณเอง บรรทัดละ 1 อย่าง
 round1_notes: |
-  -
+  - TypeScript
+  - React
+  - Node.js
+  - SQL Server
+  - MongoDB
+  - AWS
+  - GraphQL
+  - S3
+  - EC2
 
 contact:
-  name: ""
-  email: ""
-  phone: ""
+  name: "Mr. Rahul Desai"
+  email: "rahul.d@example.com"
+  phone: "080-000-0105"
 
 # รอบที่ 2 — แปลงเป็น id จาก dataset/taxonomy/skill-ids.md
-skills_stated: []            # เช่น [python, sql, docker]
-skills_listed_only: []       # (ไม่บังคับ) ตัวที่อยู่แค่ในหัวข้อ Skills ไม่มีร่องรอยใช้งาน
-skills_uncertain: []         # เช่น - {id: r_lang, reason: "เขียน R ตัวเดียว ไม่แน่ใจ"}
-oov: []                      # ทักษะที่ไม่มีในรายการ id เช่น - {text: "Streamlit", note: ""}
+skills_stated: [typescript, react, nodejs, sql_server, mongodb, aws, graphql, s3, ec2]
+skills_listed_only: []
+skills_uncertain: []
+oov: []
 
-education: []                # เช่น - {degree: bachelor, field: "Computer Science", institution: "...", end_year: 2024, expected: false}
-experience: []               # เช่น - {title: "...", employer: "...", start: "2023-06", end: null, current: true}
-projects: []                 # เช่น - {name: "...", skills: [python]}
+education:
+  - {degree: bachelor, field: "Computer Science", institution: "Example University", end_year: 2018, expected: false}
 
-not_found: []                # หัวข้อที่อ่านแล้วไม่มี เช่น [certifications, languages]
+experience:
+  - {title: "Web Developer Intern", employer: "Agency Example", start: "2019-01", end: "2019-04", current: false}
+  - {title: "Software Developer", employer: "Shop Example Co", start: "2019-06", end: "2022-01", current: true}
+  - {title: "Full Stack Developer", employer: "Care Example Health", start: "2022-02", end: null, current: true}
+
+projects: []
+
+not_found: []                # หัวข้อที่อ่านแล้วยืนยันว่าไม่มี เช่น [certifications, languages]
 notes: ""                    # จุดที่ลังเล / คู่มือไม่ได้บอก
