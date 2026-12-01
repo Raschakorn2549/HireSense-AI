@@ -2,7 +2,7 @@ resume_id: E-003
 profile_id: P-E003
 identity_id: I-009
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Mx. Sam Okafor
   email: sam.o@example.com
@@ -36,3 +36,7 @@ experience:
   employer: Forecast Example Co
   start: 2021-07
   end: 2022-08
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

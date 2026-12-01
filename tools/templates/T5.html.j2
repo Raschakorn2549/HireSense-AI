@@ -30,6 +30,7 @@
   <h1>{{ name }}{% if pronouns %} <span class="pronouns">({{ pronouns }})</span>{% endif %}</h1>
   <div class="contact">{{ email }}{% if p.phone %}<br>{{ p.phone }}{% endif %}<br>{{ p.location }}</div>
 </header>
+{% if personal_placement == 'header' %}{{ parts.personal_inline(personal) }}{% endif %}
 
 <h2>Professional Summary</h2>
 <p>{{ p.summary }}</p>
@@ -67,6 +68,8 @@
   <tr><td><b>{{ e.degree_text }}</b></td><td>{{ e.institution }}</td><td>{{ e.end_year }}</td></tr>
 {% endfor %}
 </table>
+{{ parts.extras(p, 'plain') }}
+{% if personal_placement == 'section' %}{{ parts.personal_section(personal, 'plain') }}{% endif %}
 
 <div class="footer">Resume &middot; available for interview on request</div>
 </body></html>

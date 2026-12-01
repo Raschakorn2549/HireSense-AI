@@ -2,7 +2,7 @@ resume_id: E-007
 profile_id: P-E007
 identity_id: I-013
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Mr. Minh Tran
   email: minh.t@example.com
@@ -29,3 +29,7 @@ experience:
   employer: Lakeside Example School
   start: 2018-05
   end: 2025-03
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

@@ -1,6 +1,6 @@
 # HireSense AI — Skill Taxonomy v0
 #
-# version:      0.1
+# version:      0.2
 # created:      2026-11-17
 # source:       seed จากความรู้สายงาน (ยังไม่ได้ขุดจากข้อมูลจริง)
 # next:         v1 = ขุดคำศัพท์จาก Mehyaar (MIT) + Kaggle (CC0) ตาม 02-dataset-strategy.md §10
@@ -34,6 +34,14 @@
 # ────────────────────────────────────────────────────────────────────────
 # CHANGELOG
 #
+# 0.2 (2026-12-01) — เพิ่ม 14 ทักษะที่วัดได้จาก resume จริง 5,029 ใบ (experiments/02-realism-check)
+#   ร้อยละของ resume จริงที่พบ: MS Office 36 · AutoCAD 15 · C 12 · Networking 8 · C++ 7 · Tally 6 · SAP 6 ·
+#   Photoshop 5 · Oracle 4 · MATLAB 3 · .NET 2 · Android 2 · jQuery 1 · Bootstrap <1
+#   + c_lang cpp dotnet android ms_office autocad matlab oracle_db sap jquery bootstrap photoshop networking tally
+#   ต้องมีบริบท: C (ตัวอักษรเดียว) · Bootstrap (สถิติ / "bootstrapped a startup") ·
+#                oracle networking tally (ชื่อบริษัท / คำทั่วไป) เป็น context_aliases
+#   ไม่มีการลบหรือเปลี่ยน id ใด ๆ
+#
 # 0.1 (2026-11-24) — เพิ่มชื่อสั้นที่ขาด · พบตอนเขียน smoke set: resume จริงเขียน
 #   "Airflow" "Excel" แทบทุกใบ แต่ v0 นับได้แค่ "Apache Airflow" "Microsoft Excel"
 #   + aliases          : airflow kafka hadoop vue tailwind azure s3 ec2
@@ -43,7 +51,7 @@
 #
 # 0   (2026-11-17) — seed จากความรู้สายงาน 104 ทักษะ
 
-taxonomy_version: "0.1"
+taxonomy_version: "0.2"
 
 skills:
 
@@ -701,3 +709,96 @@ skills:
     canonical: Technical Writing
     category: soft
     aliases: [documentation, "technical documentation"]
+
+  # ═══════════════════════════════════════════════════════
+  # ADDED IN 0.2 — measured on real resumes (experiments/02-realism-check)
+  # ═══════════════════════════════════════════════════════
+
+  - id: c_lang
+    canonical: C
+    category: language
+    related: [cpp]
+    match:
+      requires_context: [skills_section, adjacent_tech, uppercase_exact]
+      notes: >
+        ตัวอักษรเดียว เหมือน R · ยอมรับเฉพาะในหัวข้อ Skills หรือในรายการติดภาษาอื่น ("C, C++, Java")
+        C# และ C++ เป็นทักษะคนละตัว — การจับคำยาวที่สุดก่อนทำให้ "C#" ไม่ถูกนับเป็น C
+
+  - id: cpp
+    canonical: C++
+    category: language
+    aliases: [cpp]
+    related: [c_lang]
+
+  - id: dotnet
+    canonical: .NET
+    category: framework
+    aliases: [asp.net, "dot net", dotnet]
+    related: [c_sharp]
+
+  - id: android
+    canonical: Android
+    category: platform
+    aliases: ["android development", "android studio"]
+
+  - id: ms_office
+    canonical: Microsoft Office
+    category: tool
+    aliases: ["ms office", "ms-office", msoffice, "office 365", "microsoft 365"]
+    related: [excel]
+    notes: "Office ไม่ใช่ alias ของ Excel — เขียนว่า MS Office ไม่ได้แปลว่าระบุ Excel"
+
+  - id: autocad
+    canonical: AutoCAD
+    category: tool
+    aliases: ["auto cad"]
+
+  - id: matlab
+    canonical: MATLAB
+    category: tool
+
+  - id: oracle_db
+    canonical: Oracle Database
+    category: database
+    aliases: ["oracle db", "pl/sql", plsql]
+    context_aliases: [oracle]
+    related: [sql]
+    notes: "Oracle เดี่ยว ๆ อาจหมายถึงบริษัท (เช่นชื่อนายจ้าง) ต้องมีบริบท"
+
+  - id: sap
+    canonical: SAP
+    category: platform
+    aliases: ["sap erp", "sap s/4hana"]
+
+  - id: jquery
+    canonical: jQuery
+    category: library
+    related: [javascript]
+
+  - id: bootstrap
+    canonical: Bootstrap
+    category: framework
+    related: [css]
+    match:
+      requires_context: [skills_section, adjacent_tech]
+      notes: "bootstrap ในสถิติ และ \"bootstrapped a startup\" ไม่ใช่ framework นี้"
+
+  - id: photoshop
+    canonical: Adobe Photoshop
+    category: tool
+    aliases: [photoshop]
+
+  - id: networking
+    canonical: Computer Networking
+    category: concept
+    aliases: ["computer networks", "network administration", tcp/ip]
+    context_aliases: [networking]
+    notes: "networking เดี่ยว ๆ อาจหมายถึงการสร้างเครือข่ายคนรู้จัก (professional networking)"
+
+  - id: tally
+    canonical: Tally ERP
+    category: tool
+    aliases: ["tally erp 9", "tally prime"]
+    context_aliases: [tally]
+    notes: "tally เป็นคำกริยาด้วย (tally the results)"
+

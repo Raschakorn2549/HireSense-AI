@@ -2,7 +2,7 @@ resume_id: E-008
 profile_id: P-E008
 identity_id: I-014
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Ms. Laura Whitfield
   email: laura.w@example.com
@@ -35,3 +35,7 @@ education:
   institution: Example University
   end_year: 2027
 experience: []
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

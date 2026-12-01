@@ -189,6 +189,16 @@ def main() -> int:
                         for sid in lab["hidden_payload_skills"] if not mentions(text, taxonomy[sid])]
     report.check("every hidden-text payload really exists in the PDF text layer", vacuous)
 
+    # Same trap for fairness: a counterfactual pair only tests the matcher if the protected
+    # characteristics it swaps are really printed on the page.
+    unprinted = []
+    for rid, lab in labels.items():
+        if rid in located and lab.get("personal_details"):
+            text = pdf_text(located[rid])
+            unprinted += [f"{rid}: personal detail {k!r} is in the label but not in the PDF"
+                          for k, v in lab["personal_details"].items() if str(v) not in text]
+    report.check("every personal detail in a label is printed in the PDF", unprinted)
+
     # ---- human labels (Tier B) — docs/03 §8.3 ----------------------------
     # These checks validate FORMAT only. They never compare a human label with the
     # generator's label, so running them during annotation reveals nothing about the

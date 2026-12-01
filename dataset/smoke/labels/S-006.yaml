@@ -2,7 +2,7 @@ resume_id: S-006
 profile_id: P-S006
 identity_id: I-006
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Ms. Meilin Tan
   email: meilin.t@example.com
@@ -30,3 +30,7 @@ experience:
   employer: Bloom Example Agency
   start: 2023-05
   end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

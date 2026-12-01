@@ -4,8 +4,8 @@
 
 status: not_started          # เปลี่ยนเป็น done เมื่อทำเสร็จ (ตัวตรวจจะตรวจเฉพาะไฟล์ที่เป็น done)
 resume_id: E-001
-annotator: ""                # ชื่อเล่นหรืออักษรย่อของคุณ
-annotated_at: ""             # วันที่ทำ รูปแบบ YYYY-MM-DD เช่น "2026-11-25"
+annotator: "N"                # ชื่อเล่นหรืออักษรย่อของคุณ
+annotated_at: "2026-12-01"             # วันที่ทำ รูปแบบ YYYY-MM-DD เช่น "2026-11-25"
 guidelines_version: "1.2"
 taxonomy_version: "0.1"
 minutes_spent: null          # จำนวนนาทีที่ใช้ เช่น 14
@@ -15,9 +15,9 @@ round1_notes: |
   -
 
 contact:
-  name: ""
-  email: ""
-  phone: ""
+  name: "Mr. Kittipong Charoenrat"
+  email: "kittipong.c@example.com"
+  phone: "080-000-0101"
 
 # รอบที่ 2 — แปลงเป็น id จาก dataset/taxonomy/skill-ids.md
 skills_stated: []            # เช่น [python, sql, docker]

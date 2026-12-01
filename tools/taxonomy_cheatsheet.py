@@ -53,7 +53,7 @@ def main() -> None:
             flag = " ⚠️" if e.get("match", {}).get("requires_context") else ""
             lines.append(f"| `{e['id']}` | {e['canonical']}{flag} | {', '.join(forms)} |")
         lines.append("")
-    OUT.write_text("\n".join(lines), encoding="utf-8")
+    OUT.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"wrote {OUT.relative_to(ROOT)} ({sum(len(v) for v in by_cat.values())} skills)")
 
 

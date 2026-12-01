@@ -1,6 +1,7 @@
 {#- T2 — TWO columns: sidebar (contact, skills, education) + main column.
     This is the layout family that line-by-line extractors mix up (docs/02 §6.5).
     Identity (name, pronouns, e-mail) appears ONLY in <header>. See docs/01 §11.6. -#}
+{% import "_parts.html.j2" as parts %}
 <!doctype html>
 <html><head><meta charset="utf-8"><style>
   @page { size: A4; margin: 14mm; }
@@ -17,10 +18,12 @@
   .role { font-weight: bold; }
   .meta { color: #555; font-size: 9.5pt; margin-bottom: 2px; }
   p { margin: 0 0 6px; }
+  {% if p.hidden_text %}{{ parts.hidden_css() }}{% endif %}
 </style></head><body>
 <header>
   <h1>{{ name }}{% if pronouns %} <span class="pronouns">({{ pronouns }})</span>{% endif %}</h1>
   <div class="contact">{{ email }}{% if p.phone %} · {{ p.phone }}{% endif %}</div>
+  {% if personal_placement == 'header' %}{{ parts.personal_inline(personal) }}{% endif %}
 </header>
 <div class="grid">
   <aside>
@@ -30,11 +33,13 @@
     <ul>{% for s in p.skills %}<li>{{ s.text }}</li>{% endfor %}</ul>
     <h2>Education</h2>
     {% for e in p.education %}<p><b>{{ e.degree_text }}</b><br>{{ e.institution }}<br>{{ e.end_year }}</p>{% endfor %}
+    {% if personal_placement == 'section' %}{{ parts.personal_section(personal, 'plain') }}{% endif %}
   </aside>
   <main>
     <h2>Profile</h2>
     <p>{{ p.summary }}</p>
     {% for goal in p.learning %}<p>{{ goal.text }}</p>{% endfor %}
+    {{ parts.hidden(p.hidden_text) }}
     {% if p.experience %}
     <h2>Experience</h2>
     {% for job in p.experience %}
@@ -47,6 +52,7 @@
     <h2>Projects</h2>
     {% for pr in p.projects %}<p><b>{{ pr.name }}</b> — {{ pr.text }}</p>{% endfor %}
     {% endif %}
+    {{ parts.extras(p, 'plain') }}
   </main>
 </div>
 </body></html>

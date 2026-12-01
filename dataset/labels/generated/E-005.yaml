@@ -2,7 +2,7 @@ resume_id: E-005
 profile_id: P-E005
 identity_id: I-011
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Mr. Rahul Desai
   email: rahul.d@example.com
@@ -41,3 +41,7 @@ experience:
   employer: Agency Example
   start: 2019-01
   end: 2019-05
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

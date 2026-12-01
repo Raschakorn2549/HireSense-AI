@@ -2,7 +2,7 @@ resume_id: E-001
 profile_id: P-E001
 identity_id: I-007
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Mr. Kittipong Charoenrat
   email: kittipong.c@example.com
@@ -40,3 +40,7 @@ experience:
   employer: Ticket Example Ltd
   start: 2020-08
   end: 2023-03
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

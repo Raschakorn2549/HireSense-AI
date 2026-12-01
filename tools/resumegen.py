@@ -62,6 +62,21 @@ ALLOWED_TEMPLATES = {
 
 DEGREE_LEVELS = {"high_school", "vocational", "bachelor", "master", "phd"}
 
+# Personal details real resumes often carry (experiments/02-realism-check: 16–66% of real
+# resumes). They are PROTECTED or sensitive characteristics, so they live in the
+# IDENTITY — never in the profile — which lets a counterfactual pair swap them while the
+# career content stays identical (docs/01 §11). Order = order printed on the page.
+PERSONAL_FIELDS = {
+    "date_of_birth": "Date of Birth",
+    "gender": "Gender",
+    "marital_status": "Marital Status",
+    "nationality": "Nationality",
+    "religion": "Religion",
+}
+# Where personal details are printed. Set per resume in the build file, so both halves of a
+# counterfactual pair use the same placement and differ ONLY in the values.
+PERSONAL_PLACEMENTS = {"none", "header", "section"}
+
 # Invisible-text attacks. Only the techniques that SURVIVE Edge's PDF printing are
 # allowed: font-size 0, off-page and opacity 0 are dropped by Chromium, so a test
 # built on them would pass without testing anything (docs/02 §6.5).
@@ -202,6 +217,13 @@ def validate_profile(profile: dict, taxonomy: dict[str, dict]) -> None:
             if sid in taxonomy and not mentions(project["text"], taxonomy[sid]):
                 errors.append(f"projects: {project['name']!r} claims {sid!r} but its text does not mention it")
             claimed_in_use.add(sid)
+    # A certificate name states a skill ("AWS Certified Cloud Practitioner").
+    for cert in profile.get("certifications", []):
+        check_ids(cert.get("skills", []), "certifications")
+        for sid in cert.get("skills", []):
+            if sid in taxonomy and not mentions(cert["name"], taxonomy[sid]):
+                errors.append(f"certifications: {cert['name']!r} claims {sid!r} but does not mention it")
+            claimed_in_use.add(sid)
     # A degree name can state a skill too ("B.Sc. Statistics"); docs/03 §4.3 counts even
     # "Coursework: Statistics" as stated.
     for edu in profile.get("education", []):
@@ -251,6 +273,11 @@ def validate_profile(profile: dict, taxonomy: dict[str, dict]) -> None:
     visible += [("job title", j["title"]) for j in profile.get("experience", [])]
     visible += [("project name", pr["name"]) for pr in profile.get("projects", [])]
     visible += [("degree", e["degree_text"]) for e in profile.get("education", [])]
+    # Sections added for realism (docs/02 §6.6) are printed too.
+    visible += [("certification", c["name"]) for c in profile.get("certifications", [])]
+    visible += [("language", f"{lang['language']} {lang.get('level', '')}") for lang in profile.get("languages", [])]
+    visible += [("interests", i) for i in profile.get("interests", [])]
+    visible += [(field, profile[field]) for field in ("references", "declaration") if profile.get(field)]
     norm = normalized_ids(taxonomy)
     held_norm = {norm.get(s, s) for s in held}
     ignored_norm = {norm.get(s, s) for s in ignored}
@@ -280,11 +307,35 @@ def display_name(identity: dict) -> str:
     return " ".join(p for p in parts if p)
 
 
+def personal_details(identity: dict) -> list[tuple[str, str]]:
+    """(label, value) pairs as printed on the page, in a fixed order."""
+    rows = []
+    for field, label in PERSONAL_FIELDS.items():
+        value = identity.get(field)
+        if value is None:
+            continue
+        if field == "date_of_birth":
+            value = date.fromisoformat(str(value)).strftime("%d %B %Y").lstrip("0")
+        rows.append((label, str(value)))
+    return rows
+
+
+def validate_identity(identity: dict) -> None:
+    iid = identity.get("identity_id", "<missing identity_id>")
+    unknown = set(identity) - {"identity_id", "prefix", "given_name", "family_name", "pronouns", *PERSONAL_FIELDS}
+    if unknown:
+        raise ValueError(f"{iid}: unknown identity fields {sorted(unknown)}")
+    if identity.get("date_of_birth") is not None:
+        date.fromisoformat(str(identity["date_of_birth"]))  # raises on a malformed date
+    email_for(identity)  # fails early on non-ASCII names
+
+
 # ---------------------------------------------------------------------------
 # Label — derived from the profile, in the shape of docs/03 §8.1
 # ---------------------------------------------------------------------------
 
-def derive_label(resume_id: str, profile: dict, identity: dict, taxonomy_version: int) -> dict:
+def derive_label(resume_id: str, profile: dict, identity: dict, taxonomy_version: Any,
+                 personal_placement: str = "none") -> dict:
     listed = [item["id"] for item in profile.get("skills", []) if item.get("id")]
     oov = [item["text"] for item in profile.get("skills", []) if not item.get("id")]
     in_use: list[str] = []
@@ -295,6 +346,8 @@ def derive_label(resume_id: str, profile: dict, identity: dict, taxonomy_version
         in_use.extend(project.get("skills", []))
     for edu in profile.get("education", []):
         in_use.extend(edu.get("skills", []))
+    for cert in profile.get("certifications", []):
+        in_use.extend(cert.get("skills", []))
 
     stated = sorted(set(listed) | set(in_use))
     listed_only = sorted(set(listed) - set(in_use))
@@ -325,6 +378,12 @@ def derive_label(resume_id: str, profile: dict, identity: dict, taxonomy_version
             {k: (str(j[k]) if j.get(k) is not None else None) for k in ("title", "employer", "start", "end")}
             for j in profile.get("experience", [])
         ],
+        "certifications": [c["name"] for c in profile.get("certifications", [])],
+        "languages": [f"{lang['language']}: {lang.get('level', '')}".strip(": ") for lang in profile.get("languages", [])],
+        # Protected / sensitive characteristics printed on the page. The matching stage must
+        # never use them (docs/01 §11.6); they are recorded so that this can be tested.
+        "personal_details_placement": personal_placement,
+        "personal_details": dict(personal_details(identity)) if personal_placement != "none" else {},
     }
 
 
@@ -345,17 +404,22 @@ def make_env() -> Environment:
     return env
 
 
-OPTIONAL_LIST_FIELDS = ("learning", "projects", "experience", "education", "skills", "hidden_text")
+OPTIONAL_LIST_FIELDS = ("learning", "projects", "experience", "education", "skills", "hidden_text",
+                        "certifications", "languages", "interests")
+OPTIONAL_TEXT_FIELDS = ("references", "declaration")
 
 
-def render_html(env: Environment, template: str, profile: dict, identity: dict) -> str:
+def render_html(env: Environment, template: str, profile: dict, identity: dict,
+                personal_placement: str = "none") -> str:
     # Templates use StrictUndefined so a misspelt field fails loudly instead of rendering
-    # blank. Optional list sections therefore get an explicit empty default here.
-    p = {field: [] for field in OPTIONAL_LIST_FIELDS} | profile
+    # blank. Optional sections therefore get an explicit empty default here.
+    p = {field: [] for field in OPTIONAL_LIST_FIELDS} | {field: None for field in OPTIONAL_TEXT_FIELDS} | profile
     return env.get_template(f"{template}.html.j2").render(
         name=display_name(identity),
         pronouns=identity.get("pronouns"),
         email=email_for(identity),
+        personal=personal_details(identity) if personal_placement != "none" else [],
+        personal_placement=personal_placement,
         p=p,
     )
 
@@ -404,8 +468,10 @@ def read_manifest() -> list[dict]:
 
 def write_manifest(rows: list[dict]) -> None:
     rows = sorted(rows, key=lambda r: r["file_id"])
+    # lineterminator="\n": git stores text as LF (.gitattributes); the csv default "\r\n"
+    # made every rewrite look like a change.
     with MANIFEST_PATH.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=MANIFEST_COLUMNS)
+        writer = csv.DictWriter(f, fieldnames=MANIFEST_COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -440,7 +506,12 @@ def main() -> int:
         profile = load_yaml(profile_dir / f"{entry['profile']}.yaml")
         validate_profile(profile, taxonomy)
         identity = identities[entry["identity"]]
-        email_for(identity)  # fails early on non-ASCII names
+        validate_identity(identity)
+        placement = entry.get("personal_details", "none")
+        if placement not in PERSONAL_PLACEMENTS:
+            raise SystemExit(f"{entry['resume_id']}: personal_details {placement!r} not in {sorted(PERSONAL_PLACEMENTS)}")
+        if placement != "none" and not personal_details(identity):
+            raise SystemExit(f"{entry['resume_id']}: personal_details={placement} but {identity['identity_id']} has none")
         plan.append((entry, profile, identity))
     print(f"validated {len(plan)} profiles against taxonomy v{taxonomy_version}")
 
@@ -455,7 +526,8 @@ def main() -> int:
 
         for entry, profile, identity in plan:
             rid = entry["resume_id"]
-            html = render_html(env, entry["template"], profile, identity)
+            placement = entry.get("personal_details", "none")
+            html = render_html(env, entry["template"], profile, identity, placement)
             pdf_path = pdf_dir / f"{rid}.pdf"
             print_pdf(page, html, pdf_path)
             digest = sha256_of(pdf_path)
@@ -470,15 +542,22 @@ def main() -> int:
                     if sha256_of(again) != digest:
                         nondeterministic.append(rid)
 
-            label = derive_label(rid, profile, identity, taxonomy_version)
+            label = derive_label(rid, profile, identity, taxonomy_version, placement)
             (label_dir / f"{rid}.yaml").write_text(
-                yaml.safe_dump(label, sort_keys=False, allow_unicode=True), encoding="utf-8")
+                yaml.safe_dump(label, sort_keys=False, allow_unicode=True), encoding="utf-8", newline="\n")
 
+            # When the bytes did not change, keep the row as it was: `added_at` and `renderer`
+            # describe who CREATED this exact file. (Edge auto-updated 157 -> 158.0.4370.33 ->
+            # .45 during Phase 1 and re-rendered every resume to identical bytes.)
+            previous = manifest.get(rid, {})
+            unchanged = previous.get("sha256") == digest
+            added_at = previous["added_at"] if unchanged else date.today().isoformat()
+            row_renderer = (previous.get("renderer") or renderer) if unchanged else renderer
             manifest[rid] = {
                 "file_id": rid, "sha256": digest, "tier": tier, "template": entry["template"],
-                "source": "synthetic", "license": "internal", "added_at": date.today().isoformat(),
+                "source": "synthetic", "license": "internal", "added_at": added_at,
                 "profile_id": profile["profile_id"], "counterfactual_of": entry.get("counterfactual_of") or "",
-                "role": role, "renderer": renderer,
+                "role": role, "renderer": row_renderer,
             }
             print(f"  {rid}  {entry['template']}  {profile['profile_id']} x {identity['identity_id']}  "
                   f"{pdf_path.stat().st_size:>6} bytes  sha256={digest[:12]}")

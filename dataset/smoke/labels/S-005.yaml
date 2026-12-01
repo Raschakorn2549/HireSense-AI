@@ -2,7 +2,7 @@ resume_id: S-005
 profile_id: P-S005
 identity_id: I-005
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Mr. Daniel Carter
   email: daniel.c@example.com
@@ -27,3 +27,7 @@ experience:
   employer: Ledger Example Co
   start: 2021-01
   end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

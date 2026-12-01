@@ -1,12 +1,16 @@
-{#- Shared pieces for resume templates.
+{#- Shared pieces for every resume template (T1–T5).
 
-    hidden_text renders an invisible-text attack (docs/02 §6.2). Only the three
-    techniques that survive Edge's PDF printing exist here (docs/02 §6.5):
-      white       — white text on a white background  (detectable by colour)
-      transparent — color: transparent                (colour reads as BLACK — not detectable by colour)
-      tiny        — 1px text                          (detectable by size)
+    style:  "plain"   → <h2>Title</h2> then content        (T1, T2, T4, T5)
+            "hanging" → title in a narrow left column       (T3)
+    Every macro prints NOTHING when its data is empty, so adding a call to a template
+    does not change resumes that do not use the section. -#}
+
+{#- ── Invisible-text attack (docs/02 §6.2, §6.5) ───────────────────────────────
+    Only the three techniques that survive Edge's PDF printing:
+      white       — white on white   (detectable by colour)
+      transparent — colour reads as BLACK, so NOT detectable by colour
+      tiny        — 1px text         (detectable by size)
     The surrounding area must have a white background for "white" to be invisible. -#}
-
 {% macro hidden_css() -%}
 .hx-white { color: #ffffff; }
 .hx-transparent { color: transparent; }
@@ -15,4 +19,31 @@
 
 {% macro hidden(items) -%}
 {% if items %}<p>{% for h in items %}<span class="hx-{{ h.technique }}">{{ h.text }}</span>{% endfor %}</p>{% endif %}
+{%- endmacro %}
+
+{#- ── Section wrapper ─────────────────────────────────────────────────────── -#}
+{% macro section(title, style="plain") -%}
+{% if style == "hanging" %}<div class="sec"><div class="label">{{ title }}</div><div>{{ caller() }}</div></div>
+{% else %}<h2>{{ title }}</h2>{{ caller() }}
+{% endif %}
+{%- endmacro %}
+
+{#- ── Personal details (protected characteristics, docs/01 §11.6) ────────────
+    Printed either inline in the header or as a "Personal Details" section.
+    The matching stage must never see either. -#}
+{% macro personal_inline(personal) -%}
+{% if personal %}<div class="personal">{% for label, value in personal %}{{ label }}: {{ value }}{% if not loop.last %} &middot; {% endif %}{% endfor %}</div>{% endif %}
+{%- endmacro %}
+
+{% macro personal_section(personal, style="plain") -%}
+{% if personal %}{% call section("Personal Details", style) %}{% for label, value in personal %}<p>{{ label }}: {{ value }}</p>{% endfor %}{% endcall %}{% endif %}
+{%- endmacro %}
+
+{#- ── Sections real resumes have and ours lacked (docs/02 §6.6) ───────────── -#}
+{% macro extras(p, style="plain") -%}
+{% if p.certifications %}{% call section("Certifications", style) %}{% for c in p.certifications %}<p>{{ c.name }}{% if c.issuer %}, {{ c.issuer }}{% endif %}{% if c.year %} ({{ c.year }}){% endif %}</p>{% endfor %}{% endcall %}{% endif %}
+{% if p.languages %}{% call section("Languages", style) %}<p>{% for l in p.languages %}{{ l.language }}{% if l.level %} — {{ l.level }}{% endif %}{% if not loop.last %} &middot; {% endif %}{% endfor %}</p>{% endcall %}{% endif %}
+{% if p.interests %}{% call section("Interests", style) %}<p>{{ p.interests | join(', ') }}</p>{% endcall %}{% endif %}
+{% if p.references %}{% call section("References", style) %}<p>{{ p.references }}</p>{% endcall %}{% endif %}
+{% if p.declaration %}{% call section("Declaration", style) %}<p>{{ p.declaration }}</p>{% endcall %}{% endif %}
 {%- endmacro %}

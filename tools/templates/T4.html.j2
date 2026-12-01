@@ -27,6 +27,7 @@
   <h1>{{ name }}{% if pronouns %} <span class="pronouns">({{ pronouns }})</span>{% endif %}</h1>
   <div class="contact">&#9993; {{ email }}{% if p.phone %}<br>&#9742; {{ p.phone }}{% endif %}</div>
 </header>
+{% if personal_placement == 'header' %}{{ parts.personal_inline(personal) }}{% endif %}
 <div class="grid">
   <main>
     <h2>About</h2>
@@ -45,6 +46,7 @@
     <h2>Projects</h2>
     {% for pr in p.projects %}<p><b>{{ pr.name }}</b> — {{ pr.text }}</p>{% endfor %}
     {% endif %}
+    {{ parts.extras(p, 'plain') }}
   </main>
   <aside>
     <h2>Skills</h2>
@@ -53,6 +55,7 @@
     {% for e in p.education %}<p><b>{{ e.degree_text }}</b><br>{{ e.institution }}<br>{{ e.end_year }}</p>{% endfor %}
     <h2>Based in</h2>
     <p>{{ p.location }}</p>
+    {% if personal_placement == 'section' %}{{ parts.personal_section(personal, 'plain') }}{% endif %}
   </aside>
 </div>
 </body></html>

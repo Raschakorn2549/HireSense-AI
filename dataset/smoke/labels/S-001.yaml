@@ -2,7 +2,7 @@ resume_id: S-001
 profile_id: P-S001
 identity_id: I-001
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Mr. Arthit Kittisak
   email: arthit.k@example.com
@@ -34,3 +34,7 @@ experience:
   employer: Northwind Example Ltd
   start: 2021-06
   end: 2022-02
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

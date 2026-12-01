@@ -2,7 +2,7 @@ resume_id: S-003
 profile_id: P-S003
 identity_id: I-003
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Mx. Jordan Lee
   email: jordan.l@example.com
@@ -28,3 +28,7 @@ experience:
   employer: Cart Example Co
   start: 2023-01
   end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

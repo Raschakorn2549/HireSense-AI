@@ -1,4 +1,4 @@
-# รายการ skill id (taxonomy 0.1)
+# รายการ skill id (taxonomy 0.2)
 
 > ⚙️ ไฟล์นี้สร้างอัตโนมัติจาก `skills.v0.yaml` — **อย่าแก้ไฟล์นี้โดยตรง**
 > ใช้ในรอบที่ 2 ของการ label: หาทักษะที่จดไว้ แล้วคัดลอก **id** ไปใส่ในไฟล์ label
@@ -10,7 +10,9 @@
 | id | ชื่อ | เขียนแบบอื่นได้ |
 |---|---|---|
 | `bash` | Bash | shell scripting, shell script, unix shell |
+| `c_lang` | C ⚠️ |  |
 | `c_sharp` | C# | csharp, c sharp, dotnet c# |
+| `cpp` | C++ | cpp |
 | `css` | CSS | css3 |
 | `go` | Go ⚠️ | golang |
 | `html` | HTML | html5 |
@@ -27,8 +29,10 @@
 
 | id | ชื่อ | เขียนแบบอื่นได้ |
 |---|---|---|
+| `dotnet` | .NET | asp.net, dot net, dotnet |
 | `angular` | Angular |  |
 | `spark` | Apache Spark | apache spark, pyspark, spark ⚠️ |
+| `bootstrap` | Bootstrap ⚠️ |  |
 | `django` | Django | django rest framework, drf |
 | `express` | Express.js | expressjs, express js, express ⚠️ |
 | `fastapi` | FastAPI | fast api |
@@ -49,6 +53,7 @@
 | id | ชื่อ | เขียนแบบอื่นได้ |
 |---|---|---|
 | `huggingface_transformers` | Hugging Face Transformers | transformers, hugging face, huggingface |
+| `jquery` | jQuery |  |
 | `lightgbm` | LightGBM |  |
 | `matplotlib` | Matplotlib |  |
 | `nltk` | NLTK |  |
@@ -74,6 +79,7 @@
 | `sql_server` | Microsoft SQL Server | ms sql, mssql, sql server |
 | `mongodb` | MongoDB | mongo |
 | `mysql` | MySQL |  |
+| `oracle_db` | Oracle Database | oracle db, pl/sql, plsql, oracle ⚠️ |
 | `postgresql` | PostgreSQL | postgres, psql |
 | `redis` | Redis |  |
 | `snowflake` | Snowflake |  |
@@ -85,6 +91,7 @@
 |---|---|---|
 | `ec2` | Amazon EC2 | aws ec2, ec2 |
 | `s3` | Amazon S3 | aws s3, s3 |
+| `android` | Android | android development, android studio |
 | `hadoop` | Apache Hadoop | apache hadoop, hadoop, hdfs |
 | `kafka` | Apache Kafka | apache kafka, kafka |
 | `aws` | AWS | amazon web services |
@@ -92,12 +99,15 @@
 | `gcp` | Google Cloud Platform | google cloud, gcp |
 | `linux` | Linux | unix, ubuntu |
 | `azure` | Microsoft Azure | ms azure, azure |
+| `sap` | SAP | sap erp, sap s/4hana |
 
 ## เครื่องมือ
 
 | id | ชื่อ | เขียนแบบอื่นได้ |
 |---|---|---|
+| `photoshop` | Adobe Photoshop | photoshop |
 | `airflow` | Apache Airflow | apache airflow, airflow |
+| `autocad` | AutoCAD | auto cad |
 | `dbt` | dbt ⚠️ | data build tool |
 | `docker` | Docker | containerization, containers |
 | `dvc` | DVC | data version control |
@@ -107,11 +117,14 @@
 | `jenkins` | Jenkins |  |
 | `kubernetes` | Kubernetes | k8s, kube |
 | `looker` | Looker | looker studio, google data studio |
+| `matlab` | MATLAB |  |
 | `excel` | Microsoft Excel | ms excel, advanced excel, pivot tables, vlookup, excel ⚠️ |
+| `ms_office` | Microsoft Office | ms office, ms-office, msoffice, office 365, microsoft 365 |
 | `mlflow` | MLflow |  |
 | `power_bi` | Power BI | powerbi, microsoft power bi |
 | `sass` | Sass | scss |
 | `tableau` | Tableau |  |
+| `tally` | Tally ERP | tally erp 9, tally prime, tally ⚠️ |
 | `terraform` | Terraform |  |
 
 ## แนวคิด / ทักษะเชิงวิธีการ
@@ -122,6 +135,7 @@
 | `agile` | Agile | scrum, kanban, agile methodology |
 | `algorithms` | Algorithms & Data Structures | data structures, algorithms and data structures |
 | `ci_cd` | CI/CD | ci/cd, continuous integration, continuous deployment |
+| `networking` | Computer Networking | computer networks, network administration, tcp/ip, networking ⚠️ |
 | `computer_vision` | Computer Vision ⚠️ | cv, image processing |
 | `data_modeling` | Data Modeling | dimensional modeling, data modelling |
 | `data_visualization` | Data Visualization | data viz, dataviz, dashboarding |

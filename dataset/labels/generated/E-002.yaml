@@ -2,7 +2,7 @@ resume_id: E-002
 profile_id: P-E002
 identity_id: I-008
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Ms. Nattaya Phromsri
   email: nattaya.p@example.com
@@ -33,3 +33,7 @@ experience:
   employer: Market Example Co
   start: 2025-01
   end: 2025-06
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

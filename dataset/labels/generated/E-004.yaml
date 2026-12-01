@@ -2,7 +2,7 @@ resume_id: E-004
 profile_id: P-E004
 identity_id: I-010
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Ms. Hana Takeda
   email: hana.t@example.com
@@ -36,3 +36,7 @@ experience:
   employer: Pixel Example Studio
   start: 2023-06
   end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

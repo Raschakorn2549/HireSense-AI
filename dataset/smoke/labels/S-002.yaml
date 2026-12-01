@@ -2,7 +2,7 @@ resume_id: S-002
 profile_id: P-S002
 identity_id: I-002
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Ms. Ploy Siriwan
   email: ploy.s@example.com
@@ -33,3 +33,7 @@ experience:
   employer: Harbor Example Hospital
   start: 2024-07
   end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

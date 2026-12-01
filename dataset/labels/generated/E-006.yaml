@@ -2,7 +2,7 @@ resume_id: E-006
 profile_id: P-E006
 identity_id: I-012
 label_source: generator
-taxonomy_version: '0.1'
+taxonomy_version: '0.2'
 contact:
   name: Ms. Siriporn Thongkham
   email: siriporn.t@example.com
@@ -33,3 +33,7 @@ experience:
   employer: Signal Example Telecom
   start: 2022-03
   end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}
