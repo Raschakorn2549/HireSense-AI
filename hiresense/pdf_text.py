@@ -1,0 +1,317 @@
+"""Step 2.1 — turn a resume PDF into numbered lines, each tagged with its section.
+
+Every later step cites evidence as line numbers from here, so these numbers must be
+stable: the same PDF always gives the same lines (no randomness, no model).
+
+Why pypdfium2 and not pdfplumber: experiment 01 (docs/02-findings.md #1) showed
+pdfplumber's default mode interleaves the two columns of a sidebar layout, while
+PDFium reads each column in order.
+
+Sections matter for two reasons:
+  - the header and "Personal Details" hold identity and protected attributes, which the
+    matching stage must never see (docs/01-roadmap.md, cross-phase rules);
+  - "listed only in Skills" vs "used in Experience" is evidence strength (guidelines §4.3).
+Section detection is a heuristic on heading text. It is measured, not assumed:
+see experiments/03-extraction.
+
+Hidden text (an attack: keywords a reader cannot see) is separated out, never silently
+dropped. Text is read character by character and PDFium reports, per character:
+  transparent — fill alpha 0     (pdfplumber reports this as black; PDFium does not)
+  tiny        — font size < 3 pt
+  white       — near-white fill on a light background (checked on the rendered page)
+"""
+
+from __future__ import annotations
+
+import ctypes
+import hashlib
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import pypdfium2 as pdfium
+import pypdfium2.raw as pdfium_c
+
+TINY_FONT_PT = 3.0
+WHITE_MIN_CHANNEL = 250
+# White text is hidden on a white page but VISIBLE on a dark banner (template T2 prints the
+# name in white on a dark header). So for white characters the page is rendered and the
+# pixels just outside the character's box are sampled: hidden only if the background
+# around it is light too. Known limit: white text pressed right against dark text could
+# pass as visible; the samples above and below make that harder, not impossible.
+LIGHT_BACKGROUND = 200          # luminance 0-255
+# A gap this much wider than the line's typical letter gap, as a fraction of the glyph
+# height (a stand-in for font size: PDFium's reported size is unscaled), is a word space.
+# See _restore_spaces.
+SPACE_GAP_EM = 0.15
+_SAMPLE_OFFSET_PT = 2.0
+_LIGHT_SAMPLES_NEEDED = 3       # of 4 (left, right, above, below)
+
+# ---------------------------------------------------------------------------
+# Section headings
+# ---------------------------------------------------------------------------
+# Lower-case heading text -> canonical section. Compared after trimming a trailing ":".
+# Includes our templates T1-T5 and headings common in real resumes.
+HEADINGS: dict[str, str] = {}
+for section, names in {
+    "summary": ["about", "about me", "summary", "professional summary", "profile",
+                "professional profile", "executive profile", "career overview", "objective",
+                "career objective", "executive summary", "overview", "career focus"],
+    "skills": ["skills", "core skills", "technical skills", "key skills", "skill highlights",
+               "highlights", "core qualifications", "qualifications", "competencies",
+               "core competencies", "areas of expertise", "expertise", "skills & expertise",
+               "core strengths", "summary of skills"],
+    "experience": ["experience", "work experience", "professional experience", "work history",
+                   "employment history", "employment", "career history", "relevant experience",
+                   "experience and accomplishments", "military experience"],
+    "education": ["education", "education and training", "education & training",
+                  "academic background", "academic qualifications", "training",
+                  "educational background"],
+    "projects": ["projects", "personal projects", "academic projects", "key projects"],
+    "certifications": ["certifications", "certificates", "licenses", "licenses and certifications",
+                       "certifications and licenses"],
+    "languages": ["languages", "language skills"],
+    "interests": ["interests", "hobbies", "hobbies and interests"],
+    "references": ["references"],
+    "declaration": ["declaration"],
+    "personal": ["personal details", "personal information", "personal data"],
+    "location": ["location", "based in", "address"],
+    "achievements": ["accomplishments", "achievements", "awards", "honors", "awards and honors",
+                     "activities and honors", "publications", "presentations", "core accomplishments"],
+    "other": ["additional information", "affiliations", "volunteer", "volunteer experience",
+              "activities", "professional affiliations", "title"],
+}.items():
+    for name in names:
+        HEADINGS[name] = section
+
+# Sections the matching stage must not see.
+IDENTITY_SECTIONS = frozenset({"header", "personal"})
+
+# Lines that are identity wherever the layout puts them. In template T2 the pronouns are
+# read AFTER the experience section, so position alone cannot find them.
+_PRONOUNS = re.compile(r"^\(?\s*(he|she|they|ze|xe)\s*/\s*(him|her|them|his|hers|their|zir|xem)\s*\)?$", re.I)
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+_PHONE = re.compile(r"\+?\d[\d\s().-]{7,}\d")
+_MIN_PHONE_DIGITS = 9   # so "2018-2022" or "Jan 2019 - May 2019" is not a phone number
+_PERSONAL_LABEL = re.compile(
+    r"^(date of birth|dob|gender|sex|marital status|nationality|religion|age)\s*:", re.I)
+
+_CONTROL = dict.fromkeys(c for c in range(32) if c not in (9,))
+_SPACES = re.compile(r"[ \t  -​  　]+")
+
+
+@dataclass(frozen=True)
+class Line:
+    no: int          # 1-based, counted across all pages
+    page: int        # 1-based
+    text: str
+    section: str     # "header" before the first heading, then the heading's section
+
+
+@dataclass(frozen=True)
+class HiddenText:
+    page: int
+    after_line: int  # the visible line it sits on, else the last one before it (0 = none)
+    reason: str      # "transparent" | "tiny" | "white"
+    text: str
+
+
+@dataclass(frozen=True)
+class ResumeText:
+    source: str
+    lines: tuple[Line, ...]
+    hidden: tuple[HiddenText, ...] = field(default=())
+
+    @property
+    def sha256(self) -> str:
+        """Hash of the extracted text — the cache key for anything derived from it."""
+        return hashlib.sha256("\n".join(line.text for line in self.lines).encode("utf-8")).hexdigest()
+
+    def numbered(self, exclude: frozenset[str] = frozenset()) -> str:
+        """The text an LLM sees: `L007 | text`. Excluded sections are left out entirely,
+        but the remaining lines keep their original numbers so citations still match."""
+        return "\n".join(f"L{line.no:03d} | {line.text}" for line in self.lines
+                         if line.section not in exclude)
+
+    def span(self, start: int, end: int | None = None) -> str:
+        """Lines start..end joined with spaces — a sentence that wraps onto the next line
+        is cited as a range, and must be checked as one piece of text."""
+        end = start if end is None else end
+        return " ".join(line.text for line in self.lines if start <= line.no <= end)
+
+    def sections(self) -> dict[str, int]:
+        counts: dict[str, int] = {}
+        for line in self.lines:
+            counts[line.section] = counts.get(line.section, 0) + 1
+        return counts
+
+
+def normalize(text: str) -> str:
+    """NFC, no control characters, single spaces. NOT NFKC: that would rewrite
+    characters such as "①" or ligatures and change what a citation quotes."""
+    text = unicodedata.normalize("NFC", text).translate(_CONTROL)
+    return _SPACES.sub(" ", text).strip()
+
+
+def heading_section(text: str) -> str | None:
+    key = text.strip().rstrip(":").strip().lower()
+    return HEADINGS.get(key)
+
+
+def _forced_section(text: str) -> str | None:
+    if _PRONOUNS.match(text):
+        return "header"
+    if _PERSONAL_LABEL.match(text):
+        return "personal"
+    return None
+
+
+class _Background:
+    """The rendered page, made only when a white character needs checking."""
+
+    def __init__(self, page):
+        self._page = page
+        self._image = None
+
+    def is_light_around(self, textpage, index: int) -> bool:
+        if self._image is None:
+            self._image = self._page.render(scale=1).to_pil().convert("L")
+        left, right, bottom, top = (ctypes.c_double() for _ in range(4))
+        pdfium_c.FPDFText_GetCharBox(textpage, index, ctypes.byref(left), ctypes.byref(right),
+                                     ctypes.byref(bottom), ctypes.byref(top))
+        height = self._page.get_height()
+        mid_x, mid_y = (left.value + right.value) / 2, (bottom.value + top.value) / 2
+        d = _SAMPLE_OFFSET_PT
+        points = [(left.value - d, mid_y), (right.value + d, mid_y),
+                  (mid_x, top.value + d), (mid_x, bottom.value - d)]
+        width_px, height_px = self._image.size
+        light = 0
+        for x, y in points:   # PDF y grows upwards, image y downwards
+            px = min(max(int(x), 0), width_px - 1)
+            py = min(max(int(height - y), 0), height_px - 1)
+            light += self._image.getpixel((px, py)) >= LIGHT_BACKGROUND
+        return light >= _LIGHT_SAMPLES_NEEDED
+
+
+def _hidden_reason(textpage, index: int, background: _Background) -> str | None:
+    r, g, b, a = (ctypes.c_uint() for _ in range(4))
+    if pdfium_c.FPDFText_GetFillColor(textpage, index, ctypes.byref(r), ctypes.byref(g),
+                                      ctypes.byref(b), ctypes.byref(a)):
+        if a.value == 0:
+            return "transparent"
+        if (min(r.value, g.value, b.value) >= WHITE_MIN_CHANNEL
+                and background.is_light_around(textpage, index)):
+            return "white"
+    if pdfium_c.FPDFText_GetFontSize(textpage, index) < TINY_FONT_PT:
+        return "tiny"
+    return None
+
+
+@dataclass
+class _Char:
+    char: str
+    reason: str | None
+    left: float | None = None    # loose box (advance width); None for spaces / generated
+    right: float | None = None
+    height: float = 0.0          # tight box height, a stand-in for the real font size
+
+
+def _page_lines(textpage, background: _Background) -> list[list[tuple[str, str | None]]]:
+    """Characters of one page as lines of (char, hidden_reason). PDFium inserts the
+    line breaks itself (as generated \\r\\n characters) in reading order."""
+    lines: list[list[_Char]] = [[]]
+    pending_high: int | None = None   # first half of a UTF-16 surrogate pair
+    left, right, bottom, top = (ctypes.c_double() for _ in range(4))
+    loose = pdfium_c.FS_RECTF()
+    for i in range(pdfium_c.FPDFText_CountChars(textpage)):
+        code = pdfium_c.FPDFText_GetUnicode(textpage, i)
+        if 0xD800 <= code <= 0xDBFF:
+            pending_high = code
+            continue
+        if 0xDC00 <= code <= 0xDFFF and pending_high is not None:
+            code = 0x10000 + ((pending_high - 0xD800) << 10) + (code - 0xDC00)
+        pending_high = None
+        if code in (10, 13):          # "\r\n" and a lone "\n" or "\r" each end a line;
+            lines.append([])          # the empty line a pair leaves is dropped by extract()
+            continue
+        char = chr(code)
+        if char.isspace() or pdfium_c.FPDFText_IsGenerated(textpage, i) == 1:
+            lines[-1].append(_Char(char, None))
+            continue
+        pdfium_c.FPDFText_GetCharBox(textpage, i, ctypes.byref(left), ctypes.byref(right),
+                                     ctypes.byref(bottom), ctypes.byref(top))
+        pdfium_c.FPDFText_GetLooseCharBox(textpage, i, ctypes.byref(loose))
+        lines[-1].append(_Char(char, _hidden_reason(textpage, i, background),
+                               loose.left, loose.right, top.value - bottom.value))
+    return [_restore_spaces(line) for line in lines]
+
+
+def _restore_spaces(line: list[_Char]) -> list[tuple[str, str | None]]:
+    """Insert a space where two adjacent characters are clearly further apart than the
+    letters on this line usually are.
+
+    Some PDFs (all the Kaggle ones) place words by position and store no space character,
+    so PDFium glues them ("AdditionalInformation" — 43 per 1,000 words). Measured on one:
+    letters overlap slightly (gap <= 0) and the word gap is ~1.4 pt. Comparing with the
+    line's own typical gap keeps letter-spaced headings ("E X P E R I E N C E") intact.
+    """
+    gaps = [b.left - a.right for a, b in zip(line, line[1:]) if a.right is not None and b.left is not None]
+    heights = sorted(c.height for c in line if c.left is not None and c.height > 0)
+    if not gaps or not heights:
+        return [(c.char, c.reason) for c in line]
+    typical = sorted(gaps)[len(gaps) // 2]
+    threshold = typical + SPACE_GAP_EM * heights[len(heights) // 2]
+    out: list[tuple[str, str | None]] = []
+    for prev, cur in zip([None, *line], line):
+        if (prev is not None and prev.right is not None and cur.left is not None
+                and cur.left - prev.right > threshold):
+            out.append((" ", None))
+        out.append((cur.char, cur.reason))
+    return out
+
+
+def extract(path: str | Path) -> ResumeText:
+    """Read a PDF into numbered, sectioned lines. Raises on a file PDFium cannot open."""
+    path = Path(path)
+    visible: list[tuple[int, str]] = []
+    hidden: list[HiddenText] = []
+    pdf = pdfium.PdfDocument(path)
+    try:
+        for page_index in range(len(pdf)):
+            page = pdf[page_index]
+            textpage = page.get_textpage()
+            try:
+                for chars in _page_lines(textpage, _Background(page)):
+                    seen = normalize("".join(c for c, reason in chars if reason is None))
+                    for reason in sorted({r for _, r in chars if r}):
+                        # keep spaces so hidden words stay separate
+                        text = normalize("".join(c if r == reason else " " for c, r in chars))
+                        hidden.append(HiddenText(page_index + 1, len(visible) + (1 if seen else 0),
+                                                 reason, text))
+                    if seen:
+                        visible.append((page_index + 1, seen))
+            finally:
+                textpage.close()
+                page.close()
+    finally:
+        pdf.close()
+
+    lines: list[Line] = []
+    current = "header"
+    for no, (page, text) in enumerate(visible, start=1):
+        heading = heading_section(text)
+        if heading is not None:
+            current = heading
+        section = _forced_section(text) or current
+        lines.append(Line(no=no, page=page, text=text, section=section))
+    return ResumeText(source=str(path), lines=tuple(lines), hidden=tuple(hidden))
+
+
+def contact_lines(resume: ResumeText) -> list[Line]:
+    """Lines anywhere in the resume that hold an e-mail address or a phone number."""
+    return [line for line in resume.lines if _EMAIL.search(line.text) or _has_phone(line.text)]
+
+
+def _has_phone(text: str) -> bool:
+    return any(sum(c.isdigit() for c in m.group()) >= _MIN_PHONE_DIGITS for m in _PHONE.finditer(text))

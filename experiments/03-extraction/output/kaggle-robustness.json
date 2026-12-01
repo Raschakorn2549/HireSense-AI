@@ -1,0 +1,276 @@
+{
+  "source": "Kaggle snehaanbhawal/resume-dataset (CC0), zip sha256 b12c4ab3...6b2b7aa4",
+  "extractor": "hiresense.pdf_text.extract (pypdfium2, char level)",
+  "documents": 2484,
+  "failed_to_open": {},
+  "empty_text": 1,
+  "seconds_per_doc": {
+    "median": 0.065,
+    "p90": 0.1,
+    "max": 0.401
+  },
+  "lines_per_doc": {
+    "median": 77,
+    "p10": 48,
+    "p90": 116
+  },
+  "pct_docs_with_section": {
+    "achievements": 39.3,
+    "certifications": 12.4,
+    "education": 98.7,
+    "experience": 99.0,
+    "header": 99.4,
+    "interests": 9.4,
+    "languages": 9.7,
+    "location": 0.0,
+    "other": 31.0,
+    "personal": 5.4,
+    "projects": 0.4,
+    "references": 0.2,
+    "skills": 98.3,
+    "summary": 89.6
+  },
+  "pct_docs_with_all_main_sections": 86.4,
+  "main_sections": [
+    "summary",
+    "skills",
+    "experience",
+    "education"
+  ],
+  "docs_with_no_heading_found": 1,
+  "hidden_text": {
+    "docs": {
+      "white": 3
+    },
+    "chars": {
+      "white": 20
+    }
+  },
+  "unrecognised_heading_candidates": {
+    "Company Name": 143,
+    "Project management": 104,
+    "CONSULTANT": 83,
+    "Microsoft Office": 75,
+    "Time management": 73,
+    "Project Management": 66,
+    "Excellent communication skills": 62,
+    "Leadership": 61,
+    "ACCOUNTANT": 56,
+    "TEACHER": 51,
+    "Strong organizational skills": 50,
+    "Strong communication skills": 48,
+    "Organized": 46,
+    "SALES ASSOCIATE": 45,
+    "Meticulous attention to detail": 44,
+    "Sales": 44,
+    "Strong interpersonal skills": 43,
+    "Management": 43,
+    "Current": 43,
+    "Quick learner": 41,
+    "Team leadership": 41,
+    "Employee relations": 41,
+    "Customer Service": 40,
+    "Conflict resolution": 39,
+    "Complex problem solving": 37,
+    "Customer service": 37,
+    "Team player": 37,
+    "Training and development": 37,
+    "Summary ofSkills": 34,
+    "Operations management": 34,
+    "Marketing": 34,
+    "Microsoft Office Suite": 32,
+    "Active listening skills": 31,
+    "Leadership/communication skills": 31,
+    "Team building": 31,
+    "Staff development": 30,
+    "MS Office proficient": 30,
+    "Energetic work attitude": 29,
+    "Strong problem solver": 29,
+    "SALES": 28,
+    "Microsoft Office proficiency": 27,
+    "Professional and mature": 27,
+    "Strategic planning": 27,
+    "Consultant": 27,
+    "Excel": 26,
+    "Effective time management": 26,
+    "Process improvement": 26,
+    "Resourceful": 26,
+    "Strong verbal communication": 26,
+    "Strong work ethic": 26,
+    "Administrative Assistant": 25,
+    "Calm under pressure": 25,
+    "Business Development": 25,
+    "Inventory control": 25,
+    "BUSINESS DEVELOPMENT MANAGER": 25
+  },
+  "by_category": {
+    "ACCOUNTANT": {
+      "docs": 118,
+      "pct_all_main": 89.8,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "ADVOCATE": {
+      "docs": 118,
+      "pct_all_main": 86.4,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "AGRICULTURE": {
+      "docs": 63,
+      "pct_all_main": 81.0,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "APPAREL": {
+      "docs": 97,
+      "pct_all_main": 87.6,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "ARTS": {
+      "docs": 103,
+      "pct_all_main": 85.4,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "AUTOMOBILE": {
+      "docs": 36,
+      "pct_all_main": 91.7,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "AVIATION": {
+      "docs": 117,
+      "pct_all_main": 88.9,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "BANKING": {
+      "docs": 115,
+      "pct_all_main": 82.6,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "BPO": {
+      "docs": 22,
+      "pct_all_main": 90.9,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "BUSINESS-DEVELOPMENT": {
+      "docs": 120,
+      "pct_all_main": 85.7,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 1
+    },
+    "CHEF": {
+      "docs": 118,
+      "pct_all_main": 90.7,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "CONSTRUCTION": {
+      "docs": 112,
+      "pct_all_main": 91.1,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "CONSULTANT": {
+      "docs": 115,
+      "pct_all_main": 86.1,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "DESIGNER": {
+      "docs": 107,
+      "pct_all_main": 85.0,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "DIGITAL-MEDIA": {
+      "docs": 96,
+      "pct_all_main": 77.1,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "ENGINEERING": {
+      "docs": 118,
+      "pct_all_main": 84.7,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "FINANCE": {
+      "docs": 118,
+      "pct_all_main": 94.1,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "FITNESS": {
+      "docs": 117,
+      "pct_all_main": 86.3,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "HEALTHCARE": {
+      "docs": 115,
+      "pct_all_main": 86.1,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "HR": {
+      "docs": 110,
+      "pct_all_main": 88.2,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "INFORMATION-TECHNOLOGY": {
+      "docs": 120,
+      "pct_all_main": 75.8,
+      "no_heading": 1,
+      "failed": 0,
+      "empty": 0
+    },
+    "PUBLIC-RELATIONS": {
+      "docs": 111,
+      "pct_all_main": 90.1,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "SALES": {
+      "docs": 116,
+      "pct_all_main": 84.5,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    },
+    "TEACHER": {
+      "docs": 102,
+      "pct_all_main": 87.3,
+      "no_heading": 0,
+      "failed": 0,
+      "empty": 0
+    }
+  }
+}

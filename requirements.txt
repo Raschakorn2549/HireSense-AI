@@ -1,6 +1,6 @@
-# HireSense AI — dataset tooling (Phase 1)
+# HireSense AI — dataset tooling (Phase 1) and resume reading (Phase 2)
 #
-# Versions are copied from an actual working install (pip list, 2026-11-24), not guessed.
+# Versions are copied from an actual working install (pip list), not guessed.
 # Install:  .venv/Scripts/python.exe -m pip install -r requirements.txt
 #
 # NOT listed on purpose:
@@ -17,3 +17,7 @@ playwright==1.65.2   # Apache-2.0 — drive Edge to print HTML -> PDF
 pdfplumber==0.11.10  # MIT        — PDF text extraction (pdfminer engine)
                      #              also installs pypdfium2 (BSD/Apache, PDFium engine)
                      #              and Pillow (MIT-CMU, image-only PDFs)
+
+# Phase 2 — reading resumes (pip list, 2026-12-01)
+pydantic==2.14.4     # MIT        — output schema with evidence for every value
+pytest==9.2.0        # MIT        — tests (mock LLM only, no Ollama needed)
