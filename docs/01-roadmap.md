@@ -35,6 +35,8 @@ CareerCorpus · Mehyaar · Kaggle PDF 2,484 ใบ · ผลทดลอง 2 �
 
 ## Phase 2 — อ่าน resume (F1) · LLM
 
+> แผนละเอียด ขั้นตอน 2.1–2.6 และโมเดลที่เสนอ: [`phase-2-plan.md`](phase-2-plan.md)
+
 **สร้าง:** PDF → ข้อความมีเลขบรรทัด → LLM ดึงข้อมูลเป็น JSON ตาม schema (Pydantic) →
 ตรวจว่าทุกค่าอ้างบรรทัดที่มีข้อความนั้นจริง
 
