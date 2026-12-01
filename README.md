@@ -12,7 +12,7 @@ built as a learning project in **LLM engineering, RAG and agents**.
 
 | Phase | Feature | Focus | Status |
 |---|---|---|---|
-| 1 | Data | dataset quality, synthetic resume generator | 🔶 nearly done |
+| 1 | Data | dataset quality, synthetic resume generator | ✅ done |
 | 2 | Read a resume into structured data | LLM structured output, local models | ⏳ next |
 | 3 | Match and rank candidates | embeddings, LLM reranking, ML baselines | ⏳ |
 | 4 | Ask questions about the candidate pool | RAG with citations | ⏳ |
