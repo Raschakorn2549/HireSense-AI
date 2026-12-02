@@ -61,6 +61,21 @@ _YEAR = re.compile(r"(?<!\d)(19[5-9]\d|20[0-4]\d)(?!\d)")
 _EXPECTED = re.compile(r"\bexpected\b|\bexp\.\s|\banticipated\b", re.I)
 
 
+def degree_level(text: str) -> str | None:
+    """The degree level a piece of text names ("B.Eng." -> bachelor), or None."""
+    return next((level for level, rx in _DEGREE_RES if rx.search(text)), None)
+
+
+MONTH_NUMBERS = _MONTHS
+
+
+def parse_date(text: str) -> str | None:
+    """'2023-4' / '2023-04' / 'Apr 2023' / '04/2023' -> '2023-04' · '2019' -> '2019' · else None."""
+    if m := re.fullmatch(r"\s*(\d{4})-(\d{1,2})\s*", text):
+        return f"{m.group(1)}-{int(m.group(2)):02d}" if 1 <= int(m.group(2)) <= 12 else None
+    return _point(text)
+
+
 def _point(text: str) -> str | None:
     """'Apr 2023' -> '2023-04' · '05/2019' -> '2019-05' · '2019' -> '2019' (year only)."""
     text = text.strip().lower()

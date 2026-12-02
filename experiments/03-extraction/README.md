@@ -92,3 +92,18 @@ v2 does not over-fire, but whether those 2 drops were right is unknown (no key).
    taxonomy — which needs hand-labelled real resumes (decide at step 2.6).
 7. On Kaggle, rules find only ~3 taxonomy skills per resume (7,614 / 2,484): most categories are
    not IT, and the taxonomy (118 skills) is IT-heavy.
+
+## Step 2.3 — evidence contract (`hiresense/evidence.py`)
+
+No data run yet: this step is the checker the LLM output will go through in 2.4. It is tested
+with 22 hand-written answers (`tests/test_evidence.py`): invented skills, wrong line, paraphrased
+quote, quoting hidden text, quoting the name line, a line that does not exist, invented job and
+education fields. Two safeguards were switched off on purpose to make sure the tests notice:
+showing identity lines fails 1 test, accepting any quote fails 7.
+
+Design choices:
+- The model writes skill **names as written**; code maps them to taxonomy ids. The model never
+  has to memorise ids, and an unknown name becomes `oov` instead of a wrong id.
+- Job and education fields are checked **one by one**: an invented employer is cleared to null
+  while the supported title and dates are kept.
+- `listed_only` is computed from the document, not from whichever line the model quoted.
