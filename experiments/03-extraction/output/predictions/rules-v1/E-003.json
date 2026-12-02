@@ -1,0 +1,115 @@
+{
+  "resume_id": "E-003",
+  "system": "rules-v1",
+  "skills": [
+    {
+      "id": "docker",
+      "lines": [
+        14,
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "machine_learning",
+      "lines": [
+        5,
+        8,
+        23
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "mlflow",
+      "lines": [
+        14,
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "pandas",
+      "lines": [
+        12,
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        18,
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "pytorch",
+      "lines": [
+        15,
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "r_lang",
+      "lines": [
+        18,
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "scikit_learn",
+      "lines": [
+        10,
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "sql",
+      "lines": [
+        13,
+        20
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2022-09",
+      "end": null,
+      "current": true,
+      "lines": [
+        9
+      ]
+    },
+    {
+      "title": null,
+      "employer": null,
+      "start": "2021-07",
+      "end": "2022-08",
+      "current": false,
+      "lines": [
+        17
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "master",
+      "field": null,
+      "institution": null,
+      "end_year": 2021,
+      "expected": false,
+      "lines": [
+        25,
+        26,
+        27
+      ]
+    }
+  ]
+}

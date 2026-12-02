@@ -1,0 +1,95 @@
+{
+  "resume_id": "E-004",
+  "system": "rules-v2",
+  "skills": [
+    {
+      "id": "css",
+      "lines": [
+        10,
+        16
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "git",
+      "lines": [
+        11
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "html",
+      "lines": [
+        10,
+        16
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "javascript",
+      "lines": [
+        9,
+        16
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "react",
+      "lines": [
+        6,
+        9,
+        14
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "redux",
+      "lines": [
+        10,
+        15
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "typescript",
+      "lines": [
+        6,
+        9,
+        14
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "unit_testing",
+      "lines": [
+        17
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2023-06",
+      "end": null,
+      "current": true,
+      "lines": [
+        13
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2023,
+      "expected": false,
+      "lines": [
+        19,
+        20
+      ]
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "resume_id": "E-002",
+  "system": "rules-v2",
+  "skills": [
+    {
+      "id": "ab_testing",
+      "lines": [
+        6,
+        10
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "excel",
+      "lines": [
+        9,
+        16
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "machine_learning",
+      "lines": [
+        6,
+        10
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "power_bi",
+      "lines": [
+        9,
+        15
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "presentation",
+      "lines": [
+        18
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        11,
+        18
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "sql",
+      "lines": [
+        9,
+        14
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "statistics",
+      "lines": [
+        6,
+        10,
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "tableau",
+      "lines": [
+        7,
+        11
+      ],
+      "listed_only": true
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2025-01",
+      "end": "2025-06",
+      "current": false,
+      "lines": [
+        13
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2024,
+      "expected": false,
+      "lines": [
+        20,
+        21
+      ]
+    }
+  ]
+}

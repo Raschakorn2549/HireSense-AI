@@ -1,0 +1,105 @@
+{
+  "resume_id": "S-001",
+  "system": "rules-v1",
+  "skills": [
+    {
+      "id": "docker",
+      "lines": [
+        7,
+        14
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "fastapi",
+      "lines": [
+        7,
+        11
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "git",
+      "lines": [
+        7,
+        13
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "postgresql",
+      "lines": [
+        7,
+        12
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        7,
+        11,
+        18
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "redis",
+      "lines": [
+        7,
+        14
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "rest_api",
+      "lines": [
+        7,
+        11
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "unit_testing",
+      "lines": [
+        7,
+        15
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2022-03",
+      "end": null,
+      "current": true,
+      "lines": [
+        9
+      ]
+    },
+    {
+      "title": null,
+      "employer": null,
+      "start": "2021-06",
+      "end": "2022-02",
+      "current": false,
+      "lines": [
+        16
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2021,
+      "expected": false,
+      "lines": [
+        20
+      ]
+    }
+  ]
+}

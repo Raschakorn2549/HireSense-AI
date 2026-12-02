@@ -1,0 +1,78 @@
+{
+  "resume_id": "S-003",
+  "system": "rules-v2",
+  "skills": [
+    {
+      "id": "docker",
+      "lines": [
+        6,
+        13
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "fastapi",
+      "lines": [
+        6,
+        10
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "git",
+      "lines": [
+        6,
+        12
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "mysql",
+      "lines": [
+        6,
+        11
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        6,
+        10
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "rest_api",
+      "lines": [
+        6,
+        10
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2023-01",
+      "end": null,
+      "current": true,
+      "lines": [
+        8
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2022,
+      "expected": false,
+      "lines": [
+        15
+      ]
+    }
+  ]
+}

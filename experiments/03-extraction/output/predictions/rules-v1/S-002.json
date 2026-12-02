@@ -1,0 +1,74 @@
+{
+  "resume_id": "S-002",
+  "system": "rules-v1",
+  "skills": [
+    {
+      "id": "fastapi",
+      "lines": [
+        7
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "git",
+      "lines": [
+        10
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "postgresql",
+      "lines": [
+        8
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "python",
+      "lines": [
+        6
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "rest_api",
+      "lines": [
+        9
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "technical_writing",
+      "lines": [
+        22
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2024-07",
+      "end": null,
+      "current": true,
+      "lines": [
+        20
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2024,
+      "expected": false,
+      "lines": [
+        12,
+        13,
+        14
+      ]
+    }
+  ]
+}

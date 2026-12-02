@@ -1,0 +1,79 @@
+{
+  "resume_id": "E-007",
+  "system": "rules-v1",
+  "skills": [
+    {
+      "id": "excel",
+      "lines": [
+        21
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "pandas",
+      "lines": [
+        15,
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "power_bi",
+      "lines": [
+        17,
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "presentation",
+      "lines": [
+        13,
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        18,
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "sql",
+      "lines": [
+        16,
+        20
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2018-05",
+      "end": "2025-03",
+      "current": false,
+      "lines": [
+        9
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2018,
+      "expected": false,
+      "lines": [
+        24,
+        25,
+        26
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "resume_id": "S-006",
+  "system": "rules-v1",
+  "skills": [
+    {
+      "id": "fastapi",
+      "lines": [
+        16
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "git",
+      "lines": [
+        16
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "google_sheets",
+      "lines": [
+        8,
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "postgresql",
+      "lines": [
+        16
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "python",
+      "lines": [
+        16
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "rest_api",
+      "lines": [
+        16
+      ],
+      "listed_only": true
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2023-05",
+      "end": null,
+      "current": true,
+      "lines": [
+        20
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2023,
+      "expected": false,
+      "lines": [
+        10,
+        11,
+        12
+      ]
+    }
+  ]
+}

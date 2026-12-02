@@ -1,0 +1,87 @@
+{
+  "resume_id": "S-004",
+  "system": "rules-v2",
+  "skills": [
+    {
+      "id": "airflow",
+      "lines": [
+        8,
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "bigquery",
+      "lines": [
+        10,
+        23
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "etl",
+      "lines": [
+        9,
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "git",
+      "lines": [
+        11,
+        24
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        6,
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "sql",
+      "lines": [
+        7,
+        23
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "statistics",
+      "lines": [
+        13
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2023-02",
+      "end": null,
+      "current": true,
+      "lines": [
+        21
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2022,
+      "expected": false,
+      "lines": [
+        13,
+        14,
+        15
+      ]
+    }
+  ]
+}

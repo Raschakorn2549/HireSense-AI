@@ -1,0 +1,127 @@
+{
+  "resume_id": "E-001",
+  "system": "rules-v2",
+  "skills": [
+    {
+      "id": "django",
+      "lines": [
+        16,
+        19
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "docker",
+      "lines": [
+        6,
+        20
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "fastapi",
+      "lines": [
+        10,
+        19
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "git",
+      "lines": [
+        20
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "leadership",
+      "lines": [
+        10
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "linux",
+      "lines": [
+        17,
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "mysql",
+      "lines": [
+        11
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "postgresql",
+      "lines": [
+        11,
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        13,
+        19
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "redis",
+      "lines": [
+        6,
+        21
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "rest_api",
+      "lines": [
+        10
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2023-04",
+      "end": null,
+      "current": true,
+      "lines": [
+        9
+      ]
+    },
+    {
+      "title": null,
+      "employer": null,
+      "start": "2020-08",
+      "end": "2023-03",
+      "current": false,
+      "lines": [
+        15
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2020,
+      "expected": false,
+      "lines": [
+        23,
+        24,
+        25,
+        26
+      ]
+    }
+  ]
+}

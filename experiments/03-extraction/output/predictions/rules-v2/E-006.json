@@ -1,0 +1,92 @@
+{
+  "resume_id": "E-006",
+  "system": "rules-v2",
+  "skills": [
+    {
+      "id": "airflow",
+      "lines": [
+        10,
+        15
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "bigquery",
+      "lines": [
+        11,
+        16
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "data_modeling",
+      "lines": [
+        12
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "dbt",
+      "lines": [
+        11,
+        16
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "etl",
+      "lines": [
+        15
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        10,
+        15
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "spark",
+      "lines": [
+        11
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "sql",
+      "lines": [
+        10,
+        15
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2022-03",
+      "end": null,
+      "current": true,
+      "lines": [
+        14
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2021,
+      "expected": false,
+      "lines": [
+        19,
+        20
+      ]
+    }
+  ]
+}

@@ -39,6 +39,8 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:          # run as a script with -I: the project root is not on the path
+    sys.path.insert(0, str(ROOT))
 DATASET = ROOT / "dataset"
 TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
 TAXONOMY_PATH = DATASET / "taxonomy" / "skills.v0.yaml"
@@ -95,64 +97,19 @@ def load_yaml(path: Path) -> Any:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
-def load_taxonomy() -> tuple[int, dict[str, dict]]:
-    data = load_yaml(TAXONOMY_PATH)
-    return data["taxonomy_version"], {entry["id"]: entry for entry in data["skills"]}
-
-
-def surface_forms(entry: dict) -> list[str]:
-    """Every way a skill may be written: canonical name, aliases and context_aliases.
-
-    context_aliases (e.g. "excel", which is also an English verb) are included on purpose.
-    This function is used to check that a LABEL is honest, and the profile author already
-    knows the word means the skill. Deciding from context whether a bare "excel" in an
-    unknown resume is a skill is the parser's job (Phase 2), not the generator's.
-    """
-    forms = [entry["canonical"], *entry.get("aliases", []), *entry.get("context_aliases", [])]
-    return sorted({f.lower() for f in forms}, key=len, reverse=True)
-
-
-def normalized_ids(taxonomy: dict[str, dict]) -> dict[str, str]:
-    """Entries with the same canonical name are the same skill.
-
-    taxonomy 0.1 has `js_abbrev` (canonical "JavaScript") next to `javascript`; both
-    must count as one skill, or "JavaScript" in a resume would look like two.
-    """
-    first: dict[str, str] = {}
-    return {sid: first.setdefault(entry["canonical"].lower(), sid) for sid, entry in taxonomy.items()}
-
-
-def find_skills(text: str, taxonomy: dict[str, dict], norm: dict[str, str]) -> set[str]:
-    """All skills mentioned in `text`, resolving overlaps LONGEST MATCH FIRST.
-
-    Without this, the alias "js" matches inside "Node.js" and "sql" matches inside
-    "SQL Server" — each a skill the writer never stated. Phase 2's parser must use
-    the same rule.
-    """
-    lowered = text.lower()
-    candidates: list[tuple[int, int, int, str]] = []
-    for sid, entry in taxonomy.items():
-        for form in surface_forms(entry):
-            for m in re.finditer(rf"(?<![a-z0-9]){re.escape(form)}(?![a-z0-9])", lowered):
-                candidates.append((m.end() - m.start(), m.start(), m.end(), norm[sid]))
-    candidates.sort(key=lambda c: (-c[0], c[1]))
-    taken: list[tuple[int, int]] = []
-    found: set[str] = set()
-    for _, start, end, sid in candidates:
-        if any(start < t_end and t_start < end for t_start, t_end in taken):
-            continue
-        taken.append((start, end))
-        found.add(sid)
-    return found
-
-
-def mentions(text: str, entry: dict) -> bool:
-    """True if `text` contains the skill as a whole word (case-insensitive)."""
-    lowered = text.lower()
-    for form in surface_forms(entry):
-        if re.search(rf"(?<![a-z0-9]){re.escape(form)}(?![a-z0-9])", lowered):
-            return True
-    return False
+# Skill matching lives in hiresense/taxonomy.py so the generator (which checks labels) and
+# the Phase 2 parser (which is scored against them) can never disagree on what a mention is.
+# The generator uses the unconditional side: the profile author already knows that "Excel"
+# in a bullet means the skill; deciding that from context is the parser's job.
+# load_taxonomy, surface_forms, normalized_ids, find_skills and mentions are re-exported
+# here for tools/check_dataset.py and experiments/02-realism-check.
+from hiresense.taxonomy import (  # noqa: E402,F401
+    find_skills,
+    load_taxonomy,
+    mentions,
+    normalized_ids,
+    surface_forms,
+)
 
 
 # ---------------------------------------------------------------------------

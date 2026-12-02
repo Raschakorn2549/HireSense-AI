@@ -1,0 +1,40 @@
+{
+  "resume_id": "S-006",
+  "system": "rules-v2",
+  "skills": [
+    {
+      "id": "google_sheets",
+      "lines": [
+        8,
+        22
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2023-05",
+      "end": null,
+      "current": true,
+      "lines": [
+        20
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2023,
+      "expected": false,
+      "lines": [
+        10,
+        11,
+        12
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "resume_id": "E-005",
+  "system": "rules-v1",
+  "skills": [
+    {
+      "id": "aws",
+      "lines": [
+        15,
+        25
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "ec2",
+      "lines": [
+        15
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "graphql",
+      "lines": [
+        12,
+        26
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "mongodb",
+      "lines": [
+        18,
+        25
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "nodejs",
+      "lines": [
+        10,
+        24
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "react",
+      "lines": [
+        10,
+        19,
+        24
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "rest_api",
+      "lines": [
+        12
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "s3",
+      "lines": [
+        15
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "sql_server",
+      "lines": [
+        18,
+        25
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "typescript",
+      "lines": [
+        10,
+        24
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2022-02",
+      "end": null,
+      "current": true,
+      "lines": [
+        9
+      ]
+    },
+    {
+      "title": null,
+      "employer": null,
+      "start": "2019-06",
+      "end": "2022-01",
+      "current": false,
+      "lines": [
+        17
+      ]
+    },
+    {
+      "title": null,
+      "employer": null,
+      "start": "2019-01",
+      "end": "2019-05",
+      "current": false,
+      "lines": [
+        21
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2018,
+      "expected": false,
+      "lines": [
+        28,
+        29,
+        30
+      ]
+    }
+  ]
+}

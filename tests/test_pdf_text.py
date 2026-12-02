@@ -6,7 +6,6 @@ a failure message names the resume and the skill id, never the resume's text.
 
 from __future__ import annotations
 
-import importlib.util
 from pathlib import Path
 
 import pytest
@@ -21,6 +20,7 @@ from hiresense.pdf_text import (
     heading_section,
     normalize,
 )
+from hiresense.taxonomy import find_skills, load_taxonomy
 
 ROOT = Path(__file__).resolve().parents[1]
 SYNTHETIC = sorted((ROOT / "dataset" / "smoke" / "pdf").glob("S-*.pdf")) + sorted(
@@ -32,12 +32,6 @@ def _label_for(pdf: Path) -> dict:
     return yaml.safe_load((folder / f"{pdf.stem}.yaml").read_text(encoding="utf-8"))
 
 
-def _resumegen():
-    """tools/ is not a package; load the generator's skill matcher from its file."""
-    spec = importlib.util.spec_from_file_location("resumegen", ROOT / "tools" / "resumegen.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 # ---------------------------------------------------------------------------
@@ -83,10 +77,8 @@ def test_year_range_is_not_a_phone_number():
 
 @pytest.fixture(scope="module")
 def matcher():
-    gen = _resumegen()
-    _, taxonomy = gen.load_taxonomy()
-    norm = gen.normalized_ids(taxonomy)
-    return lambda text: gen.find_skills(text, taxonomy, norm)
+    _, taxonomy = load_taxonomy()
+    return lambda text: find_skills(text, taxonomy)
 
 
 @pytest.mark.parametrize("pdf", SYNTHETIC, ids=lambda p: p.stem)

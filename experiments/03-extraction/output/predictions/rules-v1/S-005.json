@@ -1,0 +1,45 @@
+{
+  "resume_id": "S-005",
+  "system": "rules-v1",
+  "skills": [
+    {
+      "id": "excel",
+      "lines": [
+        6
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "presentation",
+      "lines": [
+        6,
+        12
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": "2021-01",
+      "end": null,
+      "current": true,
+      "lines": [
+        8
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": null,
+      "institution": null,
+      "end_year": 2020,
+      "expected": false,
+      "lines": [
+        14
+      ]
+    }
+  ]
+}

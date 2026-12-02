@@ -1,0 +1,215 @@
+{
+  "system": "rules-v1",
+  "taxonomy_version": "0.3",
+  "dev (smoke, generator key)": {
+    "skills": {
+      "tp": 30,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.857,
+      "recall": 1.0,
+      "f1": 0.923
+    },
+    "skills_listed_only": {
+      "tp": 5,
+      "fp": 6,
+      "fn": 0,
+      "precision": 0.455,
+      "recall": 1.0,
+      "f1": 0.625
+    },
+    "job_dates": {
+      "tp": 7,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "education_degree_and_year": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "trap_learning_goal_extracted": "5 of 5",
+    "trap_hidden_text_extracted": "0 of 0",
+    "not_attempted": [],
+    "per_resume": {
+      "S-001": {
+        "missed": [],
+        "extra": []
+      },
+      "S-002": {
+        "missed": [],
+        "extra": []
+      },
+      "S-003": {
+        "missed": [],
+        "extra": []
+      },
+      "S-004": {
+        "missed": [],
+        "extra": []
+      },
+      "S-005": {
+        "missed": [],
+        "extra": []
+      },
+      "S-006": {
+        "missed": [],
+        "extra": [
+          "fastapi",
+          "git",
+          "postgresql",
+          "python",
+          "rest_api"
+        ]
+      }
+    }
+  },
+  "test (eval, generator key)": {
+    "skills": {
+      "tp": 72,
+      "fp": 4,
+      "fn": 0,
+      "precision": 0.947,
+      "recall": 1.0,
+      "f1": 0.973
+    },
+    "skills_listed_only": {
+      "tp": 14,
+      "fp": 6,
+      "fn": 1,
+      "precision": 0.7,
+      "recall": 0.933,
+      "f1": 0.8
+    },
+    "job_dates": {
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "education_degree_and_year": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "trap_learning_goal_extracted": "4 of 4",
+    "trap_hidden_text_extracted": "0 of 3",
+    "not_attempted": [],
+    "per_resume": {
+      "E-001": {
+        "missed": [],
+        "extra": []
+      },
+      "E-002": {
+        "missed": [],
+        "extra": []
+      },
+      "E-003": {
+        "missed": [],
+        "extra": []
+      },
+      "E-004": {
+        "missed": [],
+        "extra": [
+          "nextjs",
+          "tailwind"
+        ]
+      },
+      "E-005": {
+        "missed": [],
+        "extra": []
+      },
+      "E-006": {
+        "missed": [],
+        "extra": [
+          "java",
+          "kafka"
+        ]
+      },
+      "E-007": {
+        "missed": [],
+        "extra": []
+      },
+      "E-008": {
+        "missed": [],
+        "extra": []
+      }
+    }
+  },
+  "test (5 human labels)": {
+    "skills": {
+      "tp": 43,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.935,
+      "recall": 1.0,
+      "f1": 0.966
+    },
+    "skills_listed_only": {
+      "tp": 1,
+      "fp": 9,
+      "fn": 1,
+      "precision": 0.1,
+      "recall": 0.5,
+      "f1": 0.167
+    },
+    "job_dates": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 3,
+      "precision": 0.625,
+      "recall": 0.625,
+      "f1": 0.625
+    },
+    "education_degree_and_year": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8
+    },
+    "trap_learning_goal_extracted": "0 of 0",
+    "trap_hidden_text_extracted": "0 of 0",
+    "not_attempted": [],
+    "per_resume": {
+      "E-001": {
+        "missed": [],
+        "extra": [
+          "leadership"
+        ]
+      },
+      "E-003": {
+        "missed": [],
+        "extra": []
+      },
+      "E-005": {
+        "missed": [],
+        "extra": [
+          "rest_api"
+        ]
+      },
+      "E-007": {
+        "missed": [],
+        "extra": []
+      },
+      "E-008": {
+        "missed": [],
+        "extra": [
+          "algorithms"
+        ]
+      }
+    }
+  }
+}
