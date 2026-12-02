@@ -13,6 +13,7 @@ attempt (None) is reported as "not attempted", not as zero.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -53,6 +54,8 @@ class Report:
     listed_only: Counts = field(default_factory=Counts)
     job_dates: Counts = field(default_factory=Counts)
     education: Counts = field(default_factory=Counts)
+    job_titles: Counts = field(default_factory=Counts)          # (title, employer) pairs
+    education_names: Counts = field(default_factory=Counts)     # (field, institution) pairs
     learning_trap: list[str] = field(default_factory=list)   # "E-00X:skill" extracted though not held
     learning_trap_total: int = 0
     hidden_trap: list[str] = field(default_factory=list)     # extracted from invisible text
@@ -66,6 +69,10 @@ class Report:
             "skills_listed_only": self.listed_only.as_dict(),
             "job_dates": None if "experience" in self.not_attempted else self.job_dates.as_dict(),
             "education_degree_and_year": None if "education" in self.not_attempted else self.education.as_dict(),
+            "job_title_and_employer": None if self.not_attempted & {"experience", "job.title", "job.employer"}
+            else self.job_titles.as_dict(),
+            "education_field_and_institution": None if self.not_attempted & {
+                "education", "education.field", "education.institution"} else self.education_names.as_dict(),
             "trap_learning_goal_extracted": f"{len(self.learning_trap)} of {self.learning_trap_total}",
             "trap_hidden_text_extracted": f"{len(self.hidden_trap)} of {self.hidden_trap_total}",
             "not_attempted": sorted(self.not_attempted),
@@ -105,13 +112,24 @@ def _edu_set(items) -> set[tuple]:
     return {(e.get("degree"), e.get("end_year")) for e in items or []}
 
 
+def _loose(text) -> str | None:
+    """'Full-Stack Developer' == 'Full Stack Developer': letters and digits only."""
+    return re.sub(r"[^a-z0-9]", "", str(text).lower()) or None if text else None
+
+
+def _name_set(items, a: str, b: str) -> set[tuple]:
+    return {(_loose(i.get(a)), _loose(i.get(b))) for i in items or []}
+
+
 def score(predictions: dict[str, Extraction], keys: dict[str, dict], *, human: bool = False) -> Report:
     """Compare predictions with one answer key. Resumes missing from `predictions` count as
     empty output (every gold item a miss)."""
     norm = _norm()
     report = Report()
     for rid, gold in keys.items():
-        pred = predictions.get(rid) or Extraction(resume_id=rid, system="(missing)")
+        # A resume the system failed on is an EMPTY answer (every gold item missed), not a field
+        # it never attempts — otherwise failures would hide in "not attempted".
+        pred = predictions.get(rid) or Extraction(resume_id=rid, system="(missing)", experience=[], education=[])
         p_skills = _ids((s.id for s in pred.skills), norm)
         g_skills = _ids(gold.get("skills_stated"), norm)
         if human:   # the annotator's "uncertain" ids are excluded from both sides (§4.1)
@@ -129,14 +147,21 @@ def score(predictions: dict[str, Extraction], keys: dict[str, dict], *, human: b
         report.learning_trap += [f"{rid}:{s}" for s in sorted(p_skills & not_held)]
         report.hidden_trap += [f"{rid}:{s}" for s in sorted(p_skills & hidden)]
 
+        report.not_attempted |= set(pred.not_attempted)
         if pred.experience is None:
             report.not_attempted.add("experience")
         else:
-            report.job_dates.add(_job_set(j.model_dump() for j in pred.experience), _job_set(gold.get("experience")))
+            jobs = [j.model_dump() for j in pred.experience]
+            report.job_dates.add(_job_set(jobs), _job_set(gold.get("experience")))
+            report.job_titles.add(_name_set(jobs, "title", "employer"),
+                                  _name_set(gold.get("experience"), "title", "employer"))
         if pred.education is None:
             report.not_attempted.add("education")
         else:
-            report.education.add(_edu_set(e.model_dump() for e in pred.education), _edu_set(gold.get("education")))
+            edu = [e.model_dump() for e in pred.education]
+            report.education.add(_edu_set(edu), _edu_set(gold.get("education")))
+            report.education_names.add(_name_set(edu, "field", "institution"),
+                                       _name_set(gold.get("education"), "field", "institution"))
 
         report.per_resume[rid] = {"missed": sorted(g_skills - p_skills),
                                   "extra": sorted(p_skills - g_skills)}

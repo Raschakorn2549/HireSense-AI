@@ -1,0 +1,185 @@
+{
+  "skills": [
+    {
+      "name": "Python",
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": null,
+          "quote": "Python"
+        },
+        {
+          "line": 11,
+          "end_line": null,
+          "quote": "in Python"
+        },
+        {
+          "line": 18,
+          "end_line": null,
+          "quote": "written in Python"
+        }
+      ]
+    },
+    {
+      "name": "FastAPI",
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": null,
+          "quote": "FastAPI"
+        },
+        {
+          "line": 11,
+          "end_line": null,
+          "quote": "with FastAPI"
+        }
+      ]
+    },
+    {
+      "name": "PostgreSQL",
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": null,
+          "quote": "PostgreSQL"
+        },
+        {
+          "line": 12,
+          "end_line": null,
+          "quote": "in PostgreSQL"
+        }
+      ]
+    },
+    {
+      "name": "REST APIs",
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": null,
+          "quote": "REST APIs"
+        },
+        {
+          "line": 11,
+          "end_line": null,
+          "quote": "REST APIs"
+        }
+      ]
+    },
+    {
+      "name": "Git",
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": null,
+          "quote": "Git"
+        },
+        {
+          "line": 13,
+          "end_line": null,
+          "quote": "in Git"
+        }
+      ]
+    },
+    {
+      "name": "Docker",
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": null,
+          "quote": "Docker"
+        },
+        {
+          "line": 14,
+          "end_line": null,
+          "quote": "with Docker"
+        }
+      ]
+    },
+    {
+      "name": "Redis",
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": null,
+          "quote": "Redis"
+        },
+        {
+          "line": 14,
+          "end_line": null,
+          "quote": "Redis caching"
+        }
+      ]
+    },
+    {
+      "name": "pytest",
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": null,
+          "quote": "pytest"
+        },
+        {
+          "line": 15,
+          "end_line": null,
+          "quote": "with pytest"
+        }
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": null,
+      "start": null,
+      "end": null,
+      "current": true,
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": null,
+          "quote": "Backend Developer Mar 2022 – Present"
+        },
+        {
+          "line": 10,
+          "end_line": null,
+          "quote": "Lumen Pay Example Co"
+        }
+      ]
+    },
+    {
+      "title": null,
+      "employer": null,
+      "start": null,
+      "end": null,
+      "current": false,
+      "evidence": [
+        {
+          "line": 16,
+          "end_line": null,
+          "quote": "Junior Developer Jun 2021 – Feb 2022"
+        },
+        {
+          "line": 17,
+          "end_line": null,
+          "quote": "Northwind Example Ltd"
+        }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": null,
+      "field": null,
+      "institution": null,
+      "end_year": null,
+      "expected": false,
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": null,
+          "quote": "B.Eng. Computer Engineering, Example Institute of Technology, 2021"
+        }
+      ]
+    }
+  ]
+}

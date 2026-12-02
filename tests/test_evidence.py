@@ -159,4 +159,32 @@ def test_report_counts_everything(taxonomy):
                            LLMSkill(name="Rust", evidence=[ev(3, "Rust")])],
                    experience=[LLMJob(title="Data Engineer", evidence=[ev(5, "Data Engineer")])])
     assert check.as_dict() == {"claimed": {"skill": 2, "job": 1}, "kept": {"skill": 1, "job": 1},
-                               "dropped": {"skill:quote_not_found": 1}, "fields_cleared": {}}
+                               "dropped": {"skill:quote_not_found": 1}, "fields_cleared": {},
+                               "misquoted_vs_invented": {"invented": 1}}
+
+
+# ---- misquoted vs invented -------------------------------------------------
+
+def test_true_value_quoted_from_the_wrong_line_is_misquoted_not_invented(taxonomy):
+    """granite4.2:3b on S-001: the employer was right, one line below the quote."""
+    _, check = run(taxonomy, experience=[LLMJob(title="Data Engineer", employer="Example Co",
+                                                evidence=[ev(5, "Data Engineer")])])
+    assert dict(check.cleared) == {"job.employer": 1}
+    assert dict(check.origin) == {"misquoted": 1}
+
+
+def test_value_that_is_nowhere_in_the_resume_is_invented(taxonomy):
+    _, check = run(taxonomy, experience=[LLMJob(title="Data Engineer", employer="Google",
+                                                evidence=[ev(5, "Data Engineer")])])
+    assert dict(check.origin) == {"invented": 1}
+
+
+def test_a_section_heading_does_not_count_as_found(taxonomy):
+    """granite4.2:3b on S-001 answered field = "education" — that is the heading, not a field."""
+    _, check = run(taxonomy, education=[LLMEducation(field="education", evidence=[ev(11, "Example University 2027")])])
+    assert dict(check.origin) == {"invented": 1}
+
+
+def test_real_skill_quoted_from_the_wrong_line_is_misquoted(taxonomy):
+    _, check = run(taxonomy, skills=[LLMSkill(name="Docker", evidence=[ev(7, "Built pipelines")])])
+    assert dict(check.origin) == {"misquoted": 1}

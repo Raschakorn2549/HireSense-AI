@@ -179,6 +179,7 @@ def extract(resume: ResumeText, resume_id: str, taxonomy: dict[str, dict],
     if system not in SYSTEMS:
         raise ValueError(f"unknown baseline {system!r}; choose from {SYSTEMS}")
     return Extraction(resume_id=resume_id, system=system,
+                      not_attempted=["job.title", "job.employer", "education.field", "education.institution"],
                       skills=extract_skills(resume, taxonomy, intent=system != "rules-v1"),
                       experience=extract_jobs(resume),
                       education=extract_education(resume))

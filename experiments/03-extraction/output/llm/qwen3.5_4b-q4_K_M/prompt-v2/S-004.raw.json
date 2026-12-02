@@ -1,0 +1,231 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "Python"
+        },
+        {
+          "line": 7,
+          "end_line": null,
+          "quote": "SQL"
+        },
+        {
+          "line": 8,
+          "end_line": null,
+          "quote": "Airflow"
+        },
+        {
+          "line": 9,
+          "end_line": null,
+          "quote": "ETL"
+        },
+        {
+          "line": 10,
+          "end_line": null,
+          "quote": "BigQuery"
+        },
+        {
+          "line": 11,
+          "end_line": null,
+          "quote": "Git"
+        }
+      ],
+      "name": "Python"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": null,
+          "quote": "SQL"
+        }
+      ],
+      "name": "SQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": null,
+          "quote": "Airflow"
+        }
+      ],
+      "name": "Airflow"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": null,
+          "quote": "ETL"
+        }
+      ],
+      "name": "ETL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": null,
+          "quote": "BigQuery"
+        }
+      ],
+      "name": "BigQuery"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": null,
+          "quote": "Git"
+        }
+      ],
+      "name": "Git"
+    },
+    {
+      "evidence": [
+        {
+          "line": 4,
+          "end_line": null,
+          "quote": "Bangkok, Thailand"
+        }
+      ],
+      "name": "Location"
+    },
+    {
+      "evidence": [
+        {
+          "line": 13,
+          "end_line": null,
+          "quote": "B.Sc. Statistics"
+        }
+      ],
+      "name": "Education"
+    },
+    {
+      "evidence": [
+        {
+          "line": 14,
+          "end_line": null,
+          "quote": "Example University"
+        }
+      ],
+      "name": "Institution"
+    },
+    {
+      "evidence": [
+        {
+          "line": 15,
+          "end_line": null,
+          "quote": "2022"
+        }
+      ],
+      "name": "Year"
+    },
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": null,
+          "quote": "Data Engineer"
+        }
+      ],
+      "name": "Job Title"
+    },
+    {
+      "evidence": [
+        {
+          "line": 21,
+          "end_line": null,
+          "quote": "Freight Example Co · Feb 2023 – Present"
+        }
+      ],
+      "name": "Company"
+    },
+    {
+      "evidence": [
+        {
+          "line": 17,
+          "end_line": 18,
+          "quote": "Data engineer with two years of experience building batch jobs for a logistics company."
+        }
+      ],
+      "name": "Summary"
+    },
+    {
+      "evidence": [
+        {
+          "line": 22,
+          "end_line": null,
+          "quote": "Built ETL jobs in Python orchestrated with Airflow."
+        }
+      ],
+      "name": "Responsibility"
+    },
+    {
+      "evidence": [
+        {
+          "line": 23,
+          "end_line": null,
+          "quote": "Wrote SQL transformations that load the BigQuery warehouse."
+        }
+      ],
+      "name": "Responsibility"
+    },
+    {
+      "evidence": [
+        {
+          "line": 24,
+          "end_line": null,
+          "quote": "Reviewed job changes in Git before each release."
+        }
+      ],
+      "name": "Responsibility"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 21,
+          "end_line": null,
+          "quote": "Freight Example Co · Feb 2023 – Present"
+        }
+      ],
+      "title": "Data Engineer",
+      "employer": "Freight Example Co",
+      "start": "2023-02",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 13,
+          "end_line": null,
+          "quote": "B.Sc. Statistics"
+        },
+        {
+          "line": 14,
+          "end_line": null,
+          "quote": "Example University"
+        },
+        {
+          "line": 15,
+          "end_line": null,
+          "quote": "2022"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Statistics",
+      "institution": "Example University",
+      "end_year": null,
+      "expected": false
+    }
+  ]
+}

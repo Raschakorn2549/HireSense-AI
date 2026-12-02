@@ -89,5 +89,11 @@
       ]
     }
   ],
-  "oov": null
+  "oov": null,
+  "not_attempted": [
+    "job.title",
+    "job.employer",
+    "education.field",
+    "education.institution"
+  ]
 }

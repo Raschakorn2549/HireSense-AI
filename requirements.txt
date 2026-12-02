@@ -21,3 +21,7 @@ pdfplumber==0.11.10  # MIT        — PDF text extraction (pdfminer engine)
 # Phase 2 — reading resumes (pip list, 2026-12-01)
 pydantic==2.14.4     # MIT        — output schema with evidence for every value
 pytest==9.2.0        # MIT        — tests (mock LLM only, no Ollama needed)
+langchain-ollama==1.2.0   # MIT  — ChatOllama + structured output (step 2.4)
+langchain-core==1.8.5     # MIT  — pulled in by langchain-ollama; also brings langsmith 0.16.4,
+                          #        whose tracing is forced OFF in hiresense/ollama_reader.py
+ollama==0.6.4             # MIT  — client for the local Ollama server

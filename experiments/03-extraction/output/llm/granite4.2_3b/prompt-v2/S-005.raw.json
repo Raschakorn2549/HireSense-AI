@@ -1,0 +1,76 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Excel, Financial reporting, IFRS, Presentation"
+        }
+      ],
+      "name": "Excel"
+    },
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Excel, Financial reporting, IFRS, Presentation"
+        }
+      ],
+      "name": "Financial reporting"
+    },
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Excel, Financial reporting, IFRS, Presentation"
+        }
+      ],
+      "name": "IFRS"
+    },
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Excel, Financial reporting, IFRS, Presentation"
+        }
+      ],
+      "name": "Presentation"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 8,
+          "quote": "Senior Accountant Jan 2021 – Present"
+        }
+      ],
+      "title": "Senior Accountant",
+      "employer": "Ledger Example Co",
+      "start": "2021-01",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 14,
+          "end_line": 14,
+          "quote": "B.Acc. Accounting, Example University, 2020"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "education",
+      "institution": "Example University",
+      "end_year": 2020,
+      "expected": false
+    }
+  ]
+}

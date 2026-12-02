@@ -107,3 +107,70 @@ Design choices:
 - Job and education fields are checked **one by one**: an invented employer is cleared to null
   while the supported title and dates are kept.
 - `listed_only` is computed from the document, not from whichever line the model quoted.
+
+## Step 2.4 (mock part) — the pipeline with no model (`hiresense/llm.py`, `hiresense/mock_llm.py`)
+
+`PDF -> prompt (identity and hidden text left out) -> Reader -> evidence check -> Extraction -> score`
+
+Two mock readers test the evidence check from both sides on all 14 synthetic resumes
+(`tests/test_llm_pipeline.py`):
+
+| Reader | What it does | Must happen | Result |
+|---|---|---|---|
+| oracle | answers from the answer key, quoting real lines | nothing dropped or cleared; every score 1.0 | ✅ 14/14 |
+| liar | oracle + 5 lies (invented skill, real skill on a wrong line, quote from the name line, invented employer, invented year) | exactly the 5 lies removed, the truth untouched | ✅ 14/14 |
+
+The oracle first failed on E-007: it quoted "Mathematics" from the summary ("Former mathematics
+teacher…") instead of the degree line, and the check rightly cleared the degree. A real model can
+make the same choice, so evidence must be quoted from the right place, not just any place.
+
+The scorer now also grades job title + employer and field + institution; the rules baselines
+do not attempt these and are reported as "not attempted" rather than zero.
+
+## Step 2.4 (real models) — Ollama 0.40.19 on an RTX 3060 Laptop, 6 GB
+
+```bash
+.venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/run_llm.py --model qwen3.5:4b-q4_K_M --split dev
+.venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/run_llm.py --model granite4.2:3b --split dev
+# re-check and re-score saved answers without calling the model:
+.venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/run_llm.py --model granite4.2:3b --split dev --rescore
+```
+
+Both models are Apache-2.0 (`ollama show <model> --license`). Temperature 0, seed 0, thinking off.
+
+### prompt-v1 → prompt-v2 (tuned on S-001, a dev resume)
+
+With every job and education field optional and evidence listed last, qwen3.5:4b quoted
+"Backend Developer Mar 2022 – Present" correctly and still returned title, start and end as null
+(job and education F1 = 0). prompt-v2 lists evidence first and marks every field required in the
+schema the model sees; on S-001 every score became 1.0.
+
+### Dev set, prompt-v2 (6 smoke resumes, generator key)
+
+| | rules-v2 | qwen3.5:4b-q4_K_M | granite4.2:3b |
+|---|---|---|---|
+| Failed answers (not valid JSON) | 0 | **2 of 6** | 0 |
+| Skills F1 | 1.0 | 0.80 | **0.966** |
+| Listed-only F1 | 0.909 | — | 1.0 |
+| Learning-goal trap | 0 of 5 | 0 of 5 | 0 of 5 |
+| Job dates F1 | 1.0 | 0.833 | 0.667 |
+| Degree + year F1 | 1.0 | 0.6 | 0.545 |
+| Job title + employer F1 | not attempted | **0.667** | 0.0 |
+| Field + institution F1 | not attempted | **0.8** | 0.0 |
+| Evidence check: misquoted / invented | — | 3 / 9 | 13 / 5 |
+| Seconds per resume (total ÷ answered) | 0.07 | ~20 | ~10 |
+
+Failed resumes count as empty answers (every item missed).
+
+### What we learned
+
+1. **Neither 4B-class model beats the rules on the synthetic set yet** — and on skills it cannot
+   (rules-v2 is at 1.0, finding #34). Both pass the learning-goal trap the v1 rules failed.
+2. **qwen3.5:4b's errors are structural.** Two answers ran on until the token limit cut the JSON;
+   others put all skills in one item named "skills", or listed every skill's evidence under
+   "Python". The evidence check drops those, so true skills are lost. Its 9 "invented" are mostly
+   these malformed items, not made-up skills.
+3. **granite4.2:3b is careful with skills and careless with citations**: 13 of its 18 rejected
+   values exist in the resume but on a line it did not quote (e.g. the employer one line below the
+   job title). It also answered `field: "education"` — the section heading.
+4. Tuning continues on dev only (prompt-v3); the test set stays untouched until step 2.6.

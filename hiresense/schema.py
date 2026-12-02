@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Degree = Literal["high_school", "vocational", "bachelor", "master", "phd"]
 
@@ -53,6 +53,7 @@ class Extraction(BaseModel):
     experience: list[Job] | None = None       # None = not attempted
     education: list[Education] | None = None
     oov: list[OOVSkill] | None = None         # not scored; feeds taxonomy work
+    not_attempted: list[str] = []             # fields this system never fills, e.g. "job.title"
 
 
 # ---------------------------------------------------------------------------
@@ -64,40 +65,59 @@ class Extraction(BaseModel):
 # Descriptions are part of the prompt — structured output sends them to the model.
 # ---------------------------------------------------------------------------
 
+def _every_field_required(schema: dict) -> None:
+    """In the JSON schema the MODEL sees, every field is required (it may still say null).
+
+    prompt-v1 finding (S-001, qwen3.5:4b): with optional fields the model quoted
+    "Backend Developer Mar 2022 – Present" as evidence and still left title and dates null.
+    Python code can still build these objects with defaults."""
+    schema["required"] = list(schema.get("properties", {}))
+
+
+_FOR_MODEL = ConfigDict(json_schema_extra=_every_field_required)
+
+
 class Evidence(BaseModel):
+    model_config = _FOR_MODEL
     line: int = Field(description="Line number Lnnn of the resume where the quote starts.")
     end_line: int | None = Field(default=None, description=(
-        "Only if the quote runs onto the next line(s): the last line number. At most 2 lines after `line`."))
+        "null unless the quote runs onto the next line(s): then the last line number, at most 2 after `line`."))
     quote: str = Field(min_length=1, max_length=300, description=(
         "Words copied exactly from those lines. Do not paraphrase. Use '...' to skip words."))
 
 
+# Evidence comes FIRST in each item: the model quotes the line, then copies values out of it.
+
 class LLMSkill(BaseModel):
-    name: str = Field(description="The skill exactly as the resume writes it, e.g. 'PostgreSQL'.")
+    model_config = _FOR_MODEL
     evidence: list[Evidence] = Field(min_length=1, description="Where the resume states this skill.")
+    name: str = Field(description="The skill exactly as written in the quote, e.g. 'PostgreSQL'.")
 
 
 class LLMJob(BaseModel):
-    title: str | None = Field(default=None, description="Job title as written.")
-    employer: str | None = Field(default=None, description="Employer as written.")
-    start: str | None = Field(default=None, description="Start as YYYY-MM, or YYYY if no month is given.")
-    end: str | None = Field(default=None, description="End as YYYY-MM or YYYY; null if the job is current.")
-    current: bool = Field(default=False, description="True only if the resume says Present / Current / Now.")
-    evidence: list[Evidence] = Field(min_length=1, description="Quotes containing the title, employer and dates.")
+    model_config = _FOR_MODEL
+    evidence: list[Evidence] = Field(min_length=1, description="Quote the lines with the title, employer and dates.")
+    title: str | None = Field(default=None, description="Job title, copied from the quotes.")
+    employer: str | None = Field(default=None, description="Employer, copied from the quotes.")
+    start: str | None = Field(default=None, description="Start date from the quotes as YYYY-MM (YYYY if no month).")
+    end: str | None = Field(default=None, description="End date from the quotes as YYYY-MM; null if current.")
+    current: bool = Field(default=False, description="true only if the quotes say Present / Current / Now.")
 
 
 class LLMEducation(BaseModel):
-    degree: Degree | None = Field(default=None, description="Level of the degree.")
-    field: str | None = Field(default=None, description="Field of study as written, e.g. 'Computer Science'.")
-    institution: str | None = Field(default=None, description="Institution as written.")
-    end_year: int | None = Field(default=None, description="Year finished, or expected to finish.")
-    expected: bool = Field(default=False, description="True if the resume says the degree is expected / in progress.")
-    evidence: list[Evidence] = Field(min_length=1, description="Quotes containing the degree, field, institution and year.")
+    model_config = _FOR_MODEL
+    evidence: list[Evidence] = Field(min_length=1, description="Quote the lines with the degree, field, institution and year.")
+    degree: Degree | None = Field(default=None, description="Level of the degree named in the quotes.")
+    field: str | None = Field(default=None, description="Field of study, copied from the quotes, e.g. 'Computer Science'.")
+    institution: str | None = Field(default=None, description="Institution, copied from the quotes.")
+    end_year: int | None = Field(default=None, description="Year finished or expected, from the quotes.")
+    expected: bool = Field(default=False, description="true if the quotes say expected / in progress.")
 
 
 class LLMResume(BaseModel):
     """Everything the resume STATES. Never infer: Django does not imply Python. Skills the
     person only wants to learn, is interested in, or says they lack are not skills."""
+    model_config = _FOR_MODEL
     skills: list[LLMSkill] = Field(default_factory=list)
     experience: list[LLMJob] = Field(default_factory=list)
     education: list[LLMEducation] = Field(default_factory=list)

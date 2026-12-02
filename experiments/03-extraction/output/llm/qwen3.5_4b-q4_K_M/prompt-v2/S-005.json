@@ -1,0 +1,35 @@
+{
+  "resume_id": "S-005",
+  "system": "qwen3.5:4b-q4_K_M/prompt-v2",
+  "skills": [],
+  "experience": [
+    {
+      "title": "Senior Accountant",
+      "employer": "Ledger Example Co",
+      "start": "2021-01",
+      "end": null,
+      "current": true,
+      "lines": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Accounting",
+      "institution": "Example University",
+      "end_year": 2020,
+      "expected": false,
+      "lines": [
+        14
+      ]
+    }
+  ],
+  "oov": [],
+  "not_attempted": []
+}

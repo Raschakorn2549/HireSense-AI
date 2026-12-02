@@ -132,7 +132,14 @@ def test_score_counts_traps_and_missing_resumes():
     assert report["skills"]["tp"] == 1 and report["skills"]["fp"] == 1 and report["skills"]["fn"] == 1
     assert report["trap_learning_goal_extracted"] == "1 of 1"
     assert report["trap_hidden_text_extracted"] == "0 of 1"
-    assert report["not_attempted"] == ["education", "experience"]
+    assert report["not_attempted"] == ["education", "experience"]   # R-1 returned no jobs at all
+
+
+def test_a_failed_resume_counts_as_empty_not_as_not_attempted():
+    keys = {"R-1": {"skills_stated": ["python"], "experience": [{"title": "Dev", "start": "2020-01", "end": None}]}}
+    report = score({}, keys).as_dict()
+    assert report["not_attempted"] == []
+    assert report["job_dates"]["fn"] == 1 and report["skills"]["fn"] == 1
 
 
 def test_human_uncertain_ids_are_excluded():

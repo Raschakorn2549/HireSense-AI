@@ -1,6 +1,6 @@
 # Phase 2 — อ่าน resume ด้วย LLM (F1)
 
-> สร้าง: 2026-12-01 · สถานะ: **กำลังทำ — 2.1–2.3 เสร็จ** · ภาพรวมทุก phase อยู่ใน [`01-roadmap.md`](01-roadmap.md)
+> สร้าง: 2026-12-01 · สถานะ: **กำลังทำ — 2.1–2.4 เสร็จ** · ภาพรวมทุก phase อยู่ใน [`01-roadmap.md`](01-roadmap.md)
 > ข้อค้นพบที่เกี่ยวข้อง: [`02-findings.md`](02-findings.md) #6, #15, #25–29
 
 ---
@@ -74,10 +74,18 @@ PDF ──► ข้อความ + เลขบรรทัด ──┬─�
   ถอดความ · ข้อความซ่อน · บรรทัดชื่อคน · บรรทัดไม่มีจริง · ช่องที่แต่ง) · ทดลองปิดตัวป้องกันทีละตัวแล้วเทส fail จริง
 
 ### 2.4 Mock LLM แล้วค่อยต่อ Ollama
-- [ ] interface กลาง `extract(resume_text) -> Result` · ตัว mock คืนค่าตายตัวสำหรับเทส
-- [ ] ต่อ Ollama ผ่าน LangChain `ChatOllama(...).with_structured_output(Schema)`
-- [ ] เปลี่ยนโมเดลด้วย config อย่างเดียว ไม่ต้องแก้โค้ด
-- **เสร็จเมื่อ:** pipeline ทั้งเส้นรันได้ด้วย mock โดยไม่ต้องมี Ollama · และรันกับโมเดลจริงได้ 1 ใบ
+✅ **เสร็จ 2026-12-02** — `hiresense/llm.py` · `mock_llm.py` · `ollama_reader.py` · `experiments/03-extraction/run_llm.py` · finding #35
+- [x] interface กลาง `Reader.read(resume_id, resume, prompt) -> LLMResume` → `read_resume()` ส่งผ่านตัวตรวจหลักฐานให้เอง ·
+      prompt `prompt-v1` ไม่มีส่วน header/personal และข้อความซ่อน
+- [x] mock 2 ตัว: **oracle** ตอบตามเฉลยพร้อมอ้างบรรทัดจริง → ตัวตรวจต้องไม่ตัดอะไรเลย (ไม่ลงโทษโมเดลที่ตอบถูก) ·
+      **liar** = oracle + โกหก 5 แบบ → ตัวตรวจต้องจับได้ครบและไม่แตะส่วนที่จริง · ผ่านทั้ง 14 ใบ
+- [x] *(เพิ่ม)* สคริปต์วัดผลให้คะแนน ตำแหน่ง+นายจ้าง และ สาขา+สถาบัน ด้วย — ช่องที่ baseline ไม่ทำ (รายงานเป็น "not attempted")
+- [x] ต่อ Ollama ผ่าน LangChain `ChatOllama(...).with_structured_output(LLMResume, method="json_schema")` ·
+      temperature 0 · seed 0 · ปิด LangSmith tracing ในโค้ด · Ollama 0.40.19 · โมเดลทั้งสอง **Apache 2.0** (ตรวจด้วย `ollama show --license`)
+- [x] เปลี่ยนโมเดลด้วย `--model` อย่างเดียว ไม่ต้องแก้โค้ด
+- [x] *(เพิ่ม)* `prompt-v2`: evidence มาก่อน + ทุกช่อง required — v1 ทำให้โมเดลยกบรรทัดถูกแต่ปล่อยช่องว่าง (S-001)
+- [x] *(เพิ่ม)* ตัวตรวจแยก **misquoted** (ค่าจริงแต่อ้างผิดบรรทัด) ออกจาก **invented** (ไม่มีใน resume เลย)
+- **เสร็จเมื่อ:** pipeline ทั้งเส้นรันได้ด้วย mock โดยไม่ต้องมี Ollama ✅ · และรันกับโมเดลจริงได้ 1 ใบ ✅ (ทั้งสองโมเดล + dev 6 ใบ)
 
 ### 2.5 Cache ผล LLM
 - [ ] key = โมเดล + เวอร์ชัน prompt + sha256 ของข้อความ resume

@@ -1,0 +1,119 @@
+{
+  "model": "qwen3.5:4b-q4_K_M",
+  "prompt": "prompt-v2",
+  "resumes": [
+    "S-001",
+    "S-002",
+    "S-003",
+    "S-004",
+    "S-005",
+    "S-006"
+  ],
+  "failures": [
+    "S-002: no saved answer (the model failed on it)",
+    "S-006: no saved answer (the model failed on it)"
+  ],
+  "evidence_check_totals": {
+    "claimed:skill": 19,
+    "claimed:job": 5,
+    "claimed:education": 4,
+    "seconds": 81.6,
+    "dropped:skill:quote_lacks_skill": 11,
+    "cleared:job.title": 1,
+    "origin:invented": 9,
+    "origin:misquoted": 3
+  },
+  "scores": {
+    "skills": {
+      "tp": 20,
+      "fp": 0,
+      "fn": 10,
+      "precision": 1.0,
+      "recall": 0.667,
+      "f1": 0.8
+    },
+    "skills_listed_only": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null
+    },
+    "job_dates": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.714,
+      "f1": 0.833
+    },
+    "education_degree_and_year": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 3,
+      "precision": 0.75,
+      "recall": 0.5,
+      "f1": 0.6
+    },
+    "job_title_and_employer": {
+      "tp": 4,
+      "fp": 1,
+      "fn": 3,
+      "precision": 0.8,
+      "recall": 0.571,
+      "f1": 0.667
+    },
+    "education_field_and_institution": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.667,
+      "f1": 0.8
+    },
+    "trap_learning_goal_extracted": "0 of 5",
+    "trap_hidden_text_extracted": "0 of 0",
+    "not_attempted": []
+  },
+  "per_resume": {
+    "S-001": {
+      "missed": [],
+      "extra": []
+    },
+    "S-002": {
+      "missed": [
+        "fastapi",
+        "git",
+        "postgresql",
+        "python",
+        "rest_api",
+        "technical_writing"
+      ],
+      "extra": []
+    },
+    "S-003": {
+      "missed": [],
+      "extra": []
+    },
+    "S-004": {
+      "missed": [
+        "statistics"
+      ],
+      "extra": []
+    },
+    "S-005": {
+      "missed": [
+        "excel",
+        "presentation"
+      ],
+      "extra": []
+    },
+    "S-006": {
+      "missed": [
+        "google_sheets"
+      ],
+      "extra": []
+    }
+  }
+}

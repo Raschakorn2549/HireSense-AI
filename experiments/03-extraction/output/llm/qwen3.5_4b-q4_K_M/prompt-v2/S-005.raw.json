@@ -1,0 +1,81 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "Excel"
+        },
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "Financial reporting"
+        },
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "IFRS"
+        },
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "Presentation"
+        }
+      ],
+      "name": "skills"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": null,
+          "quote": "Senior Accountant Jan 2021 – Present"
+        },
+        {
+          "line": 9,
+          "end_line": null,
+          "quote": "Ledger Example Co"
+        },
+        {
+          "line": 10,
+          "end_line": null,
+          "quote": "Ran the month-end close for three business units."
+        },
+        {
+          "line": 11,
+          "end_line": null,
+          "quote": "Built reconciliation workbooks in Excel used by the whole finance team."
+        },
+        {
+          "line": 12,
+          "end_line": null,
+          "quote": "Presented quarterly results to the finance director."
+        }
+      ],
+      "title": "Senior Accountant",
+      "employer": "Ledger Example Co",
+      "start": "2021-01",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 14,
+          "end_line": null,
+          "quote": "B.Acc. Accounting, Example University, 2020"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Accounting",
+      "institution": "Example University",
+      "end_year": 2020,
+      "expected": false
+    }
+  ]
+}

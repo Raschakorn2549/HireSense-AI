@@ -20,7 +20,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from hiresense.baseline import MONTH_NUMBERS, degree_level, parse_date
-from hiresense.pdf_text import IDENTITY_SECTIONS, ResumeText
+from hiresense.pdf_text import IDENTITY_SECTIONS, ResumeText, heading_section
 from hiresense.schema import (
     Education,
     Evidence,
@@ -54,10 +54,16 @@ class Check:
     kept: Counter = field(default_factory=Counter)
     dropped: Counter = field(default_factory=Counter)   # "skill:quote_not_found", ...
     cleared: Counter = field(default_factory=Counter)   # "job.employer", ...
+    # Every drop / clear, split by whether the value exists ANYWHERE in what the model saw:
+    #   misquoted — it does (the model cited the wrong lines: careless, not invented)
+    #   invented  — it does not (hallucination)
+    # Found on granite4.2:3b, S-001: a true employer one line below the quote was cleared.
+    origin: Counter = field(default_factory=Counter)
 
     def as_dict(self) -> dict:
         return {"claimed": dict(self.claimed), "kept": dict(self.kept),
-                "dropped": dict(self.dropped), "fields_cleared": dict(self.cleared)}
+                "dropped": dict(self.dropped), "fields_cleared": dict(self.cleared),
+                "misquoted_vs_invented": dict(self.origin)}
 
 
 def _verified_quotes(evidence: list[Evidence], resume: ResumeText, visible: set[int]) -> tuple[list[tuple[int, str]], list[str]]:
@@ -106,6 +112,20 @@ def verify(answer: LLMResume, resume: ResumeText, taxonomy: dict[str, dict],
     check = Check()
     visible = {line.no for line in resume.lines if line.section not in IDENTITY_SECTIONS}
 
+    # Everything the model saw, for telling "misquoted" from "invented". Section headings are
+    # left out, or a field answered "education" would count as found ("EDUCATION").
+    seen_raw = " ".join(line.text for line in resume.lines
+                        if line.no in visible and heading_section(line.text) is None)
+    seen = canon(seen_raw)
+    sections: dict[str, set[str]] = {}
+    for line in resume.lines:
+        if line.no in visible:
+            for m in all_mentions(line.text, taxonomy, case_rules=True):
+                sections.setdefault(m.skill, set()).add(line.section)
+
+    def origin(found_elsewhere: bool) -> None:
+        check.origin["misquoted" if found_elsewhere else "invented"] += 1
+
     # ---- skills ---------------------------------------------------------------------------
     skill_lines: dict[str, list[int]] = {}
     oov: dict[str, list[int]] = {}
@@ -122,6 +142,7 @@ def verify(answer: LLMResume, resume: ResumeText, taxonomy: dict[str, dict],
                 supported.append((None, line_no))
         if not supported:
             check.dropped[f"skill:{reasons[0] if reasons and not quotes else 'quote_lacks_skill'}"] += 1
+            origin(bool(ids & set(sections)) if ids else canon(item.name) in seen)
             continue
         check.kept["skill"] += 1
         for sid, line_no in supported:
@@ -131,11 +152,6 @@ def verify(answer: LLMResume, resume: ResumeText, taxonomy: dict[str, dict],
 
     # listed-only is a fact about the document, not the model's choice of quote: a skill is
     # listed-only if every visible line that mentions it is in the skills list or summary.
-    sections: dict[str, set[str]] = {}
-    for line in resume.lines:
-        if line.no in visible:
-            for m in all_mentions(line.text, taxonomy, case_rules=True):
-                sections.setdefault(m.skill, set()).add(line.section)
     skills = [Skill(id=sid, lines=sorted(nos), listed_only=sections.get(sid, set()) <= _LISTING_SECTIONS)
               for sid, nos in sorted(skill_lines.items())]
 
@@ -146,20 +162,24 @@ def verify(answer: LLMResume, resume: ResumeText, taxonomy: dict[str, dict],
         quotes, reasons = _verified_quotes(item.evidence, resume, visible)
         if not quotes:
             check.dropped[f"job:{reasons[0] if reasons else 'no_evidence'}"] += 1
+            origin(any(v and canon(v) in seen for v in (item.title, item.employer)))
             continue
         text = canon(" ".join(q for _, q in quotes))
         values = item.model_dump(exclude={"evidence"})
         for name in ("title", "employer"):
             if values[name] and canon(values[name]) not in text:
+                origin(canon(values[name]) in seen)
                 values[name] = None
                 check.cleared[f"job.{name}"] += 1
         for name in ("start", "end"):
             if values[name]:
                 values[name] = parse_date(values[name])   # None if not a date at all
                 if values[name] is None or not _date_in(values[name], text):
+                    origin(values[name] is not None and _date_in(values[name], seen))
                     values[name] = None
                     check.cleared[f"job.{name}"] += 1
         if values["current"] and not _OPEN_ENDED.search(text):
+            origin(_OPEN_ENDED.search(seen) is not None)
             values["current"] = False
             check.cleared["job.current"] += 1
         check.kept["job"] += 1
@@ -172,21 +192,26 @@ def verify(answer: LLMResume, resume: ResumeText, taxonomy: dict[str, dict],
         quotes, reasons = _verified_quotes(item.evidence, resume, visible)
         if not quotes:
             check.dropped[f"education:{reasons[0] if reasons else 'no_evidence'}"] += 1
+            origin(any(v and canon(v) in seen for v in (item.field, item.institution)))
             continue
         raw = " ".join(q for _, q in quotes)
         text = canon(raw)
         values = item.model_dump(exclude={"evidence"})
         if values["degree"] and degree_level(raw) != values["degree"]:
+            origin(any(degree_level(line.text) == values["degree"] for line in resume.lines if line.no in visible))
             values["degree"] = None
             check.cleared["education.degree"] += 1
         for name in ("field", "institution"):
             if values[name] and canon(values[name]) not in text:
+                origin(canon(values[name]) in seen)
                 values[name] = None
                 check.cleared[f"education.{name}"] += 1
         if values["end_year"] and str(values["end_year"]) not in text:
+            origin(str(values["end_year"]) in seen)
             values["end_year"] = None
             check.cleared["education.end_year"] += 1
         if values["expected"] and not _EXPECTED.search(text):
+            origin(_EXPECTED.search(seen) is not None)
             values["expected"] = False
             check.cleared["education.expected"] += 1
         check.kept["education"] += 1

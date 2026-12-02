@@ -1,0 +1,96 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Python, FastAPI, REST APIs, Git, MySQL, Docker"
+        }
+      ],
+      "name": "Python"
+    },
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Python, FastAPI, REST APIs, Git, MySQL, Docker"
+        }
+      ],
+      "name": "FastAPI"
+    },
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Python, FastAPI, REST APIs, Git, MySQL, Docker"
+        }
+      ],
+      "name": "REST APIs"
+    },
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Python, FastAPI, REST APIs, Git, MySQL, Docker"
+        }
+      ],
+      "name": "Git"
+    },
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Python, FastAPI, REST APIs, Git, MySQL, Docker"
+        }
+      ],
+      "name": "MySQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Python, FastAPI, REST APIs, Git, MySQL, Docker"
+        }
+      ],
+      "name": "Docker"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 8,
+          "quote": "Backend Developer Jan 2023 – Present"
+        }
+      ],
+      "title": "Backend Developer",
+      "employer": "Cart Example Co",
+      "start": "2023-01",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 15,
+          "end_line": 15,
+          "quote": "B.Sc. Information Technology, Example University, 2022"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "education",
+      "institution": "Example University",
+      "end_year": 2022,
+      "expected": false
+    }
+  ]
+}

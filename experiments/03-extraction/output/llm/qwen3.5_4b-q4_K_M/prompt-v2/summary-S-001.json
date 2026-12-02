@@ -1,0 +1,72 @@
+{
+  "model": "qwen3.5:4b-q4_K_M",
+  "prompt": "prompt-v2",
+  "resumes": [
+    "S-001"
+  ],
+  "failures": [],
+  "evidence_check_totals": {
+    "claimed:skill": 1,
+    "claimed:job": 2,
+    "claimed:education": 1
+  },
+  "scores": {
+    "skills": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "skills_listed_only": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "job_dates": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "education_degree_and_year": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "job_title_and_employer": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "education_field_and_institution": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "trap_learning_goal_extracted": "0 of 0",
+    "trap_hidden_text_extracted": "0 of 0",
+    "not_attempted": []
+  },
+  "per_resume": {
+    "S-001": {
+      "missed": [],
+      "extra": []
+    }
+  }
+}

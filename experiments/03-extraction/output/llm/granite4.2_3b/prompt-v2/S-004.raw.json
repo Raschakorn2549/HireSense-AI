@@ -1,0 +1,96 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Python"
+        }
+      ],
+      "name": "Python"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": 7,
+          "quote": "SQL"
+        }
+      ],
+      "name": "SQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 8,
+          "quote": "Airflow"
+        }
+      ],
+      "name": "Airflow"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "ETL"
+        }
+      ],
+      "name": "ETL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "BigQuery"
+        }
+      ],
+      "name": "BigQuery"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 11,
+          "quote": "Git"
+        }
+      ],
+      "name": "Git"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 21,
+          "end_line": 21,
+          "quote": "Data Engineer\nFreight Example Co · Feb 2023 – Present"
+        }
+      ],
+      "title": "Data Engineer",
+      "employer": "Freight Example Co",
+      "start": "2023-02",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 15,
+          "end_line": 15,
+          "quote": "B.Sc. Statistics"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "education",
+      "institution": "Example University",
+      "end_year": null,
+      "expected": false
+    }
+  ]
+}

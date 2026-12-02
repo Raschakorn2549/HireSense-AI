@@ -1,0 +1,96 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "Python"
+        },
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "FastAPI"
+        },
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "REST APIs"
+        },
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "Git"
+        },
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "MySQL"
+        },
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "Docker"
+        }
+      ],
+      "name": "Python, FastAPI, REST APIs, Git, MySQL, Docker"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": null,
+          "quote": "Backend Developer Jan 2023 – Present"
+        },
+        {
+          "line": 9,
+          "end_line": null,
+          "quote": "Cart Example Co"
+        },
+        {
+          "line": 10,
+          "end_line": null,
+          "quote": "Built order and inventory REST APIs in Python using FastAPI."
+        },
+        {
+          "line": 11,
+          "end_line": null,
+          "quote": "Wrote and tuned MySQL queries for the reporting pages."
+        },
+        {
+          "line": 12,
+          "end_line": null,
+          "quote": "Managed feature branches and code review in Git."
+        },
+        {
+          "line": 13,
+          "end_line": null,
+          "quote": "Packaged the API with Docker for the staging environment."
+        }
+      ],
+      "title": "Backend Developer",
+      "employer": "Cart Example Co",
+      "start": "2023-01",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 15,
+          "end_line": null,
+          "quote": "B.Sc. Information Technology, Example University, 2022"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Information Technology",
+      "institution": "Example University",
+      "end_year": 2022,
+      "expected": false
+    }
+  ]
+}

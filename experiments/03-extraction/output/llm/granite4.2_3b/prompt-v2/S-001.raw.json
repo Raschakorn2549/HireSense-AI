@@ -1,0 +1,130 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": 7,
+          "quote": "Python, FastAPI, PostgreSQL, REST APIs, Git, Docker, Redis, pytest"
+        }
+      ],
+      "name": "Python"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": 7,
+          "quote": "Python, FastAPI, PostgreSQL, REST APIs, Git, Docker, Redis, pytest"
+        }
+      ],
+      "name": "FastAPI"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": 7,
+          "quote": "Python, FastAPI, PostgreSQL, REST APIs, Git, Docker, Redis, pytest"
+        }
+      ],
+      "name": "PostgreSQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": 7,
+          "quote": "Python, FastAPI, PostgreSQL, REST APIs, Git, Docker, Redis, pytest"
+        }
+      ],
+      "name": "REST APIs"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": 7,
+          "quote": "Python, FastAPI, PostgreSQL, REST APIs, Git, Docker, Redis, pytest"
+        }
+      ],
+      "name": "Git"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": 7,
+          "quote": "Python, FastAPI, PostgreSQL, REST APIs, Git, Docker, Redis, pytest"
+        }
+      ],
+      "name": "Docker"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": 7,
+          "quote": "Python, FastAPI, PostgreSQL, REST APIs, Git, Docker, Redis, pytest"
+        }
+      ],
+      "name": "Redis"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": 7,
+          "quote": "Python, FastAPI, PostgreSQL, REST APIs, Git, Docker, Redis, pytest"
+        }
+      ],
+      "name": "pytest"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "Backend Developer Mar 2022 – Present"
+        }
+      ],
+      "title": "Backend Developer",
+      "employer": "Lumen Pay Example Co",
+      "start": "2022-03",
+      "end": null,
+      "current": true
+    },
+    {
+      "evidence": [
+        {
+          "line": 16,
+          "end_line": 16,
+          "quote": "Junior Developer Jun 2021 – Feb 2022"
+        }
+      ],
+      "title": "Junior Developer",
+      "employer": "Northwind Example Ltd",
+      "start": "2021-06",
+      "end": "2022-02",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "B.Eng. Computer Engineering, Example Institute of Technology, 2021"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "education",
+      "institution": "Example Institute of Technology",
+      "end_year": 2021,
+      "expected": false
+    }
+  ]
+}

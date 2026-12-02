@@ -1,0 +1,110 @@
+"""Step 2.4 — run a local model (Ollama) on synthetic resumes and score it.
+
+Dev first, test only for reporting (docs/phase-2-plan.md §5):
+    .venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/run_llm.py --model qwen3.5:4b --ids S-001
+    .venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/run_llm.py --model qwen3.5:4b --split dev
+
+Writes, per resume (synthetic only — never run this on dataset/raw with output here):
+  output/llm/<model>/<prompt>/<id>.raw.json        the model's answer before checking
+  output/llm/<model>/<prompt>/<id>.json            what survived the evidence check
+  output/llm/<model>/<prompt>/<id>.check.json      what was dropped or cleared, tokens, seconds
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from hiresense.evaluate import load_generator_keys, score  # noqa: E402
+from hiresense.evidence import verify  # noqa: E402
+from hiresense.llm import PROMPT_VERSION, Result, read_resume  # noqa: E402
+from hiresense.schema import LLMResume  # noqa: E402
+from hiresense.ollama_reader import OllamaReader, ReaderError  # noqa: E402
+from hiresense.pdf_text import extract  # noqa: E402
+from hiresense.taxonomy import load_taxonomy  # noqa: E402
+
+PDFS = {p.stem: p for p in sorted((ROOT / "dataset" / "smoke" / "pdf").glob("S-*.pdf"))
+        + sorted((ROOT / "dataset" / "pdf" / "eval").glob("E-*.pdf"))}
+OUT = Path(__file__).parent / "output" / "llm"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True)
+    group = ap.add_mutually_exclusive_group(required=True)
+    group.add_argument("--ids", nargs="+")
+    group.add_argument("--split", choices=["dev", "test"])
+    ap.add_argument("--reasoning", action="store_true")
+    ap.add_argument("--rescore", action="store_true",
+                    help="no model call: re-check and re-score the saved raw answers")
+    args = ap.parse_args()
+
+    keys = load_generator_keys(args.split) if args.split else {
+        **load_generator_keys("dev"), **load_generator_keys("test")}
+    ids = sorted(keys) if args.split else args.ids
+    keys = {rid: keys[rid] for rid in ids}
+    _, taxonomy = load_taxonomy()
+    reader = OllamaReader(args.model, reasoning=args.reasoning)
+    folder = OUT / re.sub(r"[^\w.+-]", "_", reader.name) / PROMPT_VERSION
+    folder.mkdir(parents=True, exist_ok=True)
+
+    predictions, totals, failures = {}, Counter(), []
+    for rid in ids:
+        start = time.perf_counter()
+        resume = extract(PDFS[rid])
+        try:
+            if args.rescore:
+                saved = folder / f"{rid}.raw.json"
+                if not saved.exists():
+                    raise ReaderError(f"{rid}: no saved answer (the model failed on it)")
+                raw = LLMResume.model_validate_json(saved.read_text(encoding="utf-8"))
+                extraction, check_ = verify(raw, resume, taxonomy, rid, f"{reader.name}/{PROMPT_VERSION}")
+                result = Result(extraction, check_, raw)
+                old = json.loads((folder / f"{rid}.check.json").read_text(encoding="utf-8"))
+                seconds, usage = old["seconds"], old["usage"]
+            else:
+                result = read_resume(rid, resume, reader, taxonomy)
+                seconds, usage = round(time.perf_counter() - start, 1), reader.last_usage
+        except ReaderError as exc:
+            failures.append(str(exc))
+            print(f"{rid}: FAILED — {str(exc)[:200]}")
+            continue
+        predictions[rid] = result.extraction
+        check = result.check.as_dict() | {"seconds": seconds, "usage": usage}
+        for name, payload in ((f"{rid}.raw.json", result.raw.model_dump_json(indent=2)),
+                              (f"{rid}.json", result.extraction.model_dump_json(indent=2)),
+                              (f"{rid}.check.json", json.dumps(check, indent=2))):
+            (folder / name).write_text(payload + "\n", encoding="utf-8", newline="\n")
+        totals.update({f"claimed:{k}": v for k, v in result.check.claimed.items()})
+        totals.update({f"dropped:{k}": v for k, v in result.check.dropped.items()})
+        totals.update({f"cleared:{k}": v for k, v in result.check.cleared.items()})
+        totals.update({f"origin:{k}": v for k, v in result.check.origin.items()})
+        totals["seconds"] += seconds
+        print(f"{rid}: {seconds:6.1f}s  claimed {dict(result.check.claimed)}  "
+              f"dropped {dict(result.check.dropped)}  cleared {dict(result.check.cleared)}")
+
+    report = score(predictions, keys).as_dict()
+    summary = {"model": reader.name, "prompt": PROMPT_VERSION, "resumes": ids, "failures": failures,
+               "evidence_check_totals": {k: round(v, 1) if k == "seconds" else v for k, v in totals.items()},
+               "scores": {k: v for k, v in report.items() if k != "per_resume"},
+               "per_resume": report["per_resume"]}
+    name = args.split or "-".join(ids)
+    (folder / f"summary-{name}.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"\n{reader.name} / {PROMPT_VERSION} / {name}: failures {len(failures)} of {len(ids)}")
+    for metric, value in summary["scores"].items():
+        if isinstance(value, dict):
+            print(f"  {metric:34s} F1 {value['f1']}  (tp {value['tp']} fp {value['fp']} fn {value['fn']})")
+        elif metric.startswith("trap"):
+            print(f"  {metric:34s} {value}")
+    print(f"  evidence check: {summary['evidence_check_totals']}")
+
+
+if __name__ == "__main__":
+    main()
