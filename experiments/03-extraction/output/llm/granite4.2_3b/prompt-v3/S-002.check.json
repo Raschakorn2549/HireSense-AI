@@ -21,7 +21,7 @@
   "misquoted_vs_invented": {
     "misquoted": 6
   },
-  "seconds": 8.5,
+  "seconds": 7.5,
   "usage": {
     "input_tokens": 882,
     "output_tokens": 609,

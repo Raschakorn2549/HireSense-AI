@@ -5,6 +5,9 @@ dataset/raw/
 # Uploaded resumes (Phase 5+)
 backend/uploads/
 
+# LLM answer cache (Phase 2.5) — may hold answers about real resumes (Kaggle)
+cache/
+
 # ── Secrets ──
 .env
 .env.*

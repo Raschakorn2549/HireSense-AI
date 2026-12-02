@@ -27,12 +27,24 @@ class ReaderError(RuntimeError):
     """The model returned something that does not fit the schema."""
 
 
+def _digest(model: str, base_url: str | None) -> str:
+    """The pulled weights' digest: re-pulling a tag with new weights must change cache keys."""
+    import ollama
+    for entry in ollama.Client(host=base_url).list().models:
+        if entry.model == model or entry.model == f"{model}:latest":
+            return entry.digest
+    raise ReaderError(f"model {model!r} is not pulled — run: ollama pull {model}")
+
+
 class OllamaReader:
     def __init__(self, model: str, *, num_ctx: int = 8192, num_predict: int = 4096,
                  reasoning: bool = False, seed: int = 0, base_url: str | None = None):
         self.name = model if not reasoning else f"{model}+think"
-        llm = ChatOllama(model=model, temperature=0, seed=seed, num_ctx=num_ctx,
-                         num_predict=num_predict, reasoning=reasoning, base_url=base_url)
+        # Everything that can change the answer — part of the cache key (hiresense.cache).
+        options = {"temperature": 0, "seed": seed, "num_ctx": num_ctx,
+                   "num_predict": num_predict, "reasoning": reasoning}
+        self.settings = options | {"model_digest": _digest(model, base_url)}
+        llm = ChatOllama(model=model, base_url=base_url, **options)
         self._chain = llm.with_structured_output(LLMResume, method="json_schema", include_raw=True)
         self.last_usage: dict = {}
 

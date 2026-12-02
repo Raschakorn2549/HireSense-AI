@@ -1,4 +1,7 @@
-"""Step 2.4 — run a local model (Ollama) on synthetic resumes and score it.
+"""Steps 2.4–2.5 — run a local model (Ollama) on synthetic resumes and score it.
+
+Answers go through hiresense.cache: a rerun with the same model, settings, prompt and schema
+replays the saved answer (cache/, git-ignored) instead of calling the model.
 
 Dev first, test only for reporting (docs/phase-2-plan.md §5):
     .venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/run_llm.py --model qwen3.5:4b --ids S-001
@@ -22,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from hiresense.cache import CachedReader  # noqa: E402
 from hiresense.evaluate import load_generator_keys, score  # noqa: E402
 from hiresense.evidence import verify  # noqa: E402
 from hiresense.llm import PROMPT_VERSION, Result, read_resume  # noqa: E402
@@ -43,7 +47,9 @@ def main() -> None:
     group.add_argument("--split", choices=["dev", "test"])
     ap.add_argument("--reasoning", action="store_true")
     ap.add_argument("--rescore", action="store_true",
-                    help="no model call: re-check and re-score the saved raw answers")
+                    help="no model call: re-check and re-score the raw answers saved in output/llm")
+    ap.add_argument("--no-cache", action="store_true",
+                    help="always call the model (answers are still written to the cache)")
     args = ap.parse_args()
 
     keys = load_generator_keys(args.split) if args.split else {
@@ -51,7 +57,8 @@ def main() -> None:
     ids = sorted(keys) if args.split else args.ids
     keys = {rid: keys[rid] for rid in ids}
     _, taxonomy = load_taxonomy()
-    reader = OllamaReader(args.model, reasoning=args.reasoning)
+    model = OllamaReader(args.model, reasoning=args.reasoning)
+    reader = CachedReader(model, replay=not args.no_cache)
     folder = OUT / re.sub(r"[^\w.+-]", "_", reader.name) / PROMPT_VERSION
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -71,7 +78,8 @@ def main() -> None:
                 seconds, usage = old["seconds"], old["usage"]
             else:
                 result = read_resume(rid, resume, reader, taxonomy)
-                seconds, usage = round(time.perf_counter() - start, 1), reader.last_usage
+                # seconds = how long the MODEL took, even when replayed from the cache
+                seconds, usage = reader.last_seconds, reader.last_usage
         except ReaderError as exc:
             failures.append(str(exc))
             print(f"{rid}: FAILED — {str(exc)[:200]}")
@@ -87,7 +95,8 @@ def main() -> None:
         totals.update({f"cleared:{k}": v for k, v in result.check.cleared.items()})
         totals.update({f"origin:{k}": v for k, v in result.check.origin.items()})
         totals["seconds"] += seconds
-        print(f"{rid}: {seconds:6.1f}s  claimed {dict(result.check.claimed)}  "
+        source = "cache" if getattr(reader, "last_from_cache", False) and not args.rescore else "model"
+        print(f"{rid}: {seconds:6.1f}s ({source})  claimed {dict(result.check.claimed)}  "
               f"dropped {dict(result.check.dropped)}  cleared {dict(result.check.cleared)}")
 
     report = score(predictions, keys).as_dict()
@@ -97,7 +106,8 @@ def main() -> None:
                "per_resume": report["per_resume"]}
     name = args.split or "-".join(ids)
     (folder / f"summary-{name}.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"\n{reader.name} / {PROMPT_VERSION} / {name}: failures {len(failures)} of {len(ids)}")
+    print(f"\n{reader.name} / {PROMPT_VERSION} / {name}: failures {len(failures)} of {len(ids)} · "
+          f"cache hits {reader.hits} misses {reader.misses}")
     for metric, value in summary["scores"].items():
         if isinstance(value, dict):
             print(f"  {metric:34s} F1 {value['f1']}  (tp {value['tp']} fp {value['fp']} fn {value['fn']})")

@@ -209,3 +209,21 @@ that would teach the model our key, not resume reading.
 the rules attempt except those two skills, and fills the four fields the rules cannot. granite
 invents nothing (0 invented) but still cites the wrong lines for 14 values.
 The test set has not been run with any model.
+
+## Step 2.5 — answer cache (`hiresense/cache.py`)
+
+The model's raw answer is cached under `cache/llm/` (git-ignored) with a key built from the model
+name, the **digest of the pulled weights**, the settings (context, seed, thinking), and sha256 of
+the **exact prompt text** and of the **JSON schema** — so a silent prompt edit or a re-pulled model
+is always a miss. The evidence check and the scoring run again on every replay, so improving the
+checker never costs a model call. Failed answers are not cached; a damaged entry is a miss.
+
+| Check (dev, 6 resumes) | qwen3.5:4b | granite4.2:3b |
+|---|---|---|
+| Fresh run vs the committed prompt-v3 run (no cache existed then) | answers byte-identical; only `seconds` differ | same |
+| Second run | 6 of 6 cache hits, 0 model calls, every output file byte-identical | — |
+
+**Ollama at temperature 0 with a fixed seed is deterministic on this machine** (same GPU, same
+Ollama 0.40.19, same weights): two separate runs gave the same answers for all 12 resumes. The cache
+is still needed — for speed (0 s instead of ~10 s per resume) and because determinism is not
+guaranteed across GPUs, drivers or Ollama versions.
