@@ -87,16 +87,24 @@ class Evidence(BaseModel):
 
 
 # Evidence comes FIRST in each item: the model quotes the line, then copies values out of it.
+#
+# Every list has a maximum length. prompt-v2 finding (S-002, qwen3.5:4b): the model repeated the
+# same item until the 4,096-token limit cut the JSON off. Ollama turns maxItems into the decoding
+# grammar, so the model is FORCED to close the list — it cannot loop forever.
+MAX_SKILLS, MAX_JOBS, MAX_DEGREES, MAX_QUOTES = 40, 10, 5, 3
+
 
 class LLMSkill(BaseModel):
     model_config = _FOR_MODEL
-    evidence: list[Evidence] = Field(min_length=1, description="Where the resume states this skill.")
-    name: str = Field(description="The skill exactly as written in the quote, e.g. 'PostgreSQL'.")
+    evidence: list[Evidence] = Field(min_length=1, max_length=2, description="Where the resume states this ONE skill.")
+    name: str = Field(description="ONE skill, exactly as written in the quote, e.g. 'PostgreSQL'.")
 
 
 class LLMJob(BaseModel):
     model_config = _FOR_MODEL
-    evidence: list[Evidence] = Field(min_length=1, description="Quote the lines with the title, employer and dates.")
+    evidence: list[Evidence] = Field(min_length=1, max_length=MAX_QUOTES, description=(
+        "Quote EVERY line the values come from: the title line, the employer line and the dates line "
+        "(they are often different lines)."))
     title: str | None = Field(default=None, description="Job title, copied from the quotes.")
     employer: str | None = Field(default=None, description="Employer, copied from the quotes.")
     start: str | None = Field(default=None, description="Start date from the quotes as YYYY-MM (YYYY if no month).")
@@ -106,9 +114,11 @@ class LLMJob(BaseModel):
 
 class LLMEducation(BaseModel):
     model_config = _FOR_MODEL
-    evidence: list[Evidence] = Field(min_length=1, description="Quote the lines with the degree, field, institution and year.")
+    evidence: list[Evidence] = Field(min_length=1, max_length=MAX_QUOTES, description=(
+        "Quote EVERY line the values come from, starting with the degree line (e.g. 'B.Sc. ...')."))
     degree: Degree | None = Field(default=None, description="Level of the degree named in the quotes.")
-    field: str | None = Field(default=None, description="Field of study, copied from the quotes, e.g. 'Computer Science'.")
+    field: str | None = Field(default=None, description=(
+        "Subject of the degree copied from the quotes, e.g. 'Computer Science'. Never a section heading."))
     institution: str | None = Field(default=None, description="Institution, copied from the quotes.")
     end_year: int | None = Field(default=None, description="Year finished or expected, from the quotes.")
     expected: bool = Field(default=False, description="true if the quotes say expected / in progress.")
@@ -118,6 +128,7 @@ class LLMResume(BaseModel):
     """Everything the resume STATES. Never infer: Django does not imply Python. Skills the
     person only wants to learn, is interested in, or says they lack are not skills."""
     model_config = _FOR_MODEL
-    skills: list[LLMSkill] = Field(default_factory=list)
-    experience: list[LLMJob] = Field(default_factory=list)
-    education: list[LLMEducation] = Field(default_factory=list)
+    skills: list[LLMSkill] = Field(default_factory=list, max_length=MAX_SKILLS, description=(
+        "One item per skill, each skill once."))
+    experience: list[LLMJob] = Field(default_factory=list, max_length=MAX_JOBS, description="One item per job.")
+    education: list[LLMEducation] = Field(default_factory=list, max_length=MAX_DEGREES, description="One item per degree.")

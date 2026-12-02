@@ -1,0 +1,21 @@
+{
+  "claimed": {
+    "skill": 6,
+    "job": 1,
+    "education": 1
+  },
+  "kept": {
+    "skill": 6,
+    "job": 1,
+    "education": 1
+  },
+  "dropped": {},
+  "fields_cleared": {},
+  "misquoted_vs_invented": {},
+  "seconds": 10.8,
+  "usage": {
+    "input_tokens": 941,
+    "output_tokens": 661,
+    "total_tokens": 1602
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "resume_id": "S-002",
+  "system": "qwen3.5:4b-q4_K_M/prompt-v3",
+  "skills": [
+    {
+      "id": "fastapi",
+      "lines": [
+        7
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "git",
+      "lines": [
+        10
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "postgresql",
+      "lines": [
+        8
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "python",
+      "lines": [
+        6
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "rest_api",
+      "lines": [
+        9
+      ],
+      "listed_only": true
+    }
+  ],
+  "experience": [
+    {
+      "title": "IT Support Technician",
+      "employer": "Harbor Example Hospital",
+      "start": "2024-07",
+      "end": null,
+      "current": true,
+      "lines": [
+        19,
+        20
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Computer Science",
+      "institution": "Example University",
+      "end_year": 2024,
+      "expected": false,
+      "lines": [
+        12,
+        13,
+        14
+      ]
+    }
+  ],
+  "oov": [],
+  "not_attempted": []
+}

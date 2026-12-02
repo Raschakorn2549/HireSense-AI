@@ -174,3 +174,38 @@ Failed resumes count as empty answers (every item missed).
    values exist in the resume but on a line it did not quote (e.g. the employer one line below the
    job title). It also answered `field: "education"` — the section heading.
 4. Tuning continues on dev only (prompt-v3); the test set stays untouched until step 2.6.
+
+### prompt-v3 (tuned on dev only)
+
+What changed, each from a dev failure above:
+- **`maxItems` on every list** (40 skills, 10 jobs, 5 degrees, 3 quotes per item). qwen's two broken
+  answers were a loop: it repeated the item "IT Support Technician" until the 4,096-token limit
+  (`done_reason: length`). Ollama compiles `maxItems` into the decoding grammar, so the list *must*
+  close.
+- One skill per item, each once; job titles and headings are not skills.
+- Quote every line a value comes from (title, employer and dates are often on different lines).
+- `field` is the subject studied, never a section heading.
+- A worked example built from an invented resume whose words appear nowhere in the dataset.
+
+| Dev (6), generator key | rules-v2 | qwen3.5:4b v2 → **v3** | granite4.2:3b v2 → **v3** |
+|---|---|---|---|
+| Failed answers | 0 | 2 → **0** | 0 → 0 |
+| Skills F1 | 1.0 | 0.80 → **0.966** | 0.966 → 0.947 |
+| Listed-only F1 | 0.909 | — → **1.0** | 1.0 → 1.0 |
+| Learning-goal trap | 0 of 5 | 0 → 0 of 5 | 0 → 0 of 5 |
+| Job dates F1 | 1.0 | 0.833 → **1.0** | 0.667 → 0.857 |
+| Degree + year F1 | 1.0 | 0.6 → **1.0** | 0.545 → 0.5 |
+| Job title + employer F1 | not attempted | 0.667 → **1.0** | 0.0 → 0.429 |
+| Field + institution F1 | not attempted | 0.8 → **1.0** | 0.0 → 0.5 |
+| Rejected values: misquoted / invented | — | 3 / 9 → **0 / 0** | 13 / 5 → 14 / **0** |
+| Seconds per resume | 0.07 | ~20 → **~11** | ~10 → ~10 |
+
+Both models now miss the same two skills, and both are alias judgements by the taxonomy:
+"Wrote step-by-step **documentation**" → `technical_writing`, and "B.Sc. **Statistics**" →
+`statistics` (a skill named only in a degree, finding #7). The prompt is not tuned towards them:
+that would teach the model our key, not resume reading.
+
+**qwen3.5:4b + prompt-v3 is the candidate for step 2.6.** On dev it matches rules-v2 on everything
+the rules attempt except those two skills, and fills the four fields the rules cannot. granite
+invents nothing (0 invented) but still cites the wrong lines for 14 values.
+The test set has not been run with any model.

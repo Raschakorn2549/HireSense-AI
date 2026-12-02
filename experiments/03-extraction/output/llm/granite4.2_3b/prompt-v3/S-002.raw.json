@@ -1,0 +1,96 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Python"
+        }
+      ],
+      "name": "Python"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": 7,
+          "quote": "FastAPI"
+        }
+      ],
+      "name": "FastAPI"
+    },
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 8,
+          "quote": "PostgreSQL"
+        }
+      ],
+      "name": "PostgreSQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "REST APIs"
+        }
+      ],
+      "name": "REST APIs"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "Git"
+        }
+      ],
+      "name": "Git"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "IT Support Technician · Jul 2024 – Present"
+        },
+        {
+          "line": 21,
+          "end_line": 21,
+          "quote": "Resolved hardware, printer and network tickets for around 200 staff."
+        },
+        {
+          "line": 22,
+          "end_line": 22,
+          "quote": "Wrote step-by-step documentation for the most common support requests."
+        }
+      ],
+      "title": "IT Support Technician",
+      "employer": "Harbor Example Hospital",
+      "start": "2024-07",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 12,
+          "end_line": 12,
+          "quote": "B.Sc. Computer Science"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Computer Science",
+      "institution": "Example University",
+      "end_year": 2024,
+      "expected": false
+    }
+  ]
+}

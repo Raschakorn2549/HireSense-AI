@@ -1,0 +1,75 @@
+{
+  "resume_id": "S-003",
+  "system": "qwen3.5:4b-q4_K_M/prompt-v3",
+  "skills": [
+    {
+      "id": "docker",
+      "lines": [
+        6
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "fastapi",
+      "lines": [
+        6
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "git",
+      "lines": [
+        6
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "mysql",
+      "lines": [
+        6
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        6
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "rest_api",
+      "lines": [
+        6
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": "Backend Developer",
+      "employer": "Cart Example Co",
+      "start": "2023-01",
+      "end": null,
+      "current": true,
+      "lines": [
+        8,
+        9
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Information Technology",
+      "institution": "Example University",
+      "end_year": 2022,
+      "expected": false,
+      "lines": [
+        15
+      ]
+    }
+  ],
+  "oov": [],
+  "not_attempted": []
+}

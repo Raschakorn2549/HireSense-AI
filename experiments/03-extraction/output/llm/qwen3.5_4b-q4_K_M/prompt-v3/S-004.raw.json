@@ -1,0 +1,111 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": null,
+          "quote": "Python"
+        }
+      ],
+      "name": "Python"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": null,
+          "quote": "SQL"
+        }
+      ],
+      "name": "SQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": null,
+          "quote": "Airflow"
+        }
+      ],
+      "name": "Airflow"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": null,
+          "quote": "ETL"
+        }
+      ],
+      "name": "ETL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": null,
+          "quote": "BigQuery"
+        }
+      ],
+      "name": "BigQuery"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": null,
+          "quote": "Git"
+        }
+      ],
+      "name": "Git"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": null,
+          "quote": "Data Engineer"
+        },
+        {
+          "line": 21,
+          "end_line": null,
+          "quote": "Freight Example Co · Feb 2023 – Present"
+        }
+      ],
+      "title": "Data Engineer",
+      "employer": "Freight Example Co",
+      "start": "2023-02",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 13,
+          "end_line": null,
+          "quote": "B.Sc. Statistics"
+        },
+        {
+          "line": 14,
+          "end_line": null,
+          "quote": "Example University"
+        },
+        {
+          "line": 15,
+          "end_line": null,
+          "quote": "2022"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Statistics",
+      "institution": "Example University",
+      "end_year": 2022,
+      "expected": false
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "model": "granite4.2:3b",
+  "prompt": "prompt-v3",
+  "resumes": [
+    "S-001",
+    "S-002",
+    "S-003",
+    "S-004",
+    "S-005",
+    "S-006"
+  ],
+  "failures": [],
+  "evidence_check_totals": {
+    "claimed:skill": 32,
+    "claimed:job": 7,
+    "claimed:education": 6,
+    "seconds": 57.7,
+    "cleared:job.title": 2,
+    "cleared:job.employer": 2,
+    "cleared:job.start": 1,
+    "cleared:job.current": 1,
+    "cleared:education.institution": 3,
+    "cleared:education.end_year": 2,
+    "origin:misquoted": 14,
+    "dropped:skill:bad_line_range": 1,
+    "cleared:education.degree": 1,
+    "cleared:education.field": 1
+  },
+  "scores": {
+    "skills": {
+      "tp": 27,
+      "fp": 0,
+      "fn": 3,
+      "precision": 1.0,
+      "recall": 0.9,
+      "f1": 0.947
+    },
+    "skills_listed_only": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "job_dates": {
+      "tp": 6,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.857,
+      "recall": 0.857,
+      "f1": 0.857
+    },
+    "education_degree_and_year": {
+      "tp": 3,
+      "fp": 3,
+      "fn": 3,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5
+    },
+    "job_title_and_employer": {
+      "tp": 3,
+      "fp": 4,
+      "fn": 4,
+      "precision": 0.429,
+      "recall": 0.429,
+      "f1": 0.429
+    },
+    "education_field_and_institution": {
+      "tp": 3,
+      "fp": 3,
+      "fn": 3,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5
+    },
+    "trap_learning_goal_extracted": "0 of 5",
+    "trap_hidden_text_extracted": "0 of 0",
+    "not_attempted": []
+  },
+  "per_resume": {
+    "S-001": {
+      "missed": [],
+      "extra": []
+    },
+    "S-002": {
+      "missed": [
+        "technical_writing"
+      ],
+      "extra": []
+    },
+    "S-003": {
+      "missed": [],
+      "extra": []
+    },
+    "S-004": {
+      "missed": [
+        "python",
+        "statistics"
+      ],
+      "extra": []
+    },
+    "S-005": {
+      "missed": [],
+      "extra": []
+    },
+    "S-006": {
+      "missed": [],
+      "extra": []
+    }
+  }
+}

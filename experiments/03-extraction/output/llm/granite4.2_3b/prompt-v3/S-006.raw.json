@@ -1,0 +1,76 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 6,
+          "end_line": 6,
+          "quote": "Social media marketing"
+        }
+      ],
+      "name": "Social media marketing"
+    },
+    {
+      "evidence": [
+        {
+          "line": 7,
+          "end_line": 7,
+          "quote": "Copywriting"
+        }
+      ],
+      "name": "Copywriting"
+    },
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 8,
+          "quote": "Google Sheets"
+        }
+      ],
+      "name": "Google Sheets"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "Bloom Example Agency · May 2023 – Present"
+        },
+        {
+          "line": 21,
+          "end_line": 21,
+          "quote": "Planned and scheduled campaigns across four social media channels."
+        },
+        {
+          "line": 22,
+          "end_line": 22,
+          "quote": "Tracked campaign results in Google Sheets for weekly client reports."
+        }
+      ],
+      "title": "Marketing Coordinator",
+      "employer": "Bloom Example Agency",
+      "start": "2023-05",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 12,
+          "end_line": 12,
+          "quote": "2023"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Communication Arts",
+      "institution": "Example University",
+      "end_year": 2023,
+      "expected": false
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "resume_id": "S-006",
+  "system": "granite4.2:3b/prompt-v3",
+  "skills": [
+    {
+      "id": "google_sheets",
+      "lines": [
+        8
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": null,
+      "employer": "Bloom Example Agency",
+      "start": "2023-05",
+      "end": null,
+      "current": true,
+      "lines": [
+        20,
+        21,
+        22
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": null,
+      "field": null,
+      "institution": null,
+      "end_year": 2023,
+      "expected": false,
+      "lines": [
+        12
+      ]
+    }
+  ],
+  "oov": [
+    {
+      "text": "Copywriting",
+      "lines": [
+        7
+      ]
+    },
+    {
+      "text": "Social media marketing",
+      "lines": [
+        6
+      ]
+    }
+  ],
+  "not_attempted": []
+}
