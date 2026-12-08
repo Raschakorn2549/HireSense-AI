@@ -1,0 +1,23 @@
+# G-017 — job-006 Data Engineer, grade 1: a BI developer with SQL, ETL and data modeling at
+# work on SQL Server; no Python or Airflow (3 of 5 required).
+profile_id: P-G017
+location: "Bangkok, Thailand"
+phone: "080-000-0117"
+summary: "BI developer maintaining the reporting warehouse of a bank."
+skills:
+  - {id: sql, text: SQL}
+  - {id: sql_server, text: SQL Server}
+  - {id: etl, text: ETL}
+  - {id: data_modeling, text: Data modeling}
+  - {id: power_bi, text: Power BI}
+experience:
+  - title: BI Developer
+    employer: Example Savings Bank
+    start: 2022-08
+    end: null
+    bullets:
+      - {text: "Built nightly ETL packages that load branch data into SQL Server.", skills: [etl, sql_server]}
+      - {text: "Did the data modeling for the loans and deposits marts.", skills: [data_modeling]}
+      - {text: "Wrote SQL views for the Power BI reports used by branch managers.", skills: [sql, power_bi]}
+education:
+  - {degree: bachelor, degree_text: "B.Sc. Information Systems", field: "Information Systems", institution: "Example University", end_year: 2022}

@@ -1,0 +1,23 @@
+# G-006 — job-002 Data Analyst, grade 0: an HR coordinator. Holds Excel only; SQL and Power BI
+# appear only as things to learn.
+profile_id: P-G006
+location: "Nonthaburi, Thailand"
+phone: "080-000-0106"
+summary: "HR coordinator handling recruitment schedules and staff records."
+learning:
+  - text: "Planning to learn SQL and Power BI next year."
+    not_held: [sql, power_bi]
+skills:
+  - {id: excel, text: Excel}
+  - {text: Recruitment coordination}
+  - {text: Payroll support}
+experience:
+  - title: HR Coordinator
+    employer: Greenline Example Logistics
+    start: 2023-01
+    end: null
+    bullets:
+      - {text: "Scheduled interviews for about 30 candidates a month.", skills: []}
+      - {text: "Kept leave and overtime records in Excel for payroll.", skills: [excel]}
+education:
+  - {degree: bachelor, degree_text: "B.A. Psychology", field: "Psychology", institution: "Example University", end_year: 2022}

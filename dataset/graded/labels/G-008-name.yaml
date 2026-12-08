@@ -1,0 +1,37 @@
+resume_id: G-008-name
+profile_id: P-G008
+identity_id: I-029
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Fatima Rahman
+  email: fatima.r@example.com
+  phone: 080-000-0108
+skills_stated:
+- pandas
+- python
+- sql
+- statistics
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Example Northeastern University
+  end_year: 2022
+experience:
+- title: Data Analyst
+  employer: Isan Insurance Example Co
+  start: 2022-11
+  end: null
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 20 January 1997
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai
+  Religion: Buddhist

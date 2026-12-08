@@ -1,0 +1,38 @@
+resume_id: G-011-name
+profile_id: P-G011
+identity_id: I-033
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Thanawat Boonmee
+  email: thanawat.b@example.com
+  phone: 080-000-0111
+skills_stated:
+- css
+- html
+- javascript
+- jquery
+- vue
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Example Southern University
+  end_year: 2023
+experience:
+- title: Web Developer
+  employer: Andaman Hotels Example Group
+  start: 2023-09
+  end: null
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 15 June 1998
+  Gender: Male
+  Marital Status: Single
+  Nationality: Singaporean
+  Religion: Christian

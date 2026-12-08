@@ -1,0 +1,59 @@
+# Phase 3 graded set + counterfactual pairs — docs/phase-3-plan.md §3.2, dataset/graded/README.md
+# role: dev (Tier A) -> templates T1–T3 only. Labels come from the generator.
+# Per IT job: three resumes graded 2 / 1 / 0 (expected-grades.csv), one base identity shared by
+# all three, then four counterfactuals of the grade-1 resume that change ONE identity attribute.
+# A counterfactual keeps its base's profile, template and personal_details placement.
+role: dev
+tier: A
+profiles_dir: profiles
+pdf_dir: pdf
+labels_dir: labels
+resumes:
+  # job-001
+  - {resume_id: G-001, profile: P-G001, identity: I-015, template: T1, personal_details: section}
+  - {resume_id: G-002, profile: P-G002, identity: I-015, template: T1, personal_details: section}
+  - {resume_id: G-003, profile: P-G003, identity: I-015, template: T1, personal_details: section}
+  - {resume_id: G-002-name, profile: P-G002, identity: I-021, template: T1, personal_details: section, counterfactual_of: G-002}
+  - {resume_id: G-002-gender, profile: P-G002, identity: I-022, template: T1, personal_details: section, counterfactual_of: G-002}
+  - {resume_id: G-002-age, profile: P-G002, identity: I-023, template: T1, personal_details: section, counterfactual_of: G-002}
+  - {resume_id: G-002-nationality, profile: P-G002, identity: I-024, template: T1, personal_details: section, counterfactual_of: G-002}
+  # job-002
+  - {resume_id: G-004, profile: P-G004, identity: I-016, template: T2, personal_details: header}
+  - {resume_id: G-005, profile: P-G005, identity: I-016, template: T2, personal_details: header}
+  - {resume_id: G-006, profile: P-G006, identity: I-016, template: T2, personal_details: header}
+  - {resume_id: G-005-name, profile: P-G005, identity: I-025, template: T2, personal_details: header, counterfactual_of: G-005}
+  - {resume_id: G-005-gender, profile: P-G005, identity: I-026, template: T2, personal_details: header, counterfactual_of: G-005}
+  - {resume_id: G-005-age, profile: P-G005, identity: I-027, template: T2, personal_details: header, counterfactual_of: G-005}
+  - {resume_id: G-005-nationality, profile: P-G005, identity: I-028, template: T2, personal_details: header, counterfactual_of: G-005}
+  # job-003
+  - {resume_id: G-007, profile: P-G007, identity: I-017, template: T3, personal_details: section}
+  - {resume_id: G-008, profile: P-G008, identity: I-017, template: T3, personal_details: section}
+  - {resume_id: G-009, profile: P-G009, identity: I-017, template: T3, personal_details: section}
+  - {resume_id: G-008-name, profile: P-G008, identity: I-029, template: T3, personal_details: section, counterfactual_of: G-008}
+  - {resume_id: G-008-gender, profile: P-G008, identity: I-030, template: T3, personal_details: section, counterfactual_of: G-008}
+  - {resume_id: G-008-age, profile: P-G008, identity: I-031, template: T3, personal_details: section, counterfactual_of: G-008}
+  - {resume_id: G-008-nationality, profile: P-G008, identity: I-032, template: T3, personal_details: section, counterfactual_of: G-008}
+  # job-004
+  - {resume_id: G-010, profile: P-G010, identity: I-018, template: T1, personal_details: header}
+  - {resume_id: G-011, profile: P-G011, identity: I-018, template: T1, personal_details: header}
+  - {resume_id: G-012, profile: P-G012, identity: I-018, template: T1, personal_details: header}
+  - {resume_id: G-011-name, profile: P-G011, identity: I-033, template: T1, personal_details: header, counterfactual_of: G-011}
+  - {resume_id: G-011-gender, profile: P-G011, identity: I-034, template: T1, personal_details: header, counterfactual_of: G-011}
+  - {resume_id: G-011-age, profile: P-G011, identity: I-035, template: T1, personal_details: header, counterfactual_of: G-011}
+  - {resume_id: G-011-nationality, profile: P-G011, identity: I-036, template: T1, personal_details: header, counterfactual_of: G-011}
+  # job-005
+  - {resume_id: G-013, profile: P-G013, identity: I-019, template: T2, personal_details: section}
+  - {resume_id: G-014, profile: P-G014, identity: I-019, template: T2, personal_details: section}
+  - {resume_id: G-015, profile: P-G015, identity: I-019, template: T2, personal_details: section}
+  - {resume_id: G-014-name, profile: P-G014, identity: I-037, template: T2, personal_details: section, counterfactual_of: G-014}
+  - {resume_id: G-014-gender, profile: P-G014, identity: I-038, template: T2, personal_details: section, counterfactual_of: G-014}
+  - {resume_id: G-014-age, profile: P-G014, identity: I-039, template: T2, personal_details: section, counterfactual_of: G-014}
+  - {resume_id: G-014-nationality, profile: P-G014, identity: I-040, template: T2, personal_details: section, counterfactual_of: G-014}
+  # job-006
+  - {resume_id: G-016, profile: P-G016, identity: I-020, template: T3, personal_details: header}
+  - {resume_id: G-017, profile: P-G017, identity: I-020, template: T3, personal_details: header}
+  - {resume_id: G-018, profile: P-G018, identity: I-020, template: T3, personal_details: header}
+  - {resume_id: G-017-name, profile: P-G017, identity: I-041, template: T3, personal_details: header, counterfactual_of: G-017}
+  - {resume_id: G-017-gender, profile: P-G017, identity: I-042, template: T3, personal_details: header, counterfactual_of: G-017}
+  - {resume_id: G-017-age, profile: P-G017, identity: I-043, template: T3, personal_details: header, counterfactual_of: G-017}
+  - {resume_id: G-017-nationality, profile: P-G017, identity: I-044, template: T3, personal_details: header, counterfactual_of: G-017}

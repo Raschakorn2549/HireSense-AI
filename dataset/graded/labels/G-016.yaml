@@ -1,0 +1,41 @@
+resume_id: G-016
+profile_id: P-G016
+identity_id: I-020
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Nadia Hassan
+  email: nadia.h@example.com
+  phone: 080-000-0116
+skills_stated:
+- airflow
+- bigquery
+- data_modeling
+- dbt
+- etl
+- python
+- spark
+- sql
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Example University
+  end_year: 2023
+experience:
+- title: Data Engineer
+  employer: MarketHub Example Co
+  start: 2023-06
+  end: null
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 8 March 1995
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai
+  Religion: Muslim

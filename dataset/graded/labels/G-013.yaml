@@ -1,0 +1,40 @@
+resume_id: G-013
+profile_id: P-G013
+identity_id: I-019
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mx. Alex Rowan
+  email: alex.r@example.com
+  phone: 080-000-0113
+skills_stated:
+- aws
+- docker
+- nextjs
+- nodejs
+- postgresql
+- react
+- rest_api
+- typescript
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Example Institute of Technology
+  end_year: 2023
+experience:
+- title: Full-Stack Developer
+  employer: CareSlot Example Co
+  start: 2023-11
+  end: null
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 2 November 1996
+  Gender: Non-binary
+  Marital Status: Single
+  Nationality: British

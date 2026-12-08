@@ -1,0 +1,37 @@
+resume_id: G-009
+profile_id: P-G009
+identity_id: I-017
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Anong Rattana
+  email: anong.r@example.com
+  phone: 080-000-0109
+skills_stated:
+- css
+- html
+- javascript
+- react
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Digital Media
+  institution: Example University
+  end_year: 2023
+experience:
+- title: Frontend Developer
+  employer: Skyway Travel Example Co
+  start: 2023-04
+  end: null
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 20 January 1997
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai
+  Religion: Buddhist

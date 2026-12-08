@@ -1,0 +1,32 @@
+# G-010 — job-004 Frontend Developer, grade 2: all five required skills used at work,
+# 2 years 2 months, related degree, several preferred skills.
+profile_id: P-G010
+location: "Bangkok, Thailand"
+phone: "080-000-0110"
+summary: "Frontend developer who builds fast, accessible web apps for a fintech product."
+skills:
+  - {id: javascript, text: JavaScript}
+  - {id: typescript, text: TypeScript}
+  - {id: react, text: React}
+  - {id: html, text: HTML}
+  - {id: css, text: CSS}
+  - {id: nextjs, text: Next.js}
+  - {id: tailwind, text: Tailwind CSS}
+  - {id: unit_testing, text: Jest}
+experience:
+  - title: Frontend Developer
+    employer: Coinleaf Example Co
+    start: 2024-10
+    end: null
+    bullets:
+      - {text: "Built the account dashboard in React and TypeScript on Next.js.", skills: [react, typescript, nextjs]}
+      - {text: "Wrote semantic HTML and styled it with CSS and Tailwind CSS.", skills: [html, css, tailwind]}
+      - {text: "Moved old JavaScript widgets to typed components covered by Jest tests.", skills: [javascript, unit_testing]}
+  - title: Frontend Intern
+    employer: Example Web Agency
+    start: 2024-01
+    end: 2024-06
+    bullets:
+      - {text: "Fixed layout bugs in CSS for client landing pages.", skills: [css]}
+education:
+  - {degree: bachelor, degree_text: "B.Sc. Computer Science", field: "Computer Science", institution: "Example University", end_year: 2024}

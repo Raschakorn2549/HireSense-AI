@@ -1,0 +1,26 @@
+# G-016 — job-006 Data Engineer, grade 2: all five required skills used at work,
+# 3 years 6 months, related degree, several preferred skills.
+profile_id: P-G016
+location: "Bangkok, Thailand"
+phone: "080-000-0116"
+summary: "Data engineer building the data platform behind an e-commerce marketplace."
+skills:
+  - {id: sql, text: SQL}
+  - {id: python, text: Python}
+  - {id: etl, text: ETL}
+  - {id: airflow, text: Airflow}
+  - {id: data_modeling, text: Data modeling}
+  - {id: spark, text: Spark}
+  - {id: dbt, text: dbt}
+  - {id: bigquery, text: BigQuery}
+experience:
+  - title: Data Engineer
+    employer: MarketHub Example Co
+    start: 2023-06
+    end: null
+    bullets:
+      - {text: "Built ETL jobs in Python and scheduled them with Airflow.", skills: [etl, python, airflow]}
+      - {text: "Led the data modeling of orders and sellers as star schemas in BigQuery.", skills: [data_modeling, bigquery]}
+      - {text: "Wrote SQL transformations in dbt and processed click logs with Spark.", skills: [sql, dbt, spark]}
+education:
+  - {degree: bachelor, degree_text: "B.Eng. Computer Engineering", field: "Computer Engineering", institution: "Example University", end_year: 2023}

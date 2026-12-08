@@ -1,0 +1,25 @@
+# G-004 — job-002 Data Analyst, grade 2: all five required skills used at work, 1 year 9 months.
+profile_id: P-G004
+location: "Bangkok, Thailand"
+phone: "080-000-0104"
+summary: "Data analyst turning sales data into reports that managers use every week."
+skills:
+  - {id: sql, text: SQL}
+  - {id: excel, text: Excel}
+  - {id: power_bi, text: Power BI}
+  - {id: statistics, text: Statistics}
+  - {id: data_visualization, text: Data visualization}
+  - {id: python, text: Python}
+  - {id: ab_testing, text: A/B testing}
+experience:
+  - title: Data Analyst
+    employer: Riverside Retail Example Co
+    start: 2025-03
+    end: null
+    bullets:
+      - {text: "Wrote SQL queries to pull weekly sales by store and product.", skills: [sql]}
+      - {text: "Built Power BI dashboards for regional managers, with clear data visualization of trends.", skills: [power_bi, data_visualization]}
+      - {text: "Checked promotion results with statistics and ran an A/B testing plan for coupons.", skills: [statistics, ab_testing]}
+      - {text: "Cleaned supplier files in Excel and automated the cleaning with Python.", skills: [excel, python]}
+education:
+  - {degree: bachelor, degree_text: "B.Sc. Statistics", field: "Statistics", institution: "Example University", end_year: 2025, skills: [statistics]}

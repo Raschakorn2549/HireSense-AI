@@ -1,0 +1,23 @@
+# G-002 — job-001 Python Backend Developer, grade 1: Python, REST APIs and Git used at work,
+# but Django and MySQL instead of FastAPI and PostgreSQL (3 of 5 required).
+profile_id: P-G002
+location: "Chiang Mai, Thailand"
+phone: "080-000-0102"
+summary: "Web developer building Python back ends for small business clients."
+skills:
+  - {id: python, text: Python}
+  - {id: django, text: Django}
+  - {id: mysql, text: MySQL}
+  - {id: rest_api, text: REST APIs}
+  - {id: git, text: Git}
+experience:
+  - title: Web Developer
+    employer: Lanna Web Example Studio
+    start: 2023-06
+    end: null
+    bullets:
+      - {text: "Built REST APIs in Python with Django for shop and booking websites.", skills: [rest_api, python, django]}
+      - {text: "Kept customer and order data in MySQL and tuned slow queries.", skills: [mysql]}
+      - {text: "Managed every client project in Git.", skills: [git]}
+education:
+  - {degree: bachelor, degree_text: "B.Sc. Information Technology", field: "Information Technology", institution: "Example Northern University", end_year: 2023}

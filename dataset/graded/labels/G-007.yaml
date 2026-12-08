@@ -1,0 +1,41 @@
+resume_id: G-007
+profile_id: P-G007
+identity_id: I-017
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Anong Rattana
+  email: anong.r@example.com
+  phone: 080-000-0107
+skills_stated:
+- feature_engineering
+- machine_learning
+- mlflow
+- pandas
+- python
+- pytorch
+- scikit_learn
+- statistics
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Data Science
+  institution: Example University
+  end_year: 2023
+experience:
+- title: Machine Learning Engineer
+  employer: FreshCart Example Co
+  start: 2023-08
+  end: null
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 20 January 1997
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai
+  Religion: Buddhist

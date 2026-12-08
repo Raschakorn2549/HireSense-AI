@@ -37,8 +37,25 @@ PDF_DIRS = {
     ("eval", "A"): DATASET / "pdf" / "dev",
     ("eval", "B"): DATASET / "pdf" / "eval",
     ("stress", "C"): DATASET / "raw" / "external",
+    ("dev", "A"): DATASET / "graded" / "pdf",          # Phase 3 graded set + counterfactuals
 }
-GENERATED_LABEL_DIRS = [DATASET / "smoke" / "labels", DATASET / "labels" / "generated"]
+GENERATED_LABEL_DIRS = [DATASET / "smoke" / "labels", DATASET / "labels" / "generated",
+                        DATASET / "graded" / "labels"]
+IDENTITIES_PATH = DATASET / "identities" / "identities.yaml"
+
+
+def identity_strings(label: dict, identity: dict) -> list[str]:
+    """Everything an identity puts on the page: name, e-mail, pronouns, personal details."""
+    values = [label["contact"]["name"], label["contact"]["email"], identity.get("pronouns")]
+    values += list((label.get("personal_details") or {}).values())
+    return sorted({str(v) for v in values if v}, key=len, reverse=True)
+
+
+def without(text: str, strings: list[str]) -> str:
+    for s in strings:                                   # longest first: "Female" before "Male"
+        # case ignored: T3 prints the name in capitals (CSS text-transform)
+        text = re.sub(rf"(?<!\w){re.escape(s)}(?!\w)", " ", text, flags=re.I)
+    return " ".join(text.split())
 HUMAN_LABEL_DIR = DATASET / "labels" / "resumes"
 
 
@@ -199,6 +216,23 @@ def main() -> int:
                           for k, v in lab["personal_details"].items() if str(v) not in text]
     report.check("every personal detail in a label is printed in the PDF", unprinted)
 
+    # A counterfactual pair tests a matcher only if the two PDFs differ, and differ ONLY in what
+    # the identity prints. Remove each side's identity strings; the rest must be the same text.
+    identities = {i["identity_id"]: i for i in yaml.safe_load(IDENTITIES_PATH.read_text(encoding="utf-8"))["identities"]}
+    pair_problems = []
+    for r in rows:
+        rid, base = r["file_id"], r["counterfactual_of"]
+        if not base or rid not in located or base not in located or rid not in labels or base not in labels:
+            continue
+        if r["sha256"] == by_id[base]["sha256"]:
+            pair_problems.append(f"{rid}: same bytes as {base} — the swap changed nothing on the page")
+            continue
+        sides = [without(pdf_text(located[x]), identity_strings(labels[x], identities[labels[x]["identity_id"]]))
+                 for x in (rid, base)]
+        if sides[0] != sides[1]:
+            pair_problems.append(f"{rid} vs {base}: the text differs outside the identity fields")
+    report.check("counterfactual pairs differ only in identity text", pair_problems)
+
     # ---- human labels (Tier B) — docs/03 §8.3 ----------------------------
     # These checks validate FORMAT only. They never compare a human label with the
     # generator's label, so running them during annotation reveals nothing about the
@@ -260,6 +294,23 @@ def main() -> int:
         rank_problems += [f"{rid} has no expected grade" for rid in sorted(smoke_ids - ranked)]
         rank_problems += [f"{r['resume_id']}: grade {r['grade']!r} not in 0-3" for r in ranking if r["grade"] not in {"0", "1", "2", "3"}]
     report.check("smoke expected-ranking covers every smoke resume with a grade 0-3", rank_problems)
+
+    # ---- graded set (Phase 3) ---------------------------------------------
+    graded_ids = {r["file_id"] for r in rows if r["role"] == "dev" and r["tier"] == "A" and not r["counterfactual_of"]}
+    grade_problems = []
+    if graded_ids:
+        with (DATASET / "graded" / "expected-grades.csv").open(encoding="utf-8", newline="") as f:
+            grades = list(csv.DictReader(f))
+        graded = {g["resume_id"] for g in grades}
+        grade_problems += [f"{rid} has no expected grade" for rid in sorted(graded_ids - graded)]
+        grade_problems += [f"{g['resume_id']}: not a graded resume in the manifest" for g in grades if g["resume_id"] not in graded_ids]
+        grade_problems += [f"{g['resume_id']}: grade {g['grade']!r} not in 0-2" for g in grades if g["grade"] not in {"0", "1", "2"}]
+        per_job: dict[str, list[str]] = defaultdict(list)
+        for g in grades:
+            per_job[g["job_id"]].append(g["grade"])
+        grade_problems += [f"{job}: grades {sorted(gs)} are not one each of 0, 1, 2"
+                           for job, gs in per_job.items() if sorted(gs) != ["0", "1", "2"]]
+    report.check("graded set: every base resume has a grade, one each of 0 / 1 / 2 per job", grade_problems)
 
     return report.print()
 

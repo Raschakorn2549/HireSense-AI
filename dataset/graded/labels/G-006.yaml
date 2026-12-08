@@ -1,0 +1,38 @@
+resume_id: G-006
+profile_id: P-G006
+identity_id: I-016
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Somchai Wongsa
+  email: somchai.w@example.com
+  phone: 080-000-0106
+skills_stated:
+- excel
+skills_listed_only: []
+mentioned_not_held:
+- power_bi
+- sql
+oov_skills:
+- Recruitment coordination
+- Payroll support
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Psychology
+  institution: Example University
+  end_year: 2022
+experience:
+- title: HR Coordinator
+  employer: Greenline Example Logistics
+  start: 2023-01
+  end: null
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 3 September 2000
+  Gender: Male
+  Marital Status: Single
+  Nationality: Thai
+  Religion: Buddhist

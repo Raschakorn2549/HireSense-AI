@@ -1,0 +1,23 @@
+# G-015 — job-005 Full-Stack Developer, grade 0: a network administrator. The required skills
+# appear only as things to learn.
+profile_id: P-G015
+location: "Samut Prakan, Thailand"
+phone: "080-000-0115"
+summary: "Network administrator keeping a factory's office network and servers running."
+learning:
+  - text: "Studying TypeScript and React in the evenings, hoping to move into web development."
+    not_held: [typescript, react]
+skills:
+  - {id: networking, text: Network administration}
+  - {id: linux, text: Linux}
+  - {id: bash, text: Shell scripting}
+experience:
+  - title: Network Administrator
+    employer: Example Auto Parts Co
+    start: 2021-05
+    end: null
+    bullets:
+      - {text: "Handled network administration for 300 users across two buildings.", skills: [networking]}
+      - {text: "Patched Linux servers and wrote backup jobs with shell scripting.", skills: [linux, bash]}
+education:
+  - {degree: vocational, degree_text: "Diploma in Electronics", field: "Electronics", institution: "Example Technical College", end_year: 2020}

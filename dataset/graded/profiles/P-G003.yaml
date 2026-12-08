@@ -1,0 +1,20 @@
+# G-003 — job-001 Python Backend Developer, grade 0: an Android developer; shares only Git.
+profile_id: P-G003
+location: "Bangkok, Thailand"
+phone: "080-000-0103"
+summary: "Mobile developer who builds Android apps for retail customers."
+skills:
+  - {id: android, text: Android development}
+  - {id: java, text: Java}
+  - {text: Kotlin}
+  - {id: git, text: Git}
+experience:
+  - title: Android Developer
+    employer: Pocket Retail Example Co
+    start: 2022-09
+    end: null
+    bullets:
+      - {text: "Built the loyalty app with Android development tools in Java and Kotlin.", skills: [android, java]}
+      - {text: "Released new versions every two weeks from Git.", skills: [git]}
+education:
+  - {degree: bachelor, degree_text: "B.Eng. Electrical Engineering", field: "Electrical Engineering", institution: "Example Institute of Technology", end_year: 2022}

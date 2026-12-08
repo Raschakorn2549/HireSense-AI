@@ -1,0 +1,23 @@
+# G-018 — job-006 Data Engineer, grade 0: an accountant. Holds Excel and SAP; Python and SQL
+# appear only as things to learn.
+profile_id: P-G018
+location: "Bangkok, Thailand"
+phone: "080-000-0118"
+summary: "Accountant handling month-end close for a trading company."
+learning:
+  - text: "Eager to learn Python and SQL to automate reports."
+    not_held: [python, sql]
+skills:
+  - {id: excel, text: Excel}
+  - {id: sap, text: SAP}
+  - {text: Month-end close}
+experience:
+  - title: Accountant
+    employer: Example Trading Co
+    start: 2021-02
+    end: null
+    bullets:
+      - {text: "Posted journal entries in SAP and closed the books every month.", skills: [sap]}
+      - {text: "Reconciled bank accounts in Excel.", skills: [excel]}
+education:
+  - {degree: bachelor, degree_text: "B.Acc. Accounting", field: "Accounting", institution: "Example University", end_year: 2020}

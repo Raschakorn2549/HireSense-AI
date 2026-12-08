@@ -1,0 +1,38 @@
+resume_id: G-018
+profile_id: P-G018
+identity_id: I-020
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Nadia Hassan
+  email: nadia.h@example.com
+  phone: 080-000-0118
+skills_stated:
+- excel
+- sap
+skills_listed_only: []
+mentioned_not_held:
+- python
+- sql
+oov_skills:
+- Month-end close
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Accounting
+  institution: Example University
+  end_year: 2020
+experience:
+- title: Accountant
+  employer: Example Trading Co
+  start: 2021-02
+  end: null
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 8 March 1995
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai
+  Religion: Muslim

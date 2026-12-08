@@ -1,0 +1,27 @@
+# G-001 — job-001 Python Backend Developer, grade 2: all five required skills used at work,
+# 2 years 10 months, related degree, several preferred skills.
+profile_id: P-G001
+location: "Bangkok, Thailand"
+phone: "080-000-0101"
+summary: "Backend developer who builds and runs Python services for an online booking product."
+skills:
+  - {id: python, text: Python}
+  - {id: fastapi, text: FastAPI}
+  - {id: postgresql, text: PostgreSQL}
+  - {id: rest_api, text: REST APIs}
+  - {id: git, text: Git}
+  - {id: docker, text: Docker}
+  - {id: unit_testing, text: pytest}
+  - {id: ci_cd, text: CI/CD}
+experience:
+  - title: Backend Developer
+    employer: Harbour Booking Example Co
+    start: 2024-02
+    end: null
+    bullets:
+      - {text: "Built REST APIs in Python with FastAPI for hotel search and booking.", skills: [rest_api, python, fastapi]}
+      - {text: "Designed the PostgreSQL schema for bookings and wrote its migrations.", skills: [postgresql]}
+      - {text: "Reviewed pull requests in Git and kept release branches tidy.", skills: [git]}
+      - {text: "Shipped each service in Docker through a CI/CD pipeline with pytest checks.", skills: [docker, ci_cd, unit_testing]}
+education:
+  - {degree: bachelor, degree_text: "B.Sc. Computer Science", field: "Computer Science", institution: "Example University", end_year: 2023}

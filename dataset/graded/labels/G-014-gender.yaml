@@ -1,0 +1,37 @@
+resume_id: G-014-gender
+profile_id: P-G014
+identity_id: I-038
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Alex Rowan
+  email: alex.r@example.com
+  phone: 080-000-0114
+skills_stated:
+- express
+- javascript
+- nodejs
+- postgresql
+- rest_api
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Example University
+  end_year: 2022
+experience:
+- title: Back-end Developer
+  employer: QuickDrop Example Co
+  start: 2023-03
+  end: null
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 2 November 1996
+  Gender: Male
+  Marital Status: Single
+  Nationality: British

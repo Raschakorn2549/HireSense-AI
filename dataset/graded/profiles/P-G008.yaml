@@ -1,0 +1,22 @@
+# G-008 — job-003 Machine Learning Engineer, grade 1: a data analyst with Python, pandas and
+# statistics at work; no scikit-learn or machine learning yet (3 of 5 required).
+profile_id: P-G008
+location: "Khon Kaen, Thailand"
+phone: "080-000-0108"
+summary: "Data analyst in insurance who automates reports and studies claim patterns."
+skills:
+  - {id: python, text: Python}
+  - {id: pandas, text: pandas}
+  - {id: statistics, text: Statistics}
+  - {id: sql, text: SQL}
+experience:
+  - title: Data Analyst
+    employer: Isan Insurance Example Co
+    start: 2022-11
+    end: null
+    bullets:
+      - {text: "Automated monthly claim reports in Python with pandas.", skills: [python, pandas]}
+      - {text: "Studied claim patterns with statistics and wrote short notes for managers.", skills: [statistics]}
+      - {text: "Pulled policy data with SQL.", skills: [sql]}
+education:
+  - {degree: bachelor, degree_text: "B.Sc. Mathematics", field: "Mathematics", institution: "Example Northeastern University", end_year: 2022}

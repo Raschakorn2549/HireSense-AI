@@ -1,0 +1,20 @@
+# G-012 — job-004 Frontend Developer, grade 0: a data analyst with SQL, Excel and Tableau;
+# holds none of the required skills.
+profile_id: P-G012
+location: "Bangkok, Thailand"
+phone: "080-000-0112"
+summary: "Data analyst producing sales reports for a consumer goods company."
+skills:
+  - {id: sql, text: SQL}
+  - {id: excel, text: Excel}
+  - {id: tableau, text: Tableau}
+experience:
+  - title: Sales Data Analyst
+    employer: Example Consumer Goods Co
+    start: 2023-02
+    end: null
+    bullets:
+      - {text: "Wrote SQL queries for weekly sell-out figures.", skills: [sql]}
+      - {text: "Maintained Tableau and Excel reports for the sales team.", skills: [tableau, excel]}
+education:
+  - {degree: bachelor, degree_text: "B.Econ. Economics", field: "Economics", institution: "Example University", end_year: 2022}

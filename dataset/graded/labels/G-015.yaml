@@ -1,0 +1,37 @@
+resume_id: G-015
+profile_id: P-G015
+identity_id: I-019
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mx. Alex Rowan
+  email: alex.r@example.com
+  phone: 080-000-0115
+skills_stated:
+- bash
+- linux
+- networking
+skills_listed_only: []
+mentioned_not_held:
+- react
+- typescript
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: vocational
+  field: Electronics
+  institution: Example Technical College
+  end_year: 2020
+experience:
+- title: Network Administrator
+  employer: Example Auto Parts Co
+  start: 2021-05
+  end: null
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 2 November 1996
+  Gender: Non-binary
+  Marital Status: Single
+  Nationality: British

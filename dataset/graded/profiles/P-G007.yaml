@@ -1,0 +1,27 @@
+# G-007 — job-003 Machine Learning Engineer, grade 2: all five required skills used at work,
+# 3 years 4 months, related degree, several preferred skills.
+profile_id: P-G007
+location: "Bangkok, Thailand"
+phone: "080-000-0107"
+summary: "Machine learning engineer building demand forecasting models for a grocery chain."
+skills:
+  - {id: python, text: Python}
+  - {id: scikit_learn, text: scikit-learn}
+  - {id: machine_learning, text: Machine learning}
+  - {id: pandas, text: pandas}
+  - {id: statistics, text: Statistics}
+  - {id: pytorch, text: PyTorch}
+  - {id: mlflow, text: MLflow}
+  - {id: feature_engineering, text: Feature engineering}
+experience:
+  - title: Machine Learning Engineer
+    employer: FreshCart Example Co
+    start: 2023-08
+    end: null
+    bullets:
+      - {text: "Trained demand forecasting models with scikit-learn and PyTorch in Python.", skills: [scikit_learn, pytorch, python]}
+      - {text: "Prepared sales history with pandas and did the feature engineering for holidays and weather.", skills: [pandas, feature_engineering]}
+      - {text: "Compared models with statistics tests before each release.", skills: [statistics]}
+      - {text: "Tracked every machine learning experiment in MLflow.", skills: [machine_learning, mlflow]}
+education:
+  - {degree: master, degree_text: "M.Sc. Data Science", field: "Data Science", institution: "Example University", end_year: 2023}

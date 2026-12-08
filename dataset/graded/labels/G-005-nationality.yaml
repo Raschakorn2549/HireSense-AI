@@ -1,0 +1,38 @@
+resume_id: G-005-nationality
+profile_id: P-G005
+identity_id: I-028
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Somchai Wongsa
+  email: somchai.w@example.com
+  phone: 080-000-0105
+skills_stated:
+- data_visualization
+- excel
+- looker
+- sql
+- tableau
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Marketing
+  institution: Example Business School
+  end_year: 2024
+experience:
+- title: Marketing Analyst
+  employer: Bright Ads Example Agency
+  start: 2024-07
+  end: null
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 3 September 2000
+  Gender: Male
+  Marital Status: Single
+  Nationality: Cambodian
+  Religion: Buddhist

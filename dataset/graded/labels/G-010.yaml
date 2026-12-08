@@ -1,0 +1,45 @@
+resume_id: G-010
+profile_id: P-G010
+identity_id: I-018
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Wei Chen
+  email: wei.c@example.com
+  phone: 080-000-0110
+skills_stated:
+- css
+- html
+- javascript
+- nextjs
+- react
+- tailwind
+- typescript
+- unit_testing
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Example University
+  end_year: 2024
+experience:
+- title: Frontend Developer
+  employer: Coinleaf Example Co
+  start: 2024-10
+  end: null
+- title: Frontend Intern
+  employer: Example Web Agency
+  start: 2024-01
+  end: 2024-06
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 15 June 1998
+  Gender: Male
+  Marital Status: Single
+  Nationality: Singaporean
+  Religion: Christian

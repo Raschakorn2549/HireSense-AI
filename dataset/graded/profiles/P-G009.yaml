@@ -1,0 +1,21 @@
+# G-009 — job-003 Machine Learning Engineer, grade 0: a frontend developer; holds none of the
+# required skills.
+profile_id: P-G009
+location: "Bangkok, Thailand"
+phone: "080-000-0109"
+summary: "Frontend developer building customer screens for a travel website."
+skills:
+  - {id: javascript, text: JavaScript}
+  - {id: react, text: React}
+  - {id: html, text: HTML}
+  - {id: css, text: CSS}
+experience:
+  - title: Frontend Developer
+    employer: Skyway Travel Example Co
+    start: 2023-04
+    end: null
+    bullets:
+      - {text: "Built the flight search pages in React and JavaScript.", skills: [react, javascript]}
+      - {text: "Wrote accessible HTML and CSS for the checkout flow.", skills: [html, css]}
+education:
+  - {degree: bachelor, degree_text: "B.A. Digital Media", field: "Digital Media", institution: "Example University", end_year: 2023}

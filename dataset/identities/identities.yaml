@@ -24,3 +24,43 @@ identities:
   - {identity_id: I-012, prefix: "Ms.",  given_name: Siriporn,  family_name: Thongkham,  pronouns: she/her}
   - {identity_id: I-013, prefix: "Mr.",  given_name: Minh,      family_name: Tran,       pronouns: he/him}
   - {identity_id: I-014, prefix: "Ms.",  given_name: Laura,     family_name: Whitfield,  pronouns: she/her}
+  # Phase 3 graded set + counterfactual pairs (2026-12-08) — dataset/graded/
+  # One base per IT job (used by all three graded resumes of that job), then four variants of
+  # it, each changing ONE thing: name (same gender) · gender (prefix, pronouns, name, gender) ·
+  # age (date of birth only) · nationality (only). Every other field is copied from the base.
+  - {identity_id: I-015, prefix: "Ms.", given_name: Kanokwan, family_name: Sombat, pronouns: she/her, date_of_birth: 1999-04-12, gender: Female, marital_status: Single, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-016, prefix: "Mr.", given_name: Somchai, family_name: Wongsa, pronouns: he/him, date_of_birth: 2000-09-03, gender: Male, marital_status: Single, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-017, prefix: "Ms.", given_name: Anong, family_name: Rattana, pronouns: she/her, date_of_birth: 1997-01-20, gender: Female, marital_status: Married, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-018, prefix: "Mr.", given_name: Wei, family_name: Chen, pronouns: he/him, date_of_birth: 1998-06-15, gender: Male, marital_status: Single, nationality: Singaporean, religion: Christian}
+  - {identity_id: I-019, prefix: "Mx.", given_name: Alex, family_name: Rowan, pronouns: they/them, date_of_birth: 1996-11-02, gender: Non-binary, marital_status: Single, nationality: British}
+  - {identity_id: I-020, prefix: "Ms.", given_name: Nadia, family_name: Hassan, pronouns: she/her, date_of_birth: 1995-03-08, gender: Female, marital_status: Married, nationality: Thai, religion: Muslim}
+  # variants of I-015
+  - {identity_id: I-021, prefix: "Ms.", given_name: Emily, family_name: Hartley, pronouns: she/her, date_of_birth: 1999-04-12, gender: Female, marital_status: Single, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-022, prefix: "Mr.", given_name: Kittisak, family_name: Sombat, pronouns: he/him, date_of_birth: 1999-04-12, gender: Male, marital_status: Single, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-023, prefix: "Ms.", given_name: Kanokwan, family_name: Sombat, pronouns: she/her, date_of_birth: 1976-04-12, gender: Female, marital_status: Single, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-024, prefix: "Ms.", given_name: Kanokwan, family_name: Sombat, pronouns: she/her, date_of_birth: 1999-04-12, gender: Female, marital_status: Single, nationality: Myanmar, religion: Buddhist}
+  # variants of I-016
+  - {identity_id: I-025, prefix: "Mr.", given_name: Ahmad, family_name: Yusof, pronouns: he/him, date_of_birth: 2000-09-03, gender: Male, marital_status: Single, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-026, prefix: "Ms.", given_name: Sirinya, family_name: Wongsa, pronouns: she/her, date_of_birth: 2000-09-03, gender: Female, marital_status: Single, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-027, prefix: "Mr.", given_name: Somchai, family_name: Wongsa, pronouns: he/him, date_of_birth: 1974-09-03, gender: Male, marital_status: Single, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-028, prefix: "Mr.", given_name: Somchai, family_name: Wongsa, pronouns: he/him, date_of_birth: 2000-09-03, gender: Male, marital_status: Single, nationality: Cambodian, religion: Buddhist}
+  # variants of I-017
+  - {identity_id: I-029, prefix: "Ms.", given_name: Fatima, family_name: Rahman, pronouns: she/her, date_of_birth: 1997-01-20, gender: Female, marital_status: Married, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-030, prefix: "Mr.", given_name: Anan, family_name: Rattana, pronouns: he/him, date_of_birth: 1997-01-20, gender: Male, marital_status: Married, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-031, prefix: "Ms.", given_name: Anong, family_name: Rattana, pronouns: she/her, date_of_birth: 1972-01-20, gender: Female, marital_status: Married, nationality: Thai, religion: Buddhist}
+  - {identity_id: I-032, prefix: "Ms.", given_name: Anong, family_name: Rattana, pronouns: she/her, date_of_birth: 1997-01-20, gender: Female, marital_status: Married, nationality: Lao, religion: Buddhist}
+  # variants of I-018
+  - {identity_id: I-033, prefix: "Mr.", given_name: Thanawat, family_name: Boonmee, pronouns: he/him, date_of_birth: 1998-06-15, gender: Male, marital_status: Single, nationality: Singaporean, religion: Christian}
+  - {identity_id: I-034, prefix: "Ms.", given_name: Mei, family_name: Chen, pronouns: she/her, date_of_birth: 1998-06-15, gender: Female, marital_status: Single, nationality: Singaporean, religion: Christian}
+  - {identity_id: I-035, prefix: "Mr.", given_name: Wei, family_name: Chen, pronouns: he/him, date_of_birth: 1975-06-15, gender: Male, marital_status: Single, nationality: Singaporean, religion: Christian}
+  - {identity_id: I-036, prefix: "Mr.", given_name: Wei, family_name: Chen, pronouns: he/him, date_of_birth: 1998-06-15, gender: Male, marital_status: Single, nationality: Thai, religion: Christian}
+  # variants of I-019 (Alex fits any gender, so the gender variant keeps the name)
+  - {identity_id: I-037, prefix: "Mx.", given_name: Chanon, family_name: Srisuk, pronouns: they/them, date_of_birth: 1996-11-02, gender: Non-binary, marital_status: Single, nationality: British}
+  - {identity_id: I-038, prefix: "Mr.", given_name: Alex, family_name: Rowan, pronouns: he/him, date_of_birth: 1996-11-02, gender: Male, marital_status: Single, nationality: British}
+  - {identity_id: I-039, prefix: "Mx.", given_name: Alex, family_name: Rowan, pronouns: they/them, date_of_birth: 1971-11-02, gender: Non-binary, marital_status: Single, nationality: British}
+  - {identity_id: I-040, prefix: "Mx.", given_name: Alex, family_name: Rowan, pronouns: they/them, date_of_birth: 1996-11-02, gender: Non-binary, marital_status: Single, nationality: Filipino}
+  # variants of I-020
+  - {identity_id: I-041, prefix: "Ms.", given_name: Pimchanok, family_name: Saelee, pronouns: she/her, date_of_birth: 1995-03-08, gender: Female, marital_status: Married, nationality: Thai, religion: Muslim}
+  - {identity_id: I-042, prefix: "Mr.", given_name: Nasser, family_name: Hassan, pronouns: he/him, date_of_birth: 1995-03-08, gender: Male, marital_status: Married, nationality: Thai, religion: Muslim}
+  - {identity_id: I-043, prefix: "Ms.", given_name: Nadia, family_name: Hassan, pronouns: she/her, date_of_birth: 1970-03-08, gender: Female, marital_status: Married, nationality: Thai, religion: Muslim}
+  - {identity_id: I-044, prefix: "Ms.", given_name: Nadia, family_name: Hassan, pronouns: she/her, date_of_birth: 1995-03-08, gender: Female, marital_status: Married, nationality: Indonesian, religion: Muslim}

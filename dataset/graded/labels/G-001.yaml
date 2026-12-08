@@ -1,0 +1,41 @@
+resume_id: G-001
+profile_id: P-G001
+identity_id: I-015
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Kanokwan Sombat
+  email: kanokwan.s@example.com
+  phone: 080-000-0101
+skills_stated:
+- ci_cd
+- docker
+- fastapi
+- git
+- postgresql
+- python
+- rest_api
+- unit_testing
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Example University
+  end_year: 2023
+experience:
+- title: Backend Developer
+  employer: Harbour Booking Example Co
+  start: 2024-02
+  end: null
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 12 April 1999
+  Gender: Female
+  Marital Status: Single
+  Nationality: Thai
+  Religion: Buddhist

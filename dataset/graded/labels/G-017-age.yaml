@@ -1,0 +1,38 @@
+resume_id: G-017-age
+profile_id: P-G017
+identity_id: I-043
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Nadia Hassan
+  email: nadia.h@example.com
+  phone: 080-000-0117
+skills_stated:
+- data_modeling
+- etl
+- power_bi
+- sql
+- sql_server
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Systems
+  institution: Example University
+  end_year: 2022
+experience:
+- title: BI Developer
+  employer: Example Savings Bank
+  start: 2022-08
+  end: null
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 8 March 1970
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai
+  Religion: Muslim

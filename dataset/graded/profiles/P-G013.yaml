@@ -1,0 +1,27 @@
+# G-013 — job-005 Full-Stack Developer, grade 2: all five required skills used at work,
+# 3 years 1 month, related degree, several preferred skills.
+profile_id: P-G013
+location: "Bangkok, Thailand"
+phone: "080-000-0113"
+summary: "Full-stack developer building a clinic booking platform end to end."
+skills:
+  - {id: typescript, text: TypeScript}
+  - {id: react, text: React}
+  - {id: nodejs, text: Node.js}
+  - {id: rest_api, text: REST APIs}
+  - {id: postgresql, text: PostgreSQL}
+  - {id: nextjs, text: Next.js}
+  - {id: docker, text: Docker}
+  - {id: aws, text: AWS}
+experience:
+  - title: Full-Stack Developer
+    employer: CareSlot Example Co
+    start: 2023-11
+    end: null
+    bullets:
+      - {text: "Built the patient and clinic screens in React and Next.js with TypeScript.", skills: [react, nextjs, typescript]}
+      - {text: "Wrote REST APIs in Node.js for appointments and reminders.", skills: [rest_api, nodejs]}
+      - {text: "Designed the PostgreSQL tables for clinics, doctors and time slots.", skills: [postgresql]}
+      - {text: "Deployed the services with Docker on AWS.", skills: [docker, aws]}
+education:
+  - {degree: bachelor, degree_text: "B.Eng. Computer Engineering", field: "Computer Engineering", institution: "Example Institute of Technology", end_year: 2023}

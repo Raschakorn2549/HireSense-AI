@@ -1,0 +1,23 @@
+# G-005 — job-002 Data Analyst, grade 1: SQL, Excel and data visualization used at work, with
+# Tableau and Looker instead of Power BI; no statistics (3 of 5 required).
+profile_id: P-G005
+location: "Bangkok, Thailand"
+phone: "080-000-0105"
+summary: "Marketing analyst who reports campaign results to the marketing team."
+skills:
+  - {id: sql, text: SQL}
+  - {id: excel, text: Excel}
+  - {id: tableau, text: Tableau}
+  - {id: looker, text: Looker Studio}
+  - {id: data_visualization, text: Data visualization}
+experience:
+  - title: Marketing Analyst
+    employer: Bright Ads Example Agency
+    start: 2024-07
+    end: null
+    bullets:
+      - {text: "Pulled campaign data with SQL from the ad platform exports.", skills: [sql]}
+      - {text: "Made Tableau and Looker Studio reports focused on simple data visualization for clients.", skills: [tableau, looker, data_visualization]}
+      - {text: "Kept the monthly budget tracker in Excel.", skills: [excel]}
+education:
+  - {degree: bachelor, degree_text: "B.B.A. Marketing", field: "Marketing", institution: "Example Business School", end_year: 2024}

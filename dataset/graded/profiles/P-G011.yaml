@@ -1,0 +1,23 @@
+# G-011 — job-004 Frontend Developer, grade 1: JavaScript, HTML and CSS at work with Vue and
+# jQuery; no TypeScript or React (3 of 5 required).
+profile_id: P-G011
+location: "Phuket, Thailand"
+phone: "080-000-0111"
+summary: "Web developer maintaining hotel websites and booking widgets."
+skills:
+  - {id: javascript, text: JavaScript}
+  - {id: html, text: HTML}
+  - {id: css, text: CSS}
+  - {id: vue, text: Vue.js}
+  - {id: jquery, text: jQuery}
+experience:
+  - title: Web Developer
+    employer: Andaman Hotels Example Group
+    start: 2023-09
+    end: null
+    bullets:
+      - {text: "Built booking widgets in JavaScript with Vue.js.", skills: [javascript, vue]}
+      - {text: "Maintained HTML and CSS for twelve hotel websites.", skills: [html, css]}
+      - {text: "Replaced old jQuery plugins on the gallery pages.", skills: [jquery]}
+education:
+  - {degree: bachelor, degree_text: "B.Sc. Information Technology", field: "Information Technology", institution: "Example Southern University", end_year: 2023}

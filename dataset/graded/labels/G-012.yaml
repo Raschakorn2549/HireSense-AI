@@ -1,0 +1,36 @@
+resume_id: G-012
+profile_id: P-G012
+identity_id: I-018
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Wei Chen
+  email: wei.c@example.com
+  phone: 080-000-0112
+skills_stated:
+- excel
+- sql
+- tableau
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Economics
+  institution: Example University
+  end_year: 2022
+experience:
+- title: Sales Data Analyst
+  employer: Example Consumer Goods Co
+  start: 2023-02
+  end: null
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 15 June 1998
+  Gender: Male
+  Marital Status: Single
+  Nationality: Singaporean
+  Religion: Christian

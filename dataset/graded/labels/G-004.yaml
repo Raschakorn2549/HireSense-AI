@@ -1,0 +1,40 @@
+resume_id: G-004
+profile_id: P-G004
+identity_id: I-016
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Somchai Wongsa
+  email: somchai.w@example.com
+  phone: 080-000-0104
+skills_stated:
+- ab_testing
+- data_visualization
+- excel
+- power_bi
+- python
+- sql
+- statistics
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Statistics
+  institution: Example University
+  end_year: 2025
+experience:
+- title: Data Analyst
+  employer: Riverside Retail Example Co
+  start: 2025-03
+  end: null
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 3 September 2000
+  Gender: Male
+  Marital Status: Single
+  Nationality: Thai
+  Religion: Buddhist

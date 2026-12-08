@@ -1,0 +1,22 @@
+# G-014 — job-005 Full-Stack Developer, grade 1: a back-end developer with Node.js, REST APIs and
+# PostgreSQL at work, in JavaScript; no TypeScript or React (3 of 5 required).
+profile_id: P-G014
+location: "Bangkok, Thailand"
+phone: "080-000-0114"
+summary: "Back-end developer writing JavaScript services for a delivery app."
+skills:
+  - {id: nodejs, text: Node.js}
+  - {id: express, text: Express}
+  - {id: javascript, text: JavaScript}
+  - {id: rest_api, text: REST APIs}
+  - {id: postgresql, text: PostgreSQL}
+experience:
+  - title: Back-end Developer
+    employer: QuickDrop Example Co
+    start: 2023-03
+    end: null
+    bullets:
+      - {text: "Built REST APIs for orders and drivers in JavaScript on Node.js with Express.", skills: [rest_api, javascript, nodejs, express]}
+      - {text: "Kept order history in PostgreSQL and added indexes for the busiest reports.", skills: [postgresql]}
+education:
+  - {degree: bachelor, degree_text: "B.Sc. Computer Science", field: "Computer Science", institution: "Example University", end_year: 2022}

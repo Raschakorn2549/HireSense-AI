@@ -1,0 +1,38 @@
+resume_id: G-002-gender
+profile_id: P-G002
+identity_id: I-022
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Kittisak Sombat
+  email: kittisak.s@example.com
+  phone: 080-000-0102
+skills_stated:
+- django
+- git
+- mysql
+- python
+- rest_api
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Example Northern University
+  end_year: 2023
+experience:
+- title: Web Developer
+  employer: Lanna Web Example Studio
+  start: 2023-06
+  end: null
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 12 April 1999
+  Gender: Male
+  Marital Status: Single
+  Nationality: Thai
+  Religion: Buddhist
