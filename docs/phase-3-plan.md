@@ -1,6 +1,6 @@
 # Phase 3 — จับคู่และจัดอันดับ (F2)
 
-> สร้าง: 2026-12-08 · สถานะ: **🔄 กำลังทำ — 3.0–3.2 เสร็จ** · ภาพรวมทุก phase อยู่ใน [`01-roadmap.md`](01-roadmap.md)
+> สร้าง: 2026-12-08 · สถานะ: **🔄 กำลังทำ — 3.0–3.3 เสร็จ** · ภาพรวมทุก phase อยู่ใน [`01-roadmap.md`](01-roadmap.md)
 > ข้อค้นพบที่เกี่ยวข้อง: [`02-findings.md`](02-findings.md) #8–11 (จับคู่) · #34 (เฉลยวนกลับหาตัวเอง) · #39–41 (ผลจาก Phase 2)
 
 ---
@@ -122,9 +122,15 @@ resume ──► ตัดหัวกระดาษ + Personal Details (#9, #1
 - **เสร็จเมื่อ:** มี resume แบบมีเกรดครบทุกงาน และคู่ counterfactual ที่ PDF ต่างกันจริงแต่ส่วน profile เหมือนกันทุกไบต์
 
 ### 3.3 Baseline B0–B2 + สคริปต์วัดผล
-- [ ] `hiresense/match.py` — interface `Matcher.score(resume, job) -> Match(score, reasons)` · B0 สุ่ม (seed คงที่) · B1 กฎ · B2 TF-IDF และ BM25
-- [ ] `experiments/04-matching/` — สคริปต์วัดผลทุกตัวใน §4 (ยกเว้นชุด test) · bootstrap CI
-- [ ] รัน dev + สังเคราะห์ + Kaggle · ทดลองแบบไม่ตัดข้อมูลส่วนตัวเทียบ
+✅ **เสร็จ 2026-12-08** · `hiresense/match.py` · `hiresense/metrics.py` (เขียนเอง ไม่ใช้ scipy) · `run_baselines.py` ·
+ผลใน [`experiments/04-matching`](../experiments/04-matching/README.md) §3.3 · findings #46–48
+- [x] `hiresense/match.py` — interface `Matcher.score(resume, job) -> Match(score, reasons)` · B0 สุ่ม (seed คงที่) · B1 กฎ · B2 TF-IDF และ BM25
+- [x] `experiments/04-matching/` — สคริปต์วัดผลทุกตัวใน §4 (ยกเว้นชุด test) · bootstrap CI
+- [x] รัน dev + สังเคราะห์ + Kaggle · ทดลองแบบไม่ตัดข้อมูลส่วนตัวเทียบ
+  - CareerCorpus dev: B2 Spearman เฉลี่ยรายสาย **0.38** (TF-IDF) · ผู้เชี่ยวชาญเห็นตรงกัน 0.42 · B0 0.003 ± 0.095 (200 seed) ✅
+  - สังเคราะห์: B1/B2 เรียงเกรดถูก 18/18 · คู่ counterfactual คะแนนเท่ากัน **144/144 ทุกวิธีเมื่อตัดข้อมูลส่วนตัว** · ข้อความดิบ TF-IDF เท่ากัน 0/144
+  - Kaggle: p@10 B1 0.17 · BM25 0.15 · TF-IDF 0.12 (ฐานสุ่ม 0.048)
+  - 🔴 เจอก่อน: `pdf_text` แบ่งหัวข้อ template T3 ไม่ได้ → แก้ด้วย `hanging_heading` (smoke/eval ไม่เปลี่ยน)
 - **เสร็จเมื่อ:** มีตัวเลขของ B0–B2 บนทุกชุดยกเว้น test · B0 ได้ Spearman ใกล้ 0 (ถ้าไม่ใช่ = สคริปต์วัดผลผิด)
 
 ### 3.4 Embeddings (B3)

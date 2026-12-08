@@ -153,3 +153,31 @@ def test_all_three_hidden_techniques_are_caught():
     visible = " ".join(line.text for line in resume.lines)
     for marker in ("ZQWHITE", "ZQTRANSPARENT", "ZQSIZEONE"):
         assert marker not in visible
+
+
+# ---- hanging headings (step 3.3) --------------------------------------------
+
+from hiresense.pdf_text import hanging_heading  # noqa: E402
+
+
+@pytest.mark.parametrize("text, section", [
+    ("Skills Python | pandas | SQL", "skills"),
+    ("Experience Data Analyst — Example Co", "experience"),
+    ("Personal Details Date of Birth: 20 January 1997", "personal"),
+    ("Education B.Sc. Mathematics", "education"),
+    ("experience with Python", None),          # not capitalised: a sentence, not a label
+    ("Skills", None),                          # a heading alone is heading_section's job
+    ("Python developer", None),
+])
+def test_hanging_heading(text, section):
+    assert hanging_heading(text) == section
+
+
+def test_a_t3_resume_is_sectioned_not_all_header():
+    """Found in step 3.3: T3 prints each heading in a left column on the line of its first
+    content, so every line stayed "header" and the matchers saw nothing."""
+    pdf = Path(__file__).resolve().parents[1] / "dataset" / "graded" / "pdf" / "G-008.pdf"
+    sections = {line.section for line in extract(pdf).lines}
+    assert {"summary", "skills", "experience", "education", "personal"} <= sections
+    header = [line for line in extract(pdf).lines if line.section == "header"]
+    assert len(header) == 2                    # name and contact line only

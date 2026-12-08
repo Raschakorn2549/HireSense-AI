@@ -159,6 +159,24 @@ def heading_section(text: str) -> str | None:
     return HEADINGS.get(key)
 
 
+# "Skills Python | pandas" — a heading printed in a left column on the same line as the first
+# line of its content (template T3, and real resumes with a label column). Longest names first,
+# so "Personal Details" wins over a shorter heading that starts the same way.
+_HANGING = sorted(HEADINGS, key=len, reverse=True)
+
+
+def hanging_heading(text: str) -> str | None:
+    """The section a line opens when it starts with a capitalised heading followed by content."""
+    stripped = text.strip()
+    lower = stripped.lower()
+    for name in _HANGING:
+        if lower.startswith(name + " ") and len(stripped) > len(name) + 1:
+            label = stripped[:len(name)]
+            if all(word[:1].isupper() for word in label.split() if word not in {"and", "of"}):
+                return HEADINGS[name]
+    return None
+
+
 def _forced_section(text: str) -> str | None:
     if _PRONOUNS.match(text):
         return "header"
@@ -299,8 +317,16 @@ def extract(path: str | Path) -> ResumeText:
 
     lines: list[Line] = []
     current = "header"
+    # Hanging headings are only looked for while no heading has been found, and then for the
+    # rest of a document that uses them. A resume with headings on their own lines never
+    # switches section on a sentence that starts "Education ..." (found in step 3.3: without
+    # this, a T3 resume was header from top to bottom and the matchers saw none of it).
+    hanging = False
     for no, (page, text) in enumerate(visible, start=1):
         heading = heading_section(text)
+        if heading is None and (hanging or current == "header"):
+            heading = hanging_heading(text)
+            hanging = hanging or heading is not None
         if heading is not None:
             current = heading
         section = _forced_section(text) or current
