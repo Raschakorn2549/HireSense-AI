@@ -1,0 +1,140 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "SQL Excel Power BI"
+        }
+      ],
+      "name": "SQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "SQL Excel Power BI"
+        }
+      ],
+      "name": "Excel"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "SQL Excel Power BI"
+        }
+      ],
+      "name": "Power BI"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "Statistics Machine Learning A/B Testing"
+        }
+      ],
+      "name": "Statistics"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "Statistics Machine Learning A/B Testing"
+        }
+      ],
+      "name": "Machine Learning"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "Statistics Machine Learning A/B Testing"
+        }
+      ],
+      "name": "A/B Testing"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 11,
+          "quote": "Tableau Python"
+        }
+      ],
+      "name": "Tableau"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 11,
+          "quote": "Tableau Python"
+        }
+      ],
+      "name": "Python"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 13,
+          "end_line": 13,
+          "quote": "Jan 2025 – Jun 2025 Data Analyst Intern, Market Example Co"
+        }
+      ],
+      "title": "Data Analyst Intern",
+      "employer": "Market Example Co",
+      "start": "2025-01",
+      "end": null,
+      "current": true
+    },
+    {
+      "evidence": [
+        {
+          "line": 14,
+          "end_line": 14,
+          "quote": "Wrote SQL queries to build a weekly sales report for 12 branches."
+        },
+        {
+          "line": 15,
+          "end_line": 15,
+          "quote": "Built Power BI dashboards used in the Monday operations meeting."
+        },
+        {
+          "line": 16,
+          "end_line": 16,
+          "quote": "Cleaned survey data in Excel with pivot tables before analysis."
+        }
+      ],
+      "title": "Data Analyst Intern",
+      "employer": null,
+      "start": "2025-01",
+      "end": null,
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "B.Sc. Statistics Example University 2024"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Statistics",
+      "institution": "Example University",
+      "end_year": 2024,
+      "expected": false
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "SQL"
+        }
+      ],
+      "name": "SQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "Excel"
+        }
+      ],
+      "name": "Excel"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "Power BI"
+        }
+      ],
+      "name": "Power BI"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "Statistics"
+        }
+      ],
+      "name": "Statistics"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "Machine Learning"
+        }
+      ],
+      "name": "Machine Learning"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "A/B Testing"
+        }
+      ],
+      "name": "A/B Testing"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 11,
+          "quote": "Tableau"
+        }
+      ],
+      "name": "Tableau"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 11,
+          "quote": "Python"
+        }
+      ],
+      "name": "Python"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 13,
+          "end_line": 13,
+          "quote": "Jan 2025 – Jun 2025 Data Analyst Intern, Market Example Co"
+        }
+      ],
+      "title": "Data Analyst Intern",
+      "employer": "Market Example Co",
+      "start": "2025-01",
+      "end": "2025-06",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "B.Sc. Statistics Example University 2024"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Statistics",
+      "institution": "Example University",
+      "end_year": 2024,
+      "expected": false
+    }
+  ]
+}

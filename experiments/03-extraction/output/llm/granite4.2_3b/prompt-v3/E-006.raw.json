@@ -1,0 +1,106 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "SQL"
+        }
+      ],
+      "name": "SQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "Python"
+        }
+      ],
+      "name": "Python"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "Airflow"
+        }
+      ],
+      "name": "Airflow"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 11,
+          "quote": "dbt"
+        }
+      ],
+      "name": "dbt"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 11,
+          "quote": "BigQuery"
+        }
+      ],
+      "name": "BigQuery"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 11,
+          "quote": "Spark"
+        }
+      ],
+      "name": "Spark"
+    },
+    {
+      "evidence": [
+        {
+          "line": 12,
+          "end_line": 12,
+          "quote": "Data Modeling"
+        }
+      ],
+      "name": "Data Modeling"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 14,
+          "end_line": 14,
+          "quote": "Mar 2022 – Present Data Engineer, Signal Example Telecom"
+        }
+      ],
+      "title": "Data Engineer",
+      "employer": "Signal Example Telecom",
+      "start": "2022-03",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 19,
+          "end_line": 19,
+          "quote": "B.Eng. Computer Engineering Example University 2021"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Computer Engineering",
+      "institution": "Example University",
+      "end_year": 2021,
+      "expected": false
+    }
+  ]
+}

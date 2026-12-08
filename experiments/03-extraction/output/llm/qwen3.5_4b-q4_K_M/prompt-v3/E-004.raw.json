@@ -1,0 +1,106 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 10,
+          "quote": "JavaScript TypeScript React"
+        }
+      ],
+      "name": "JavaScript"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 10,
+          "quote": "JavaScript TypeScript React"
+        }
+      ],
+      "name": "TypeScript"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 10,
+          "quote": "JavaScript TypeScript React"
+        }
+      ],
+      "name": "React"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 11,
+          "quote": "HTML CSS Redux"
+        }
+      ],
+      "name": "HTML"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 11,
+          "quote": "HTML CSS Redux"
+        }
+      ],
+      "name": "CSS"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 11,
+          "quote": "HTML CSS Redux"
+        }
+      ],
+      "name": "Redux"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 12,
+          "quote": "Git"
+        }
+      ],
+      "name": "Git"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 13,
+          "end_line": 14,
+          "quote": "Jun 2023 – Present Frontend Developer, Pixel Example Studio"
+        }
+      ],
+      "title": "Frontend Developer",
+      "employer": "Pixel Example Studio",
+      "start": "2023-06",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 19,
+          "end_line": 20,
+          "quote": "B.Sc. Information Technology Example University 2023"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Information Technology",
+      "institution": "Example University",
+      "end_year": 2023,
+      "expected": false
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "resume_id": "E-002",
+  "system": "granite4.2:3b/prompt-v3",
+  "skills": [
+    {
+      "id": "ab_testing",
+      "lines": [
+        10
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "excel",
+      "lines": [
+        9
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "machine_learning",
+      "lines": [
+        10
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "power_bi",
+      "lines": [
+        9
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        11
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "sql",
+      "lines": [
+        9
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "statistics",
+      "lines": [
+        10
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "tableau",
+      "lines": [
+        11
+      ],
+      "listed_only": true
+    }
+  ],
+  "experience": [
+    {
+      "title": "Data Analyst Intern",
+      "employer": "Market Example Co",
+      "start": "2025-01",
+      "end": null,
+      "current": false,
+      "lines": [
+        13
+      ]
+    },
+    {
+      "title": null,
+      "employer": null,
+      "start": null,
+      "end": null,
+      "current": false,
+      "lines": [
+        14,
+        15,
+        16
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Statistics",
+      "institution": "Example University",
+      "end_year": 2024,
+      "expected": false,
+      "lines": [
+        20
+      ]
+    }
+  ],
+  "oov": [],
+  "not_attempted": []
+}

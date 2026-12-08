@@ -1,0 +1,106 @@
+{
+  "resume_id": "E-005",
+  "system": "qwen3.5:4b-q4_K_M/prompt-v3",
+  "skills": [
+    {
+      "id": "aws",
+      "lines": [
+        25
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "graphql",
+      "lines": [
+        26
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "mongodb",
+      "lines": [
+        25
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "nodejs",
+      "lines": [
+        24
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "react",
+      "lines": [
+        24
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "sql_server",
+      "lines": [
+        25
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "typescript",
+      "lines": [
+        24
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": "Full-Stack Developer",
+      "employer": "Care Example Health",
+      "start": "2022-02",
+      "end": null,
+      "current": true,
+      "lines": [
+        8,
+        9
+      ]
+    },
+    {
+      "title": "Software Developer",
+      "employer": "Shop Example Co",
+      "start": "2019-06",
+      "end": "2022-01",
+      "current": false,
+      "lines": [
+        16,
+        17
+      ]
+    },
+    {
+      "title": "Web Developer Intern",
+      "employer": "Agency Example",
+      "start": "2019-01",
+      "end": "2019-05",
+      "current": false,
+      "lines": [
+        20,
+        21
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Computer Science",
+      "institution": "Example University",
+      "end_year": 2018,
+      "expected": false,
+      "lines": [
+        28,
+        29,
+        30
+      ]
+    }
+  ],
+  "oov": [],
+  "not_attempted": []
+}

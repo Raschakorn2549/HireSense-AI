@@ -223,7 +223,101 @@ checker never costs a model call. Failed answers are not cached; a damaged entry
 | Fresh run vs the committed prompt-v3 run (no cache existed then) | answers byte-identical; only `seconds` differ | same |
 | Second run | 6 of 6 cache hits, 0 model calls, every output file byte-identical | — |
 
-**Ollama at temperature 0 with a fixed seed is deterministic on this machine** (same GPU, same
-Ollama 0.40.19, same weights): two separate runs gave the same answers for all 12 resumes. The cache
-is still needed — for speed (0 s instead of ~10 s per resume) and because determinism is not
-guaranteed across GPUs, drivers or Ollama versions.
+**Ollama at temperature 0 with a fixed seed is *almost* deterministic on this machine** (same GPU,
+same Ollama 0.40.19, same weights): two separate runs gave the same answers for all 12 dev resumes.
+A third full run (2026-12-07, 28 answers, after the step 2.6 reader fix changed the cache key) was
+identical for qwen3.5:4b on all 14 resumes, but **granite4.2:3b answered E-003 differently**. So the
+cache, not the model, is what makes a result reproducible — and it is needed for speed too.
+
+## Step 2.6 — test set, first and only run (prompt-v3, unchanged after seeing these numbers)
+
+| Test (8 eval resumes), generator key | rules-v2 | **qwen3.5:4b** | granite4.2:3b |
+|---|---|---|---|
+| Failed answers | 0 | 0 | 0 |
+| Skills P / R / F1 | 1.0 / 1.0 / 1.0 ⚠️ | **1.0** / 0.861 / 0.925 | 1.0 / 0.667 / 0.8 ¹ |
+| Listed-only F1 | 0.903 | 0.929 | 0.929 |
+| Learning-goal trap | 0 of 4 ⚠️ | **0 of 4** | 0 of 4 |
+| Hidden-text trap | 0 of 3 | 0 of 3 | 0 of 3 |
+| Job dates F1 | 1.0 | **1.0** | 0.727 |
+| Degree + year F1 | 1.0 | 0.875 | 0.5 |
+| Job title + employer F1 | not attempted | **1.0** | 0.818 |
+| Field + institution F1 | not attempted | **0.875** | 0.5 |
+| Rejected: misquoted / invented | — | 2 / **0** | 28 / 2 ¹ |
+| Seconds per resume | 0.07 | ~14 | ~10 |
+
+¹ The second run (2026-12-07, see step 2.5) gave a different granite answer for E-003 only:
+skills 1.0 / 0.722 / 0.839, rejected 24 / 2; every other granite number is unchanged. The files in
+`output/llm/granite4.2_3b/prompt-v3/` are from that run. qwen's test answers were byte-identical.
+
+⚠️ rules-v2's test numbers are not held-out: its intent cues were written after seeing the test
+trap sentences (2.2). The LLM numbers are held-out: no prompt change was made after this run.
+
+**Against the 5 human labels** (qwen3.5:4b): skills F1 0.94, job title + employer 1.0. The low
+scores on dates (0.625) and degree + year (0.6) are mostly the annotator's own slips found in the
+pilot (findings #27); the LLM agrees with the PDF there.
+
+### What qwen3.5:4b misses
+
+All 10 missed skills are true per the generator key; 4 of them are also in the human labels:
+- **Skills named only inside an experience sentence**: "Moved reporting queries from **MySQL** to
+  PostgreSQL", "Deployed the API on AWS (**S3**, **EC2**)", "building booking **REST APIs**". The
+  model takes the skills list and some sentences, but not every sentence.
+- Alias and soft-skill judgements: leadership ("Led a team"), presentation ("presented"),
+  unit_testing, data_modeling ("Modelled the warehouse"), etl.
+- One citation slip: an institution that wraps onto a second line was quoted from one line only,
+  so the check cleared it (misquoted, not invented).
+
+Precision stays 1.0: **across 16 test answers from two models the evidence check found 2 invented
+values (granite) and 0 from qwen.**
+
+## Step 2.6 — real resumes (Kaggle, INFORMATION-TECHNOLOGY, 120 PDFs, no answer key)
+
+`kaggle_llm.py` runs qwen3.5:4b + prompt-v3 (same settings as the test run) on all 120 IT resumes.
+Without an answer key this measures robustness only. Answers stay in `cache/` (git-ignored); only
+aggregates are written to `output/kaggle-information-technology-qwen3.5_4b-q4_K_M-prompt-v3.json`.
+
+Two runs. The first (2026-12-03) trusted LangChain's parser; the second (2026-12-07) runs after the
+fix below, so an answer cut off at the token cap counts as a failure.
+
+| Kaggle IT, 120 resumes | Run 1 (before fix) | **Run 2 (after fix)** | Synthetic test (8) |
+|---|---|---|---|
+| Failed | 29 (reason not recorded) | **46 — all `truncated`**, 0 schema errors | 0 |
+| Accepted answers | 91, of which **16 hit the 4,096-token cap** and were silently repaired | **74**, all complete | 8 |
+| Output tokens (every answer, failed included) | median 3,353 | median **3,824**, max 4,096 | max 1,066 |
+| Seconds per resume (median / p90) | 57 / 70 | 53 / 69 | ~14 |
+| Skill items per answer | median **40 = `maxItems`** | same | well under the cap |
+| Skill items rejected by the evidence check | 44% (1,390 of 3,152) | **44%** (1,081 of 2,476) | 0–2 per resume |
+| Rejections: misquoted / "invented" (upper bound, see 4.) | 1,520 / 138 | 1,198 / 113 | 2 / 0 |
+| Taxonomy skills kept per resume (rules-v2: 4) | median 1 | median **1** · Jaccard with rules-v2 0.33 | — |
+| Out-of-taxonomy skills kept per resume | median 16 | median 14.5 | — |
+| Jobs kept — with title / employer / start | 230 — 84% / 63% / 86% | 180 — **85% / 66% / 88%** | — |
+| Degrees kept — with degree / field / institution / year | 106 — 35% / 89% / 72% / 58% | 98 — 37% / 92% / 74% / 59% | — |
+
+Prompt tokens: median 2,390, max 4,665 — the input always fits `num_ctx` 8,192.
+
+What went wrong (diagnosed from the cached answers, no extra model calls):
+
+1. **The output budget, not the input.** Real IT resumes list many tools, so the model fills all 40
+   skill slots, each with a quote, and needs ~3,400 tokens before it reaches jobs and education.
+   Run 2 measured it: **every one of the 46 failures is a truncated answer** (38% of the resumes).
+2. **LangChain repaired truncated JSON without telling us** — fixed. `parse_json_markdown` uses
+   `parse_partial_json` even for a final answer, so a reply cut off at `num_predict` was closed and
+   validated as if complete. `OllamaReader` now checks Ollama's `done_reason == "length"` and raises
+   `ReaderError(kind="truncated")`; `reject_truncated` is part of the cache key, so answers cached
+   before the check are never replayed. (Run 2 has 46 failures, not 29 + 16 = 45: one more answer
+   reached the cap.)
+3. **Citation spans.** The biggest rejection reason is `bad_line_range` (run 1: 677, run 2: 462). In run 1, 638 of 680 skill
+   citations span more than the allowed `line + 2` — Kaggle skills sections are long comma
+   paragraphs, and prompt-v3 says "quote every line". Another 370 quotes are not on the cited lines.
+4. **Taxonomy coverage.** IT here means help desk, networks and system administration; most of what
+   the model reads (median 16 per resume) is not among the 118 taxonomy skills. Of the 40 names per
+   answer only ~3 map to the taxonomy. "Invented" for an out-of-taxonomy name means its exact
+   wording is not in the text, so a normalised name ("Microsoft Excel" for "MS Excel") counts as
+   invented — 138 (run 1) and 113 (run 2) are upper bounds.
+
+**Conclusion for step 2.6.** On synthetic resumes qwen3.5:4b beats the rules on everything the rules
+cannot attempt (title, employer, field, institution) with no invented values, but it is not better
+at skills. On real resumes, asking one small model for *everything* in one answer does not fit the
+output budget: skills crowd out structure. This points to a **hybrid** for Phase 3 — rules (plus
+the intent cues) for taxonomy skills, the LLM only for jobs and education, which also cuts the answer
+to a fraction of its length.

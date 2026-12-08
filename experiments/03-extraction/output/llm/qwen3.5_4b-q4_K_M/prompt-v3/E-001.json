@@ -1,0 +1,100 @@
+{
+  "resume_id": "E-001",
+  "system": "qwen3.5:4b-q4_K_M/prompt-v3",
+  "skills": [
+    {
+      "id": "django",
+      "lines": [
+        19
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "docker",
+      "lines": [
+        20
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "fastapi",
+      "lines": [
+        19
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "git",
+      "lines": [
+        20
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "linux",
+      "lines": [
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "postgresql",
+      "lines": [
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        19
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "redis",
+      "lines": [
+        21
+      ],
+      "listed_only": true
+    }
+  ],
+  "experience": [
+    {
+      "title": "Senior Backend Engineer",
+      "employer": "Route Example Co",
+      "start": "2023-04",
+      "end": null,
+      "current": true,
+      "lines": [
+        8,
+        9
+      ]
+    },
+    {
+      "title": "Backend Developer",
+      "employer": "Ticket Example Ltd",
+      "start": "2020-08",
+      "end": "2023-03",
+      "current": false,
+      "lines": [
+        14,
+        15
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Software Engineering",
+      "institution": null,
+      "end_year": null,
+      "expected": false,
+      "lines": [
+        23
+      ]
+    }
+  ],
+  "oov": [],
+  "not_attempted": []
+}

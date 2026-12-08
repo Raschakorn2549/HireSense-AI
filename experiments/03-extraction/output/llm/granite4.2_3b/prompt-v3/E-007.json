@@ -1,0 +1,63 @@
+{
+  "resume_id": "E-007",
+  "system": "granite4.2:3b/prompt-v3",
+  "skills": [
+    {
+      "id": "excel",
+      "lines": [
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "pandas",
+      "lines": [
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "power_bi",
+      "lines": [
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "presentation",
+      "lines": [
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "sql",
+      "lines": [
+        20
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Mathematics",
+      "institution": null,
+      "end_year": null,
+      "expected": false,
+      "lines": [
+        24
+      ]
+    }
+  ],
+  "oov": [],
+  "not_attempted": []
+}

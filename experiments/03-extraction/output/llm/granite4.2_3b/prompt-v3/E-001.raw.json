@@ -1,0 +1,90 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 19,
+          "end_line": 19,
+          "quote": "Python FastAPI Django"
+        }
+      ],
+      "name": "Python FastAPI Django"
+    },
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "PostgreSQL Git Docker"
+        }
+      ],
+      "name": "PostgreSQL Git Docker"
+    },
+    {
+      "evidence": [
+        {
+          "line": 21,
+          "end_line": 21,
+          "quote": "Redis Linux"
+        }
+      ],
+      "name": "Redis Linux"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 8,
+          "quote": "Senior Backend Engineer"
+        },
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "Route Example Co · Apr 2023 – Present"
+        }
+      ],
+      "title": "Senior Backend Engineer",
+      "employer": "Route Example Co",
+      "start": "2023-04",
+      "end": null,
+      "current": true
+    },
+    {
+      "evidence": [
+        {
+          "line": 14,
+          "end_line": 14,
+          "quote": "Backend Developer"
+        },
+        {
+          "line": 15,
+          "end_line": 15,
+          "quote": "Ticket Example Ltd · Aug 2020 – Mar 2023"
+        }
+      ],
+      "title": "Backend Developer",
+      "employer": "Ticket Example Ltd",
+      "start": "2020-08",
+      "end": "2023-03",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 23,
+          "end_line": 23,
+          "quote": "B.Eng. Software Engineering"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Software Engineering",
+      "institution": "Example Institute of Technology",
+      "end_year": 2020,
+      "expected": false
+    }
+  ]
+}

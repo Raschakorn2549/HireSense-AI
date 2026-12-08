@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from hiresense.cache import CachedReader  # noqa: E402
-from hiresense.evaluate import load_generator_keys, score  # noqa: E402
+from hiresense.evaluate import load_generator_keys, load_human_keys, score  # noqa: E402
 from hiresense.evidence import verify  # noqa: E402
 from hiresense.llm import PROMPT_VERSION, Result, read_resume  # noqa: E402
 from hiresense.schema import LLMResume  # noqa: E402
@@ -104,6 +104,11 @@ def main() -> None:
                "evidence_check_totals": {k: round(v, 1) if k == "seconds" else v for k, v in totals.items()},
                "scores": {k: v for k, v in report.items() if k != "per_resume"},
                "per_resume": report["per_resume"]}
+    human_keys = {rid: k for rid, k in load_human_keys().items() if rid in ids}
+    if human_keys:      # the 5 resumes labelled by hand (test set only)
+        human = score(predictions, human_keys, human=True).as_dict()
+        summary["scores_vs_human_labels"] = {k: v for k, v in human.items() if k != "per_resume"}
+        summary["per_resume_vs_human_labels"] = human["per_resume"]
     name = args.split or "-".join(ids)
     (folder / f"summary-{name}.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"\n{reader.name} / {PROMPT_VERSION} / {name}: failures {len(failures)} of {len(ids)} · "
@@ -114,6 +119,11 @@ def main() -> None:
         elif metric.startswith("trap"):
             print(f"  {metric:34s} {value}")
     print(f"  evidence check: {summary['evidence_check_totals']}")
+    if human_keys:
+        print(f"  vs {len(human_keys)} human labels:")
+        for metric, value in summary["scores_vs_human_labels"].items():
+            if isinstance(value, dict):
+                print(f"    {metric:32s} F1 {value['f1']}  (tp {value['tp']} fp {value['fp']} fn {value['fn']})")
 
 
 if __name__ == "__main__":

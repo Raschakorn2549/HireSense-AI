@@ -13,8 +13,8 @@ built as a learning project in **LLM engineering, RAG and agents**.
 | Phase | Feature | Focus | Status |
 |---|---|---|---|
 | 1 | Data | dataset quality, synthetic resume generator | ✅ done |
-| 2 | Read a resume into structured data | LLM structured output, local models | ⏳ next |
-| 3 | Match and rank candidates | embeddings, LLM reranking, ML baselines | ⏳ |
+| 2 | Read a resume into structured data | LLM structured output, local models | ✅ done |
+| 3 | Match and rank candidates | embeddings, LLM reranking, ML baselines | ⏳ next |
 | 4 | Ask questions about the candidate pool | RAG with citations | ⏳ |
 | 5 | HR assistant | LangGraph agent with human approval | ⏳ |
 | 6 | API, UI, deployment | FastAPI | ⏳ |
@@ -47,6 +47,19 @@ Every phase reports at least one number against a simpler baseline.
   resolves overlaps **longest match first**.
 - Text hidden with `color: transparent` reports as **black** to PDF extractors, so
   colour-based detection of hidden keywords fails.
+
+
+## Selected findings from Phase 2
+
+- A local 4B model (qwen3.5:4b, 6 GB GPU) read synthetic test resumes with job title + employer
+  F1 **1.0** and **0 invented values** — every value must quote the line it came from, and a checker
+  drops what it cannot find. It did not beat simple rules at skills (0.925).
+- On 120 real IT resumes, **38% of answers hit the output-token cap**: the model listed 40 skills
+  with quotes before it reached jobs and education. Next phase: rules for skills, LLM for structure.
+- LangChain's JSON parser **silently closes a truncated answer** and validates it as complete;
+  the reader now checks Ollama's `done_reason`.
+- Temperature 0 with a fixed seed was not fully deterministic (1 of 28 answers changed between
+  runs), so results are reproduced from a cache of raw answers.
 
 Full list with evidence: [`docs/02-findings.md`](docs/02-findings.md).
 

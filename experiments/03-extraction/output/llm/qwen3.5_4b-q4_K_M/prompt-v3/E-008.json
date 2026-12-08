@@ -1,0 +1,98 @@
+{
+  "resume_id": "E-008",
+  "system": "qwen3.5:4b-q4_K_M/prompt-v3",
+  "skills": [
+    {
+      "id": "algorithms",
+      "lines": [
+        11
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "c_sharp",
+      "lines": [
+        8
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "css",
+      "lines": [
+        9
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "docker",
+      "lines": [
+        11
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "git",
+      "lines": [
+        10
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "html",
+      "lines": [
+        9
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "java",
+      "lines": [
+        8
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "javascript",
+      "lines": [
+        9
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "linux",
+      "lines": [
+        10
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "python",
+      "lines": [
+        8
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "sql",
+      "lines": [
+        10
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Computer Engineering",
+      "institution": "Example University",
+      "end_year": 2027,
+      "expected": true,
+      "lines": [
+        16
+      ]
+    }
+  ],
+  "oov": [],
+  "not_attempted": []
+}

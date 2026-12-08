@@ -1,0 +1,71 @@
+{
+  "source": "Kaggle snehaanbhawal/resume-dataset (CC0), category INFORMATION-TECHNOLOGY",
+  "model": "qwen3.5:4b-q4_K_M",
+  "prompt": "prompt-v3",
+  "documents": 120,
+  "answered": 74,
+  "failures": {
+    "truncated": 46
+  },
+  "seconds_per_resume": {
+    "median": 52.7,
+    "p90": 68.8,
+    "max": 87.2
+  },
+  "output_tokens_all_answers": {
+    "median": 3824.0,
+    "max": 4096
+  },
+  "evidence_check_totals": {
+    "claimed:education": 115,
+    "claimed:job": 223,
+    "claimed:skill": 2476,
+    "cleared:education.degree": 59,
+    "cleared:education.end_year": 8,
+    "cleared:education.expected": 1,
+    "cleared:education.field": 6,
+    "cleared:education.institution": 12,
+    "cleared:job.current": 4,
+    "cleared:job.employer": 44,
+    "cleared:job.end": 5,
+    "cleared:job.start": 8,
+    "cleared:job.title": 23,
+    "dropped:education:bad_line_range": 5,
+    "dropped:education:line_not_shown": 8,
+    "dropped:education:quote_not_found": 4,
+    "dropped:job:bad_line_range": 13,
+    "dropped:job:line_not_shown": 24,
+    "dropped:job:quote_not_found": 6,
+    "dropped:skill:bad_line_range": 462,
+    "dropped:skill:line_not_shown": 99,
+    "dropped:skill:quote_lacks_skill": 181,
+    "dropped:skill:quote_not_found": 339,
+    "kept:education": 98,
+    "kept:job": 180,
+    "kept:skill": 1395,
+    "origin:invented": 113,
+    "origin:misquoted": 1198
+  },
+  "skills_per_resume": {
+    "llm_median": 1.0,
+    "rules_v2_median": 4.0
+  },
+  "skills_jaccard_llm_vs_rules_v2": {
+    "median": 0.333,
+    "mean": 0.373
+  },
+  "oov_per_resume_median": 14.5,
+  "jobs_found": 180,
+  "degrees_found": 98,
+  "pct_jobs_with": {
+    "title": 85.0,
+    "employer": 65.6,
+    "start": 88.3
+  },
+  "pct_degrees_with": {
+    "degree": 36.7,
+    "field": 91.8,
+    "institution": 73.5,
+    "end_year": 59.2
+  }
+}

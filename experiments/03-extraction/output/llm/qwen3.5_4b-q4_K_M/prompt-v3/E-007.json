@@ -1,0 +1,77 @@
+{
+  "resume_id": "E-007",
+  "system": "qwen3.5:4b-q4_K_M/prompt-v3",
+  "skills": [
+    {
+      "id": "excel",
+      "lines": [
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "pandas",
+      "lines": [
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "power_bi",
+      "lines": [
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "presentation",
+      "lines": [
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "sql",
+      "lines": [
+        20
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": "Mathematics Teacher",
+      "employer": "Lakeside Example School",
+      "start": "2018-05",
+      "end": "2025-03",
+      "current": false,
+      "lines": [
+        8,
+        9
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Mathematics",
+      "institution": "Example University",
+      "end_year": 2018,
+      "expected": false,
+      "lines": [
+        24,
+        25,
+        26
+      ]
+    }
+  ],
+  "oov": [],
+  "not_attempted": []
+}

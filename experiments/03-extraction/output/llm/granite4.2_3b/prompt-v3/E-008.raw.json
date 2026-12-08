@@ -1,0 +1,61 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 8,
+          "quote": "Python Java C#"
+        }
+      ],
+      "name": "Python Java C#"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "JavaScript HTML CSS"
+        }
+      ],
+      "name": "JavaScript HTML CSS"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 10,
+          "quote": "SQL Git Linux"
+        }
+      ],
+      "name": "SQL Git Linux"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 11,
+          "quote": "Docker Data Structures"
+        }
+      ],
+      "name": "Docker Data Structures"
+    }
+  ],
+  "experience": [],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 16,
+          "end_line": 16,
+          "quote": "B.Eng. Computer Engineering (expected) Example University 2027"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Computer Engineering",
+      "institution": "Example University",
+      "end_year": 2027,
+      "expected": true
+    }
+  ]
+}

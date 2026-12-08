@@ -1,0 +1,150 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "Python"
+        }
+      ],
+      "name": "Python"
+    },
+    {
+      "evidence": [
+        {
+          "line": 21,
+          "end_line": 21,
+          "quote": "R"
+        }
+      ],
+      "name": "R"
+    },
+    {
+      "evidence": [
+        {
+          "line": 21,
+          "end_line": 21,
+          "quote": "SQL"
+        }
+      ],
+      "name": "SQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 21,
+          "end_line": 21,
+          "quote": "scikit-learn"
+        }
+      ],
+      "name": "scikit-learn"
+    },
+    {
+      "evidence": [
+        {
+          "line": 21,
+          "end_line": 21,
+          "quote": "PyTorch"
+        }
+      ],
+      "name": "PyTorch"
+    },
+    {
+      "evidence": [
+        {
+          "line": 22,
+          "end_line": 22,
+          "quote": "Pandas"
+        }
+      ],
+      "name": "Pandas"
+    },
+    {
+      "evidence": [
+        {
+          "line": 22,
+          "end_line": 22,
+          "quote": "MLflow"
+        }
+      ],
+      "name": "MLflow"
+    },
+    {
+      "evidence": [
+        {
+          "line": 22,
+          "end_line": 22,
+          "quote": "Docker"
+        }
+      ],
+      "name": "Docker"
+    },
+    {
+      "evidence": [
+        {
+          "line": 23,
+          "end_line": 23,
+          "quote": "Machine Learning"
+        }
+      ],
+      "name": "Machine Learning"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 8,
+          "quote": "Machine Learning Engineer"
+        },
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "Shield Example Bank · Sep 2022 – Present"
+        }
+      ],
+      "title": "Machine Learning Engineer",
+      "employer": "Shield Example Bank",
+      "start": "2022-09",
+      "end": null,
+      "current": true
+    },
+    {
+      "evidence": [
+        {
+          "line": 17,
+          "end_line": 17,
+          "quote": "Junior Data Scientist"
+        },
+        {
+          "line": 18,
+          "end_line": 18,
+          "quote": "Built demand forecasts in R and Python for 300 stores."
+        }
+      ],
+      "title": "Junior Data Scientist",
+      "employer": "Forecast Example Co",
+      "start": "2021-07",
+      "end": "2022-08",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 25,
+          "end_line": 25,
+          "quote": "M.Sc. Data Science"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Data Science",
+      "institution": "Example University",
+      "end_year": 2021,
+      "expected": false
+    }
+  ]
+}

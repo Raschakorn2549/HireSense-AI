@@ -1,0 +1,149 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 23,
+          "end_line": 23,
+          "quote": "TypeScript React Node.js"
+        }
+      ],
+      "name": "TypeScript"
+    },
+    {
+      "evidence": [
+        {
+          "line": 23,
+          "end_line": 23,
+          "quote": "TypeScript React Node.js"
+        }
+      ],
+      "name": "React"
+    },
+    {
+      "evidence": [
+        {
+          "line": 23,
+          "end_line": 23,
+          "quote": "TypeScript React Node.js"
+        }
+      ],
+      "name": "Node.js"
+    },
+    {
+      "evidence": [
+        {
+          "line": 23,
+          "end_line": 23,
+          "quote": "TypeScript React Node.js"
+        }
+      ],
+      "name": "SQL Server"
+    },
+    {
+      "evidence": [
+        {
+          "line": 23,
+          "end_line": 23,
+          "quote": "TypeScript React Node.js"
+        }
+      ],
+      "name": "MongoDB"
+    },
+    {
+      "evidence": [
+        {
+          "line": 23,
+          "end_line": 23,
+          "quote": "TypeScript React Node.js"
+        }
+      ],
+      "name": "AWS"
+    },
+    {
+      "evidence": [
+        {
+          "line": 23,
+          "end_line": 23,
+          "quote": "TypeScript React Node.js"
+        }
+      ],
+      "name": "GraphQL"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 8,
+          "quote": "Full-Stack Developer"
+        },
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "Care Example Health · Feb 2022 – Present"
+        }
+      ],
+      "title": "Full-Stack Developer",
+      "employer": "Care Example Health",
+      "start": "2022-02",
+      "end": null,
+      "current": true
+    },
+    {
+      "evidence": [
+        {
+          "line": 16,
+          "end_line": 16,
+          "quote": "Software Developer"
+        },
+        {
+          "line": 17,
+          "end_line": 17,
+          "quote": "Shop Example Co · Jun 2019 – Jan 2022"
+        }
+      ],
+      "title": "Software Developer",
+      "employer": "Shop Example Co",
+      "start": "2019-06",
+      "end": "2022-01",
+      "current": false
+    },
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "Web Developer Intern"
+        },
+        {
+          "line": 21,
+          "end_line": 21,
+          "quote": "Agency Example · Jan 2019 – May 2019"
+        }
+      ],
+      "title": "Web Developer Intern",
+      "employer": "Agency Example",
+      "start": "2019-01",
+      "end": "2019-05",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 28,
+          "end_line": 28,
+          "quote": "B.Sc. Computer Science"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Computer Science",
+      "institution": "Example University",
+      "end_year": 2018,
+      "expected": false
+    }
+  ]
+}

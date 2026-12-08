@@ -1,0 +1,101 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "SQL"
+        }
+      ],
+      "name": "SQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "Python"
+        }
+      ],
+      "name": "Python"
+    },
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "Pandas"
+        }
+      ],
+      "name": "Pandas"
+    },
+    {
+      "evidence": [
+        {
+          "line": 21,
+          "end_line": 21,
+          "quote": "Power BI"
+        }
+      ],
+      "name": "Power BI"
+    },
+    {
+      "evidence": [
+        {
+          "line": 21,
+          "end_line": 21,
+          "quote": "Excel"
+        }
+      ],
+      "name": "Excel"
+    },
+    {
+      "evidence": [
+        {
+          "line": 22,
+          "end_line": 22,
+          "quote": "Presentation"
+        }
+      ],
+      "name": "Presentation"
+    }
+  ],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "Mathematics Teacher"
+        },
+        {
+          "line": 8,
+          "end_line": 8,
+          "quote": "Lakeside Example School · May 2018 – Mar 2025"
+        }
+      ],
+      "title": "Mathematics Teacher",
+      "employer": "Lakeside Example School",
+      "start": "2018-05",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 24,
+          "end_line": 24,
+          "quote": "B.Ed. Mathematics"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Mathematics",
+      "institution": "Example University",
+      "end_year": 2018,
+      "expected": false
+    }
+  ]
+}

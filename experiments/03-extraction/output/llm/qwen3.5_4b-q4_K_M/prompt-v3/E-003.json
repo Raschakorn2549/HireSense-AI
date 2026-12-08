@@ -1,0 +1,109 @@
+{
+  "resume_id": "E-003",
+  "system": "qwen3.5:4b-q4_K_M/prompt-v3",
+  "skills": [
+    {
+      "id": "docker",
+      "lines": [
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "machine_learning",
+      "lines": [
+        23
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "mlflow",
+      "lines": [
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "pandas",
+      "lines": [
+        22
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "pytorch",
+      "lines": [
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "r_lang",
+      "lines": [
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "scikit_learn",
+      "lines": [
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "sql",
+      "lines": [
+        20
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": "Machine Learning Engineer",
+      "employer": "Shield Example Bank",
+      "start": "2022-09",
+      "end": null,
+      "current": true,
+      "lines": [
+        8,
+        9
+      ]
+    },
+    {
+      "title": "Junior Data Scientist",
+      "employer": "Forecast Example Co",
+      "start": "2021-07",
+      "end": "2022-08",
+      "current": false,
+      "lines": [
+        16,
+        17
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "master",
+      "field": "Data Science",
+      "institution": "Example University",
+      "end_year": 2021,
+      "expected": false,
+      "lines": [
+        25,
+        26,
+        27
+      ]
+    }
+  ],
+  "oov": [],
+  "not_attempted": []
+}

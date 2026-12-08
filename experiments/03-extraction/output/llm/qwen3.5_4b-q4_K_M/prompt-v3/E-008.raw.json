@@ -1,0 +1,131 @@
+{
+  "skills": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 9,
+          "quote": "Python Java C#"
+        }
+      ],
+      "name": "Python"
+    },
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 9,
+          "quote": "Python Java C#"
+        }
+      ],
+      "name": "Java"
+    },
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 9,
+          "quote": "Python Java C#"
+        }
+      ],
+      "name": "C#"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 10,
+          "quote": "JavaScript HTML CSS"
+        }
+      ],
+      "name": "JavaScript"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 10,
+          "quote": "JavaScript HTML CSS"
+        }
+      ],
+      "name": "HTML"
+    },
+    {
+      "evidence": [
+        {
+          "line": 9,
+          "end_line": 10,
+          "quote": "JavaScript HTML CSS"
+        }
+      ],
+      "name": "CSS"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 11,
+          "quote": "SQL Git Linux"
+        }
+      ],
+      "name": "SQL"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 11,
+          "quote": "SQL Git Linux"
+        }
+      ],
+      "name": "Git"
+    },
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": 11,
+          "quote": "SQL Git Linux"
+        }
+      ],
+      "name": "Linux"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 12,
+          "quote": "Docker Data Structures"
+        }
+      ],
+      "name": "Docker"
+    },
+    {
+      "evidence": [
+        {
+          "line": 11,
+          "end_line": 12,
+          "quote": "Docker Data Structures"
+        }
+      ],
+      "name": "Data Structures"
+    }
+  ],
+  "experience": [],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 16,
+          "end_line": 16,
+          "quote": "B.Eng. Computer Engineering (expected) Example University 2027"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Computer Engineering",
+      "institution": "Example University",
+      "end_year": 2027,
+      "expected": true
+    }
+  ]
+}

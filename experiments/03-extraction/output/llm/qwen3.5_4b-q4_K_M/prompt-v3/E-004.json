@@ -1,0 +1,81 @@
+{
+  "resume_id": "E-004",
+  "system": "qwen3.5:4b-q4_K_M/prompt-v3",
+  "skills": [
+    {
+      "id": "css",
+      "lines": [
+        10
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "git",
+      "lines": [
+        11
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "html",
+      "lines": [
+        10
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "javascript",
+      "lines": [
+        9
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "react",
+      "lines": [
+        9
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "redux",
+      "lines": [
+        10
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "typescript",
+      "lines": [
+        9
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": "Frontend Developer",
+      "employer": "Pixel Example Studio",
+      "start": "2023-06",
+      "end": null,
+      "current": true,
+      "lines": [
+        13
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Information Technology",
+      "institution": "Example University",
+      "end_year": 2023,
+      "expected": false,
+      "lines": [
+        19
+      ]
+    }
+  ],
+  "oov": [],
+  "not_attempted": []
+}
