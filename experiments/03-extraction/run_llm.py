@@ -6,6 +6,7 @@ replays the saved answer (cache/, git-ignored) instead of calling the model.
 Dev first, test only for reporting (docs/phase-2-plan.md §5):
     .venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/run_llm.py --model qwen3.5:4b --ids S-001
     .venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/run_llm.py --model qwen3.5:4b --split dev
+    ... --prompt prompt-v4      the hybrid (step 3.0): the model reads jobs and degrees, rules read skills
 
 Writes, per resume (synthetic only — never run this on dataset/raw with output here):
   output/llm/<model>/<prompt>/<id>.raw.json        the model's answer before checking
@@ -27,8 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from hiresense.cache import CachedReader  # noqa: E402
 from hiresense.evaluate import load_generator_keys, load_human_keys, score  # noqa: E402
-from hiresense.evidence import verify  # noqa: E402
-from hiresense.llm import PROMPT_VERSION, Result, read_resume  # noqa: E402
+from hiresense.llm import PROMPT_VERSION, PROMPTS, build_prompt, check_answer, read_resume  # noqa: E402
 from hiresense.schema import LLMResume  # noqa: E402
 from hiresense.ollama_reader import OllamaReader, ReaderError  # noqa: E402
 from hiresense.pdf_text import extract  # noqa: E402
@@ -46,6 +46,7 @@ def main() -> None:
     group.add_argument("--ids", nargs="+")
     group.add_argument("--split", choices=["dev", "test"])
     ap.add_argument("--reasoning", action="store_true")
+    ap.add_argument("--prompt", choices=sorted(PROMPTS), default=PROMPT_VERSION)
     ap.add_argument("--rescore", action="store_true",
                     help="no model call: re-check and re-score the raw answers saved in output/llm")
     ap.add_argument("--no-cache", action="store_true",
@@ -59,7 +60,7 @@ def main() -> None:
     _, taxonomy = load_taxonomy()
     model = OllamaReader(args.model, reasoning=args.reasoning)
     reader = CachedReader(model, replay=not args.no_cache)
-    folder = OUT / re.sub(r"[^\w.+-]", "_", reader.name) / PROMPT_VERSION
+    folder = OUT / re.sub(r"[^\w.+-]", "_", reader.name) / args.prompt
     folder.mkdir(parents=True, exist_ok=True)
 
     predictions, totals, failures = {}, Counter(), []
@@ -72,12 +73,11 @@ def main() -> None:
                 if not saved.exists():
                     raise ReaderError(f"{rid}: no saved answer (the model failed on it)")
                 raw = LLMResume.model_validate_json(saved.read_text(encoding="utf-8"))
-                extraction, check_ = verify(raw, resume, taxonomy, rid, f"{reader.name}/{PROMPT_VERSION}")
-                result = Result(extraction, check_, raw)
+                result = check_answer(raw, resume, taxonomy, rid, reader.name, build_prompt(resume, args.prompt))
                 old = json.loads((folder / f"{rid}.check.json").read_text(encoding="utf-8"))
                 seconds, usage = old["seconds"], old["usage"]
             else:
-                result = read_resume(rid, resume, reader, taxonomy)
+                result = read_resume(rid, resume, reader, taxonomy, args.prompt)
                 # seconds = how long the MODEL took, even when replayed from the cache
                 seconds, usage = reader.last_seconds, reader.last_usage
         except ReaderError as exc:
@@ -100,7 +100,7 @@ def main() -> None:
               f"dropped {dict(result.check.dropped)}  cleared {dict(result.check.cleared)}")
 
     report = score(predictions, keys).as_dict()
-    summary = {"model": reader.name, "prompt": PROMPT_VERSION, "resumes": ids, "failures": failures,
+    summary = {"model": reader.name, "prompt": args.prompt, "resumes": ids, "failures": failures,
                "evidence_check_totals": {k: round(v, 1) if k == "seconds" else v for k, v in totals.items()},
                "scores": {k: v for k, v in report.items() if k != "per_resume"},
                "per_resume": report["per_resume"]}
@@ -111,7 +111,7 @@ def main() -> None:
         summary["per_resume_vs_human_labels"] = human["per_resume"]
     name = args.split or "-".join(ids)
     (folder / f"summary-{name}.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"\n{reader.name} / {PROMPT_VERSION} / {name}: failures {len(failures)} of {len(ids)} · "
+    print(f"\n{reader.name} / {args.prompt} / {name}: failures {len(failures)} of {len(ids)} · "
           f"cache hits {reader.hits} misses {reader.misses}")
     for metric, value in summary["scores"].items():
         if isinstance(value, dict):

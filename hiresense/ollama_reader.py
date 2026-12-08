@@ -5,8 +5,9 @@ Resume text never leaves the machine:
   * LangSmith tracing (installed with langchain-core) is forced OFF before LangChain is
     imported, whatever the environment says — resumes are personal data.
 
-Structured output uses Ollama's JSON-schema mode: decoding is constrained to the LLMResume
-schema, so the answer always parses. Whether it is TRUE is the evidence check's job.
+Structured output uses Ollama's JSON-schema mode: decoding is constrained to the prompt's
+schema (LLMResume, or LLMStructure for the hybrid), so the answer always parses. Whether it is
+TRUE is the evidence check's job.
 """
 
 from __future__ import annotations
@@ -18,9 +19,10 @@ for _var in ("LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2", "LANGCHAIN_TRACING"):
 
 from langchain_ollama import ChatOllama  # noqa: E402
 
+from pydantic import BaseModel  # noqa: E402
+
 from hiresense.llm import Prompt  # noqa: E402
 from hiresense.pdf_text import ResumeText  # noqa: E402
-from hiresense.schema import LLMResume  # noqa: E402
 
 
 class ReaderError(RuntimeError):
@@ -50,12 +52,17 @@ class OllamaReader:
         # "reject_truncated" changes which answers are accepted (and so cached): answers cached
         # before the check existed may be truncated ones, so they must not be replayed.
         self.settings = options | {"model_digest": _digest(model, base_url), "reject_truncated": True}
-        llm = ChatOllama(model=model, base_url=base_url, **options)
-        self._chain = llm.with_structured_output(LLMResume, method="json_schema", include_raw=True)
+        self._llm = ChatOllama(model=model, base_url=base_url, **options)
+        self._chains: dict[type[BaseModel], object] = {}     # one structured-output chain per schema
         self.last_usage: dict = {}
 
-    def read(self, resume_id: str, resume: ResumeText, prompt: Prompt) -> LLMResume:
-        out = self._chain.invoke([("system", prompt.system), ("human", prompt.user)])
+    def _chain(self, schema: type[BaseModel]):
+        if schema not in self._chains:
+            self._chains[schema] = self._llm.with_structured_output(schema, method="json_schema", include_raw=True)
+        return self._chains[schema]
+
+    def read(self, resume_id: str, resume: ResumeText, prompt: Prompt) -> BaseModel:
+        out = self._chain(prompt.schema).invoke([("system", prompt.system), ("human", prompt.user)])
         raw = out.get("raw")
         self.last_usage = dict(getattr(raw, "usage_metadata", None) or {})
         # LangChain's JSON parser closes a reply that was cut off at num_predict and validates it

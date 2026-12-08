@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from hiresense.evidence import canon
 from hiresense.pdf_text import IDENTITY_SECTIONS, Line, ResumeText
-from hiresense.schema import Evidence, LLMEducation, LLMJob, LLMResume, LLMSkill
+from hiresense.schema import Evidence, LLMEducation, LLMJob, LLMResume, LLMSkill, LLMStructure
 from hiresense.taxonomy import all_mentions
 
 _MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -63,7 +63,13 @@ class OracleReader:
         self.keys = keys
         self.taxonomy = taxonomy
 
-    def read(self, resume_id: str, resume: ResumeText, prompt=None) -> LLMResume:
+    def read(self, resume_id: str, resume: ResumeText, prompt=None) -> LLMResume | LLMStructure:
+        answer = self._answer(resume_id, resume)
+        if prompt is not None and prompt.schema is LLMStructure:      # hybrid: jobs and degrees only
+            return LLMStructure(experience=answer.experience, education=answer.education)
+        return answer
+
+    def _answer(self, resume_id: str, resume: ResumeText) -> LLMResume:
         gold = self.keys[resume_id]
         shown = _shown(resume)
         skills = []
@@ -110,7 +116,7 @@ class LiarReader(OracleReader):
     name = "mock-liar"
 
     def read(self, resume_id: str, resume: ResumeText, prompt=None) -> LLMResume:
-        answer = super().read(resume_id, resume, prompt)
+        answer = self._answer(resume_id, resume)
         shown = _shown(resume)
         first_shown = shown[0]
         header = next(line for line in resume.lines if line.section == "header")
@@ -123,4 +129,6 @@ class LiarReader(OracleReader):
             answer.experience[0].employer = "Globex Invented Corp"
         if answer.education:
             answer.education[0].end_year = 1987
+        if prompt is not None and prompt.schema is LLMStructure:
+            return LLMStructure(experience=answer.experience, education=answer.education)
         return answer

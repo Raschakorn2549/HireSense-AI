@@ -1,0 +1,49 @@
+{
+  "skills": [],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 13,
+          "end_line": 14,
+          "quote": "Library app — A desktop library manager written in Java with a SQL database for a second-year course."
+        }
+      ],
+      "title": null,
+      "employer": null,
+      "start": null,
+      "end": null,
+      "current": false
+    },
+    {
+      "evidence": [
+        {
+          "line": 14,
+          "end_line": 15,
+          "quote": "Personal website — Built with HTML and CSS and hosted on GitHub Pages."
+        }
+      ],
+      "title": null,
+      "employer": null,
+      "start": null,
+      "end": null,
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 16,
+          "end_line": 16,
+          "quote": "B.Eng. Computer Engineering (expected) Example University 2027"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Computer Engineering",
+      "institution": "Example University",
+      "end_year": 2027,
+      "expected": true
+    }
+  ]
+}

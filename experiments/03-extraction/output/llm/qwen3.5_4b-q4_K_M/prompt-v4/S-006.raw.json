@@ -1,0 +1,50 @@
+{
+  "skills": [],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 19,
+          "end_line": null,
+          "quote": "Marketing Coordinator"
+        },
+        {
+          "line": 20,
+          "end_line": null,
+          "quote": "Bloom Example Agency · May 2023 – Present"
+        }
+      ],
+      "title": "Marketing Coordinator",
+      "employer": "Bloom Example Agency",
+      "start": "2023-05",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 10,
+          "end_line": null,
+          "quote": "B.A. Communication Arts"
+        },
+        {
+          "line": 11,
+          "end_line": null,
+          "quote": "Example University"
+        },
+        {
+          "line": 12,
+          "end_line": null,
+          "quote": "2023"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Communication Arts",
+      "institution": "Example University",
+      "end_year": 2023,
+      "expected": false
+    }
+  ]
+}

@@ -8,7 +8,9 @@ For every item the model returns:
                       taxonomy does not know it)
        job / degree — each field (title, employer, dates, degree level, field, institution,
                       year) must appear in the quotes; a field that does not is cleared to None.
-An item with no verified quote is dropped. Every drop and every cleared field is counted:
+An item with no verified quote is dropped, and so is a job or degree with no value left after
+its fields are checked (found after step 3.0's test run: on a resume with no work history the
+model returned empty job items, findings #43). Every drop and every cleared field is counted:
 how much the model invents is the number Phase 2 most needs to report.
 """
 
@@ -182,6 +184,9 @@ def verify(answer: LLMResume, resume: ResumeText, taxonomy: dict[str, dict],
             origin(_OPEN_ENDED.search(seen) is not None)
             values["current"] = False
             check.cleared["job.current"] += 1
+        if not any(values[name] for name in ("title", "employer", "start", "end")):
+            check.dropped["job:no_value"] += 1      # nothing left that says which job it is
+            continue
         check.kept["job"] += 1
         jobs.append(Job(**values, lines=sorted({n for n, _ in quotes})))
 
@@ -214,6 +219,9 @@ def verify(answer: LLMResume, resume: ResumeText, taxonomy: dict[str, dict],
             origin(_EXPECTED.search(seen) is not None)
             values["expected"] = False
             check.cleared["education.expected"] += 1
+        if not any(values[name] for name in ("degree", "field", "institution", "end_year")):
+            check.dropped["education:no_value"] += 1
+            continue
         check.kept["education"] += 1
         education.append(Education(**values, lines=sorted({n for n, _ in quotes})))
 

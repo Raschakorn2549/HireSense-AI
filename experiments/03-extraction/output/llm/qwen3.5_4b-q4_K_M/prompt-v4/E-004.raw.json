@@ -1,0 +1,35 @@
+{
+  "skills": [],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 13,
+          "end_line": 14,
+          "quote": "Jun 2023 – Present Frontend Developer, Pixel Example Studio"
+        }
+      ],
+      "title": "Frontend Developer",
+      "employer": "Pixel Example Studio",
+      "start": "2023-06",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 19,
+          "end_line": 19,
+          "quote": "B.Sc. Information Technology Example University 2023"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Information Technology",
+      "institution": "Example University",
+      "end_year": 2023,
+      "expected": false
+    }
+  ]
+}

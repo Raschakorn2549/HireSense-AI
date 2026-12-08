@@ -61,9 +61,26 @@ _YEAR = re.compile(r"(?<!\d)(19[5-9]\d|20[0-4]\d)(?!\d)")
 _EXPECTED = re.compile(r"\bexpected\b|\bexp\.\s|\banticipated\b", re.I)
 
 
+# Capital-letter abbreviations the patterns above miss: "BS", "B.S," (no space after the dot),
+# "MS", "M.S", "M.A", "BSBA", "AAS". Found on Kaggle after step 3.0's test run (findings #43):
+# the evidence check cleared right degree levels because it could not read them. Upper case
+# only, so "ms" and "bs" inside words never match. Bare "MA" is left out: it is also
+# Massachusetts ("Boston, MA"). Used by degree_level (the evidence check) only, so rules-v2's
+# own education reading is unchanged.
+_ABBREVIATIONS = [
+    ("master", r"M\.?S\.?|M\.A\.?"),
+    ("bachelor", r"BSBA|B\.?S\.?|B\.?A\.?"),
+    ("vocational", r"A\.?A\.?S\.?"),
+]
+_ABBREVIATION_RES = [(level, re.compile(rf"(?<![A-Za-z.]){pattern}(?![A-Za-z])"))
+                     for level, pattern in _ABBREVIATIONS]
+
+
 def degree_level(text: str) -> str | None:
-    """The degree level a piece of text names ("B.Eng." -> bachelor), or None."""
-    return next((level for level, rx in _DEGREE_RES if rx.search(text)), None)
+    """The degree level a piece of text names ("B.Eng." -> bachelor, "BS in ..." -> bachelor),
+    or None."""
+    return (next((level for level, rx in _DEGREE_RES if rx.search(text)), None)
+            or next((level for level, rx in _ABBREVIATION_RES if rx.search(text)), None))
 
 
 MONTH_NUMBERS = _MONTHS

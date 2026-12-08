@@ -1,0 +1,40 @@
+{
+  "skills": [],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 9,
+          "quote": "Senior Accountant Jan 2021 – Present"
+        },
+        {
+          "line": 9,
+          "end_line": null,
+          "quote": "Ledger Example Co"
+        }
+      ],
+      "title": "Senior Accountant",
+      "employer": "Ledger Example Co",
+      "start": "2021-01",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 14,
+          "end_line": null,
+          "quote": "B.Acc. Accounting, Example University, 2020"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Accounting",
+      "institution": "Example University",
+      "end_year": 2020,
+      "expected": false
+    }
+  ]
+}

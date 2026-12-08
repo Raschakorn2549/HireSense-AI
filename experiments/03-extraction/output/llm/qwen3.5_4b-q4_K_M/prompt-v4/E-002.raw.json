@@ -1,0 +1,35 @@
+{
+  "skills": [],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 13,
+          "end_line": 13,
+          "quote": "Jan 2025 – Jun 2025 Data Analyst Intern, Market Example Co"
+        }
+      ],
+      "title": "Data Analyst Intern",
+      "employer": "Market Example Co",
+      "start": "2025-01",
+      "end": "2025-06",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 20,
+          "quote": "B.Sc. Statistics Example University 2024"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Statistics",
+      "institution": "Example University",
+      "end_year": 2024,
+      "expected": false
+    }
+  ]
+}

@@ -113,12 +113,23 @@ def test_supported_job_is_kept_whole(taxonomy):
 
 def test_invented_job_fields_are_cleared_not_the_whole_job(taxonomy):
     out, check = run(taxonomy, experience=[LLMJob(
-        title="Senior Data Engineer", employer="Google", start="2022-01", end="2023-03", current=True,
+        title="Data Engineer", employer="Google", start="2022-01", end="2023-03", current=True,
         evidence=[ev(5, "Data Engineer")])])
     job = out.experience[0]
-    assert (job.title, job.employer, job.start, job.end, job.current) == (None, None, None, None, False)
-    assert dict(check.cleared) == {"job.title": 1, "job.employer": 1, "job.start": 1, "job.end": 1,
-                                   "job.current": 1}
+    assert (job.title, job.employer, job.start, job.end, job.current) == ("Data Engineer", None, None, None, False)
+    assert dict(check.cleared) == {"job.employer": 1, "job.start": 1, "job.end": 1, "job.current": 1}
+
+
+def test_job_with_no_value_left_is_dropped(taxonomy):
+    """Found after step 3.0's test run: on a resume with no work history the model returned job
+    items whose every field was null (or cleared). A job that names nothing is not a job."""
+    out, check = run(taxonomy, experience=[
+        LLMJob(evidence=[ev(5, "Data Engineer")]),                                   # all null
+        LLMJob(title="Senior Data Engineer", employer="Google", evidence=[ev(5, "Data Engineer")])])
+    assert out.experience == []
+    assert dict(check.dropped) == {"job:no_value": 2}
+    assert dict(check.cleared) == {"job.title": 1, "job.employer": 1}   # still counted
+    assert check.claimed["job"] == 2 and check.kept["job"] == 0
 
 
 @pytest.mark.parametrize("given", ["2023-04", "2023-4", "Apr 2023"])
@@ -146,11 +157,19 @@ def test_supported_education_is_kept_whole(taxonomy):
 
 def test_invented_education_fields_are_cleared(taxonomy):
     out, check = run(taxonomy, education=[LLMEducation(
-        degree="master", field="Data Science", institution="MIT", end_year=2025, expected=True,
+        degree="master", field="Data Science", institution="Example University", end_year=2025, expected=True,
         evidence=[ev(11, "Example University 2027")])])
     edu = out.education[0]
-    assert (edu.degree, edu.field, edu.institution, edu.end_year, edu.expected) == (None, None, None, None, False)
-    assert sum(check.cleared.values()) == 5
+    assert (edu.degree, edu.field, edu.institution, edu.end_year, edu.expected) == (
+        None, None, "Example University", None, False)
+    assert sum(check.cleared.values()) == 4
+
+
+def test_education_with_no_value_left_is_dropped(taxonomy):
+    out, check = run(taxonomy, education=[LLMEducation(
+        degree="master", institution="MIT", evidence=[ev(11, "Example University 2027")])])
+    assert out.education == [] and dict(check.dropped) == {"education:no_value": 1}
+    assert sum(check.cleared.values()) == 2
 
 
 def test_report_counts_everything(taxonomy):

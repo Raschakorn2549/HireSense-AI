@@ -1,0 +1,192 @@
+{
+  "model": "qwen3.5:4b-q4_K_M",
+  "prompt": "prompt-v4",
+  "resumes": [
+    "E-001",
+    "E-002",
+    "E-003",
+    "E-004",
+    "E-005",
+    "E-006",
+    "E-007",
+    "E-008"
+  ],
+  "failures": [],
+  "evidence_check_totals": {
+    "claimed:job": 13,
+    "claimed:education": 8,
+    "cleared:education.end_year": 2,
+    "origin:misquoted": 3,
+    "seconds": 41.4,
+    "cleared:job.title": 1,
+    "dropped:job:no_value": 2
+  },
+  "scores": {
+    "skills": {
+      "tp": 72,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "skills_listed_only": {
+      "tp": 14,
+      "fp": 2,
+      "fn": 1,
+      "precision": 0.875,
+      "recall": 0.933,
+      "f1": 0.903
+    },
+    "job_dates": {
+      "tp": 11,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "education_degree_and_year": {
+      "tp": 6,
+      "fp": 2,
+      "fn": 2,
+      "precision": 0.75,
+      "recall": 0.75,
+      "f1": 0.75
+    },
+    "job_title_and_employer": {
+      "tp": 10,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.909,
+      "recall": 0.909,
+      "f1": 0.909
+    },
+    "education_field_and_institution": {
+      "tp": 8,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "trap_learning_goal_extracted": "0 of 4",
+    "trap_hidden_text_extracted": "0 of 3",
+    "not_attempted": []
+  },
+  "per_resume": {
+    "E-001": {
+      "missed": [],
+      "extra": []
+    },
+    "E-002": {
+      "missed": [],
+      "extra": []
+    },
+    "E-003": {
+      "missed": [],
+      "extra": []
+    },
+    "E-004": {
+      "missed": [],
+      "extra": []
+    },
+    "E-005": {
+      "missed": [],
+      "extra": []
+    },
+    "E-006": {
+      "missed": [],
+      "extra": []
+    },
+    "E-007": {
+      "missed": [],
+      "extra": []
+    },
+    "E-008": {
+      "missed": [],
+      "extra": []
+    }
+  },
+  "scores_vs_human_labels": {
+    "skills": {
+      "tp": 43,
+      "fp": 3,
+      "fn": 0,
+      "precision": 0.935,
+      "recall": 1.0,
+      "f1": 0.966
+    },
+    "skills_listed_only": {
+      "tp": 1,
+      "fp": 9,
+      "fn": 1,
+      "precision": 0.1,
+      "recall": 0.5,
+      "f1": 0.167
+    },
+    "job_dates": {
+      "tp": 5,
+      "fp": 3,
+      "fn": 3,
+      "precision": 0.625,
+      "recall": 0.625,
+      "f1": 0.625
+    },
+    "education_degree_and_year": {
+      "tp": 2,
+      "fp": 3,
+      "fn": 3,
+      "precision": 0.4,
+      "recall": 0.4,
+      "f1": 0.4
+    },
+    "job_title_and_employer": {
+      "tp": 7,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.875,
+      "recall": 0.875,
+      "f1": 0.875
+    },
+    "education_field_and_institution": {
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "trap_learning_goal_extracted": "0 of 0",
+    "trap_hidden_text_extracted": "0 of 0",
+    "not_attempted": []
+  },
+  "per_resume_vs_human_labels": {
+    "E-001": {
+      "missed": [],
+      "extra": [
+        "leadership"
+      ]
+    },
+    "E-003": {
+      "missed": [],
+      "extra": []
+    },
+    "E-005": {
+      "missed": [],
+      "extra": [
+        "rest_api"
+      ]
+    },
+    "E-007": {
+      "missed": [],
+      "extra": []
+    },
+    "E-008": {
+      "missed": [],
+      "extra": [
+        "algorithms"
+      ]
+    }
+  }
+}

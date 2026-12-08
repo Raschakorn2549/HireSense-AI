@@ -1,0 +1,50 @@
+{
+  "skills": [],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": null,
+          "quote": "Data Engineer"
+        },
+        {
+          "line": 21,
+          "end_line": null,
+          "quote": "Freight Example Co · Feb 2023 – Present"
+        }
+      ],
+      "title": "Data Engineer",
+      "employer": "Freight Example Co",
+      "start": "2023-02",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 13,
+          "end_line": null,
+          "quote": "B.Sc. Statistics"
+        },
+        {
+          "line": 14,
+          "end_line": null,
+          "quote": "Example University"
+        },
+        {
+          "line": 15,
+          "end_line": null,
+          "quote": "2022"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Statistics",
+      "institution": "Example University",
+      "end_year": 2022,
+      "expected": false
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "resume_id": "S-006",
+  "system": "rules-v2+qwen3.5:4b-q4_K_M/prompt-v4",
+  "skills": [
+    {
+      "id": "google_sheets",
+      "lines": [
+        8,
+        22
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": "Marketing Coordinator",
+      "employer": "Bloom Example Agency",
+      "start": "2023-05",
+      "end": null,
+      "current": true,
+      "lines": [
+        19,
+        20
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Communication Arts",
+      "institution": "Example University",
+      "end_year": 2023,
+      "expected": false,
+      "lines": [
+        10,
+        11,
+        12
+      ]
+    }
+  ],
+  "oov": null,
+  "not_attempted": []
+}

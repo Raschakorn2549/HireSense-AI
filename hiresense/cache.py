@@ -19,9 +19,10 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from functools import cache
 from pathlib import Path
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from hiresense.llm import Prompt, Reader
 from hiresense.pdf_text import ResumeText
@@ -35,7 +36,12 @@ def _sha(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-SCHEMA_SHA = _sha(json.dumps(LLMResume.model_json_schema(), sort_keys=True))
+@cache
+def schema_sha(schema: type[BaseModel]) -> str:
+    return _sha(json.dumps(schema.model_json_schema(), sort_keys=True))
+
+
+SCHEMA_SHA = schema_sha(LLMResume)
 
 
 def cache_key(reader: Reader, prompt: Prompt) -> str:
@@ -44,7 +50,7 @@ def cache_key(reader: Reader, prompt: Prompt) -> str:
         "settings": getattr(reader, "settings", {}),
         "prompt_version": prompt.version,
         "prompt_sha": _sha(prompt.system + "\x00" + prompt.user),
-        "schema_sha": SCHEMA_SHA,
+        "schema_sha": schema_sha(prompt.schema),    # LLMResume (v1–v3) or LLMStructure (v4)
     }
     return _sha(json.dumps(parts, sort_keys=True))
 
@@ -66,13 +72,13 @@ class CachedReader:
     def _path(self, key: str) -> Path:
         return self.cache_dir / key[:2] / f"{key}.json"
 
-    def read(self, resume_id: str, resume: ResumeText, prompt: Prompt) -> LLMResume:
+    def read(self, resume_id: str, resume: ResumeText, prompt: Prompt) -> BaseModel:
         key = cache_key(self.inner, prompt)
         path = self._path(key)
         if self.replay and path.exists():
             try:
                 entry = json.loads(path.read_text(encoding="utf-8"))
-                answer = LLMResume.model_validate(entry["answer"])
+                answer = prompt.schema.model_validate(entry["answer"])
             except (ValueError, KeyError, ValidationError):
                 path.unlink()            # a damaged entry is a miss, never a crash
             else:

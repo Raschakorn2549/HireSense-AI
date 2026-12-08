@@ -35,12 +35,12 @@ def reader(monkeypatch):
 
 
 def test_complete_answer_is_returned(reader):
-    reader._chain = FakeChain("stop")
+    reader._chains[LLMResume] = FakeChain("stop")
     assert reader.read("R-1", RESUME, build_prompt(RESUME)) == ANSWER
 
 
 def test_truncated_answer_fails_even_when_langchain_repaired_it(reader):
-    reader._chain = FakeChain("length")         # parsed is a valid LLMResume, as LangChain returns it
+    reader._chains[LLMResume] = FakeChain("length")         # parsed is a valid LLMResume, as LangChain returns it
     with pytest.raises(ReaderError) as err:
         reader.read("R-1", RESUME, build_prompt(RESUME))
     assert err.value.kind == "truncated"
@@ -48,7 +48,7 @@ def test_truncated_answer_fails_even_when_langchain_repaired_it(reader):
 
 
 def test_answer_that_does_not_parse_is_a_schema_failure(reader):
-    reader._chain = FakeChain("stop", parsed=None, parsing_error="bad json")
+    reader._chains[LLMResume] = FakeChain("stop", parsed=None, parsing_error="bad json")
     with pytest.raises(ReaderError) as err:
         reader.read("R-1", RESUME, build_prompt(RESUME))
     assert err.value.kind == "schema"

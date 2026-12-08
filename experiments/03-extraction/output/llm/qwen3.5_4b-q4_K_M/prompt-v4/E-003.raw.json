@@ -1,0 +1,69 @@
+{
+  "skills": [],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 15,
+          "quote": "Machine Learning Engineer"
+        },
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "Shield Example Bank · Sep 2022 – Present"
+        },
+        {
+          "line": 10,
+          "end_line": 11,
+          "quote": "Trained fraud detection models with scikit-learn on 30 million card\ntransactions."
+        }
+      ],
+      "title": "Machine Learning Engineer",
+      "employer": "Shield Example Bank",
+      "start": "2022-09",
+      "end": null,
+      "current": true
+    },
+    {
+      "evidence": [
+        {
+          "line": 16,
+          "end_line": 17,
+          "quote": "Junior Data Scientist"
+        },
+        {
+          "line": 17,
+          "end_line": 17,
+          "quote": "Forecast Example Co · Jul 2021 – Aug 2022"
+        }
+      ],
+      "title": "Junior Data Scientist",
+      "employer": "Forecast Example Co",
+      "start": "2021-07",
+      "end": "2022-08",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 25,
+          "end_line": 26,
+          "quote": "M.Sc. Data Science"
+        },
+        {
+          "line": 26,
+          "end_line": 26,
+          "quote": "Example University"
+        }
+      ],
+      "degree": "master",
+      "field": "Data Science",
+      "institution": "Example University",
+      "end_year": 2021,
+      "expected": false
+    }
+  ]
+}

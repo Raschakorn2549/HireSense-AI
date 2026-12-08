@@ -1,0 +1,40 @@
+{
+  "skills": [],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 9,
+          "quote": "Backend Developer Jan 2023 – Present"
+        },
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "Cart Example Co"
+        }
+      ],
+      "title": "Backend Developer",
+      "employer": "Cart Example Co",
+      "start": "2023-01",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 15,
+          "end_line": 15,
+          "quote": "B.Sc. Information Technology, Example University, 2022"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Information Technology",
+      "institution": "Example University",
+      "end_year": 2022,
+      "expected": false
+    }
+  ]
+}

@@ -132,3 +132,17 @@ class LLMResume(BaseModel):
         "One item per skill, each skill once."))
     experience: list[LLMJob] = Field(default_factory=list, max_length=MAX_JOBS, description="One item per job.")
     education: list[LLMEducation] = Field(default_factory=list, max_length=MAX_DEGREES, description="One item per degree.")
+
+
+class LLMStructure(BaseModel):
+    """The resume's jobs and degrees only — what it STATES, never inferred.
+
+    Step 3.0 (hybrid): skills come from the rules, so the model no longer spends its output on
+    them. On real resumes the 40 skill slots used up the token budget before the model reached
+    jobs and education (findings #39)."""
+    model_config = _FOR_MODEL
+    experience: list[LLMJob] = Field(default_factory=list, max_length=MAX_JOBS, description="One item per job.")
+    education: list[LLMEducation] = Field(default_factory=list, max_length=MAX_DEGREES, description="One item per degree.")
+
+    def as_resume(self) -> LLMResume:
+        return LLMResume(experience=self.experience, education=self.education)

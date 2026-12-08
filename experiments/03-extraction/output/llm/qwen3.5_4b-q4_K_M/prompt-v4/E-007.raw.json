@@ -1,0 +1,50 @@
+{
+  "skills": [],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 9,
+          "quote": "Mathematics Teacher"
+        },
+        {
+          "line": 9,
+          "end_line": 9,
+          "quote": "Lakeside Example School · May 2018 – Mar 2025"
+        }
+      ],
+      "title": "Mathematics Teacher",
+      "employer": "Lakeside Example School",
+      "start": "2018-05",
+      "end": "2025-03",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 24,
+          "end_line": 24,
+          "quote": "B.Ed. Mathematics"
+        },
+        {
+          "line": 25,
+          "end_line": 25,
+          "quote": "Example University"
+        },
+        {
+          "line": 26,
+          "end_line": 26,
+          "quote": "2018"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Mathematics",
+      "institution": "Example University",
+      "end_year": 2018,
+      "expected": false
+    }
+  ]
+}

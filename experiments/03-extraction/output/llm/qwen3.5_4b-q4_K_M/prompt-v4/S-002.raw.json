@@ -1,0 +1,50 @@
+{
+  "skills": [],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 19,
+          "end_line": null,
+          "quote": "IT Support Technician"
+        },
+        {
+          "line": 20,
+          "end_line": null,
+          "quote": "Harbor Example Hospital · Jul 2024 – Present"
+        }
+      ],
+      "title": "IT Support Technician",
+      "employer": "Harbor Example Hospital",
+      "start": "2024-07",
+      "end": null,
+      "current": true
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 12,
+          "end_line": null,
+          "quote": "B.Sc. Computer Science"
+        },
+        {
+          "line": 13,
+          "end_line": null,
+          "quote": "Example University"
+        },
+        {
+          "line": 14,
+          "end_line": null,
+          "quote": "2024"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Computer Science",
+      "institution": "Example University",
+      "end_year": 2024,
+      "expected": false
+    }
+  ]
+}

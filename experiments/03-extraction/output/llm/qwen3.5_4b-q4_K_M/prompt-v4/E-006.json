@@ -1,0 +1,93 @@
+{
+  "resume_id": "E-006",
+  "system": "rules-v2+qwen3.5:4b-q4_K_M/prompt-v4",
+  "skills": [
+    {
+      "id": "airflow",
+      "lines": [
+        10,
+        15
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "bigquery",
+      "lines": [
+        11,
+        16
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "data_modeling",
+      "lines": [
+        12
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "dbt",
+      "lines": [
+        11,
+        16
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "etl",
+      "lines": [
+        15
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        10,
+        15
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "spark",
+      "lines": [
+        11
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "sql",
+      "lines": [
+        10,
+        15
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": "Data Engineer",
+      "employer": "Signal Example Telecom",
+      "start": "2022-03",
+      "end": null,
+      "current": true,
+      "lines": [
+        14
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Computer Engineering",
+      "institution": "Example University",
+      "end_year": 2021,
+      "expected": false,
+      "lines": [
+        19
+      ]
+    }
+  ],
+  "oov": null,
+  "not_attempted": []
+}

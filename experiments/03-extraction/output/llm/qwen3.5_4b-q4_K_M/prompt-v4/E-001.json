@@ -1,0 +1,130 @@
+{
+  "resume_id": "E-001",
+  "system": "rules-v2+qwen3.5:4b-q4_K_M/prompt-v4",
+  "skills": [
+    {
+      "id": "django",
+      "lines": [
+        16,
+        19
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "docker",
+      "lines": [
+        6,
+        20
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "fastapi",
+      "lines": [
+        10,
+        19
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "git",
+      "lines": [
+        20
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "leadership",
+      "lines": [
+        10
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "linux",
+      "lines": [
+        17,
+        21
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "mysql",
+      "lines": [
+        11
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "postgresql",
+      "lines": [
+        11,
+        20
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        13,
+        19
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "redis",
+      "lines": [
+        6,
+        21
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "rest_api",
+      "lines": [
+        10
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": "Senior Backend Engineer",
+      "employer": "Route Example Co",
+      "start": "2023-04",
+      "end": null,
+      "current": true,
+      "lines": [
+        8,
+        9
+      ]
+    },
+    {
+      "title": "Backend Developer",
+      "employer": "Ticket Example Ltd",
+      "start": "2020-08",
+      "end": "2023-03",
+      "current": false,
+      "lines": [
+        14,
+        15
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Software Engineering",
+      "institution": "Example Institute of Technology",
+      "end_year": null,
+      "expected": false,
+      "lines": [
+        23,
+        24,
+        25
+      ]
+    }
+  ],
+  "oov": null,
+  "not_attempted": []
+}

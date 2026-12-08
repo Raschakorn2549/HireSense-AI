@@ -1,0 +1,59 @@
+{
+  "source": "Kaggle snehaanbhawal/resume-dataset (CC0), category INFORMATION-TECHNOLOGY",
+  "model": "qwen3.5:4b-q4_K_M",
+  "prompt": "prompt-v4",
+  "documents": 120,
+  "answered": 120,
+  "failures": {},
+  "seconds_per_resume": {
+    "median": 16.1,
+    "p90": 31.6,
+    "max": 57.4
+  },
+  "output_tokens_all_answers": {
+    "median": 800.5,
+    "max": 1715
+  },
+  "evidence_check_totals": {
+    "claimed:education": 253,
+    "claimed:job": 497,
+    "cleared:education.degree": 80,
+    "cleared:education.end_year": 13,
+    "cleared:education.expected": 3,
+    "cleared:education.field": 5,
+    "cleared:education.institution": 36,
+    "cleared:job.current": 17,
+    "cleared:job.employer": 103,
+    "cleared:job.end": 56,
+    "cleared:job.start": 76,
+    "cleared:job.title": 72,
+    "dropped:education:bad_line_range": 17,
+    "dropped:education:line_not_shown": 22,
+    "dropped:education:no_value": 3,
+    "dropped:education:quote_not_found": 12,
+    "dropped:job:bad_line_range": 51,
+    "dropped:job:line_not_shown": 31,
+    "dropped:job:no_value": 16,
+    "dropped:job:quote_not_found": 17,
+    "kept:education": 199,
+    "kept:job": 382,
+    "origin:invented": 125,
+    "origin:misquoted": 486
+  },
+  "skills_per_resume": null,
+  "skills_jaccard_llm_vs_rules_v2": null,
+  "oov_per_resume_median": null,
+  "jobs_found": 382,
+  "degrees_found": 199,
+  "pct_jobs_with": {
+    "title": 81.2,
+    "employer": 71.5,
+    "start": 82.5
+  },
+  "pct_degrees_with": {
+    "degree": 60.3,
+    "field": 93.5,
+    "institution": 79.4,
+    "end_year": 65.8
+  }
+}

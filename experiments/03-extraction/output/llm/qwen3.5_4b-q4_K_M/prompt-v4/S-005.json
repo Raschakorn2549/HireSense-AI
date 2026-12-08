@@ -1,0 +1,48 @@
+{
+  "resume_id": "S-005",
+  "system": "rules-v2+qwen3.5:4b-q4_K_M/prompt-v4",
+  "skills": [
+    {
+      "id": "excel",
+      "lines": [
+        6
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "presentation",
+      "lines": [
+        6,
+        12
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": "Senior Accountant",
+      "employer": "Ledger Example Co",
+      "start": "2021-01",
+      "end": null,
+      "current": true,
+      "lines": [
+        8,
+        9
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Accounting",
+      "institution": "Example University",
+      "end_year": 2020,
+      "expected": false,
+      "lines": [
+        14
+      ]
+    }
+  ],
+  "oov": null,
+  "not_attempted": []
+}

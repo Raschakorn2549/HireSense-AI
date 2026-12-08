@@ -1,0 +1,109 @@
+{
+  "resume_id": "S-001",
+  "system": "rules-v2+qwen3.5:4b-q4_K_M/prompt-v4",
+  "skills": [
+    {
+      "id": "docker",
+      "lines": [
+        7,
+        14
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "fastapi",
+      "lines": [
+        7,
+        11
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "git",
+      "lines": [
+        7,
+        13
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "postgresql",
+      "lines": [
+        7,
+        12
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "python",
+      "lines": [
+        7,
+        11,
+        18
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "redis",
+      "lines": [
+        7,
+        14
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "rest_api",
+      "lines": [
+        7,
+        11
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "unit_testing",
+      "lines": [
+        7,
+        15
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": "Backend Developer",
+      "employer": "Lumen Pay Example Co",
+      "start": "2022-03",
+      "end": null,
+      "current": true,
+      "lines": [
+        9,
+        10
+      ]
+    },
+    {
+      "title": "Junior Developer",
+      "employer": "Northwind Example Ltd",
+      "start": "2021-06",
+      "end": "2022-02",
+      "current": false,
+      "lines": [
+        16,
+        17
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Computer Engineering",
+      "institution": "Example Institute of Technology",
+      "end_year": 2021,
+      "expected": false,
+      "lines": [
+        20
+      ]
+    }
+  ],
+  "oov": null,
+  "not_attempted": []
+}

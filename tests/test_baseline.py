@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from hiresense.baseline import _point, extract_education, extract_jobs, extract_skills
+from hiresense.baseline import _point, degree_level, extract_education, extract_jobs, extract_skills
 from hiresense.evaluate import Counts, score
 from hiresense.pdf_text import Line, ResumeText
 from hiresense.schema import Extraction, Skill
@@ -88,6 +88,32 @@ def test_education_blocks():
     assert [(e.degree, e.end_year, e.expected) for e in edu] == [
         ("bachelor", 2020, False), ("master", 2023, False), ("bachelor", 2027, True)]
 
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("B.Sc. Computer Science", "bachelor"),
+    ("BS in Computer Science, 2015", "bachelor"),        # no dots (found after step 3.0's test run)
+    ("B.S, Information Systems", "bachelor"),            # no space after the dot
+    ("BSBA Management Information Systems", "bachelor"),
+    ("Bachelor's Degree", "bachelor"),
+    ("MS Computer Science", "master"),
+    ("M.S. in Data Science", "master"),
+    ("M.A, Education", "master"),
+    ("AAS Network Technology", "vocational"),
+    ("A.A.S. in Computer Networking", "vocational"),
+    ("Example University, Boston, MA", None),             # MA is a state, not a degree
+    ("Visual Basic, BSc", "bachelor"),
+    ("bs and ms in lower case are words", None),
+    ("MBA candidate", "master"),
+    ("Example Community College", None),
+])
+def test_degree_level(text, expected):
+    assert degree_level(text) == expected
+
+
+def test_abbreviations_do_not_change_the_rules_own_education_reading():
+    """rules-v2 is the Phase 2 reference: only the evidence check learned the abbreviations."""
+    assert extract_education(_resume(("education", "BS Computer Science 2015"))) == []
 
 @pytest.mark.parametrize("text, expected_v2", [
     ("Currently learning Rust for systems work.", set()),

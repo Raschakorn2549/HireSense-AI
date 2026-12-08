@@ -1,0 +1,96 @@
+{
+  "resume_id": "E-004",
+  "system": "rules-v2+qwen3.5:4b-q4_K_M/prompt-v4",
+  "skills": [
+    {
+      "id": "css",
+      "lines": [
+        10,
+        16
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "git",
+      "lines": [
+        11
+      ],
+      "listed_only": true
+    },
+    {
+      "id": "html",
+      "lines": [
+        10,
+        16
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "javascript",
+      "lines": [
+        9,
+        16
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "react",
+      "lines": [
+        6,
+        9,
+        14
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "redux",
+      "lines": [
+        10,
+        15
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "typescript",
+      "lines": [
+        6,
+        9,
+        14
+      ],
+      "listed_only": false
+    },
+    {
+      "id": "unit_testing",
+      "lines": [
+        17
+      ],
+      "listed_only": false
+    }
+  ],
+  "experience": [
+    {
+      "title": "Frontend Developer",
+      "employer": "Pixel Example Studio",
+      "start": "2023-06",
+      "end": null,
+      "current": true,
+      "lines": [
+        13
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "bachelor",
+      "field": "Information Technology",
+      "institution": "Example University",
+      "end_year": 2023,
+      "expected": false,
+      "lines": [
+        19
+      ]
+    }
+  ],
+  "oov": null,
+  "not_attempted": []
+}

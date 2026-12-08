@@ -321,3 +321,108 @@ at skills. On real resumes, asking one small model for *everything* in one answe
 output budget: skills crowd out structure. This points to a **hybrid** for Phase 3 — rules (plus
 the intent cues) for taxonomy skills, the LLM only for jobs and education, which also cuts the answer
 to a fraction of its length.
+
+## Step 3.0 — hybrid reader (prompt-v4): the model reads jobs and degrees, rules read skills
+
+Plan: [`docs/phase-3-plan.md`](../../docs/phase-3-plan.md) §3.0. The model answers in `LLMStructure`
+(experience + education only); `check_answer` evidence-checks it and takes skills from rules-v2.
+Same model and settings as 2.6 (qwen3.5:4b-q4_K_M, temperature 0, seed 0, `num_predict` 4,096).
+
+```bash
+.venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/run_llm.py --model qwen3.5:4b-q4_K_M --split dev --prompt prompt-v4
+.venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/kaggle_llm.py --model qwen3.5:4b-q4_K_M --prompt prompt-v4
+```
+
+Refactoring check: after the change, the prompt-v3 dev run replayed 6/6 answers from the cache
+and wrote byte-identical files — the v3 cache keys did not move.
+
+### Dev (tuned here only, three drafts)
+
+| Draft | What went wrong on dev | Fix |
+|---|---|---|
+| 1 | S-004 (first line shown is L003): right values, but the model **counted lines itself** (1, 3, 5, …) | rule 1 names the `Lnnn` label and says never to count lines |
+| 2 | S-004: glued the title line and the dates line into one quote that is on no line — the prompt's example had title and dates on one line | the example's job spans three lines, each quoted on its own |
+| 3 | none: every field F1 1.0, nothing rejected, ~4 s per resume | frozen |
+
+### Test (8 eval resumes), first and only run with prompt-v4
+
+| Test, generator key | rules-v2 | qwen prompt-v3 (2.6) | **hybrid prompt-v4** |
+|---|---|---|---|
+| Failed answers | 0 | 0 | 0 |
+| Skills F1 | 1.0 ⚠️ | 0.925 | **1.0** (the rules') |
+| Listed-only F1 | 0.903 | 0.929 | 0.903 |
+| Traps (learning goal / hidden) | 0 of 4 / 0 of 3 | 0 / 0 | 0 / 0 |
+| Job dates F1 | 1.0 | **1.0** | 0.957 |
+| Degree + year F1 | 1.0 | **0.875** | 0.75 |
+| Job title + employer F1 | not attempted | **1.0** | 0.87 |
+| Field + institution F1 | not attempted | 0.875 | **1.0** |
+| Rejected: misquoted / invented | — | 2 / 0 | 3 / **0** |
+| Seconds per resume | 0.07 | ~14 | **~5** |
+
+Against the 5 human labels: skills 0.966, title + employer 0.824, field + institution 1.0.
+
+What the hybrid loses on test (the answers were read, the prompt was not changed):
+- **Off-by-one citations** on one resume: a title and a degree year quoted from the line next to
+  them, so the check cleared both (misquoted, not invented).
+- **Empty jobs** on a resume with no work history: two items quoting long lines with every field
+  null. They survive the check (the quotes are real) and count as false positives.
+
+### Kaggle IT, 120 resumes (aggregates only)
+
+| Kaggle IT, 120 resumes | prompt-v3 (2.6, run 2) | **hybrid prompt-v4** |
+|---|---|---|
+| Failed | 46 — all truncated | **0** |
+| Output tokens (median / max) | 3,824 / 4,096 | **801 / 1,715** |
+| Seconds per resume (median / p90) | 53 / 69 | **16 / 32** |
+| Jobs kept — with title / employer / start | 180 — 85% / 66% / 88% | **398** — 78% / 69% / 79% |
+| Degrees kept — with degree / field / institution / year | 98 — 37% / 92% / 74% / 59% | **202** — 47% / 92% / 78% / 65% |
+| Structure items dropped (no verified quote) | 60 of 338 | 150 of 750 |
+| Rejections: misquoted / "invented" (upper bound) | 1,198 / 113 (skills included) | 487 / 150 (jobs and degrees only) |
+
+Why fields are cleared (diagnosed from the cache, counts only):
+- **Degree level, 106 of 253:** degree line not quoted 36 · no level word anywhere in the resume
+  (the model guessed) 28 · level differs from what is written 28 (18 of them "bachelor" for a
+  diploma / associate quote) · **abbreviations without dots (BS, BA, MS) the checker does not know: 14** —
+  these are false rejections.
+- **Job title, 72:** on another line of the resume 47 · not in the resume 25.
+
+**Conclusion for step 3.0.** The hybrid fixes what it was built for: no truncated answers, a fifth of
+the output and a third of the time, and every resume answered. On the synthetic test set it is
+better on field + institution and worse on title + employer (0.87 vs 1.0) and degree + year — the
+plan's criterion "title + employer not worse than prompt-v3" is **not met**. Two checker / pipeline
+gaps are visible (BS/BA abbreviations; jobs with no value left) but were found after the test run.
+
+### ⚠️ Post-test checker fixes (2026-12-08, made after seeing the test results)
+
+Both gaps above were fixed in the **evidence check**, not the prompt or the model. The saved
+answers were re-checked: no model call, every answer replayed from `output/llm` or the cache.
+Because the fixes were found by looking at test, **the numbers below are no longer held-out**. The
+table above is the held-out result.
+
+- `baseline.degree_level` also reads capital-letter abbreviations: `BS`, `B.S,`, `BA`, `BSBA`, `MS`,
+  `M.S`, `M.A`, `AAS`. Bare `MA` is left out because it is also a state (Massachusetts). Only the
+  evidence check uses this, so rules-v2's own education reading is unchanged.
+- `evidence.verify` drops a job with no title, employer, start or end left after checking
+  (`job:no_value`). It does the same for a degree with no level, field, institution or year
+  (`education:no_value`).
+
+| Re-checked, same answers | prompt-v3 | hybrid v4, held-out | **hybrid v4, after the fixes** |
+|---|---|---|---|
+| Test: job dates F1 | 1.0 | 0.957 | **1.0** |
+| Test: job title + employer F1 | **1.0** | 0.87 | 0.909 |
+| Test: degree + year F1 | **0.875** | 0.75 | 0.75 |
+| Test: title + employer F1 vs 5 human labels | 1.0 | 0.824 | 0.875 |
+| Kaggle: degree levels cleared | — | 106 | **80** |
+| Kaggle: jobs / degrees kept | 180 / 98 | 398 / 202 | 382 / 199 (16 + 3 empty items dropped) |
+| Kaggle: jobs with title / employer / start | 85% / 66% / 88% | 78% / 69% / 79% | 81% / 72% / 83% |
+| Kaggle: degrees with level / field / institution / year | 37% / 92% / 74% / 59% | 47% / 92% / 78% / 65% | **60%** / 94% / 79% / 66% |
+
+- **prompt-v3 did not move.** Dev and test were re-checked with the new checker, and the output
+  files are byte-identical. The older folders (prompt-v1/v2, granite) were scored with the
+  earlier checker and were not re-checked.
+- **Kaggle: 26 degree levels are no longer cleared.** Each one was accepted by a degree
+  abbreviation (B.S 9 · BS 8 · M.S 3 · MS 2 · BSBA 2 · M.A 1 · BA 1). None was accepted by
+  "MS Office" or "MS SQL".
+- **Still not met.** Title + employer stays below prompt-v3 (0.909 vs 1.0). What is left is the
+  off-by-one citation that clears a right title. Making the check accept the neighbouring line
+  would also accept real misquotes, so it was not done.

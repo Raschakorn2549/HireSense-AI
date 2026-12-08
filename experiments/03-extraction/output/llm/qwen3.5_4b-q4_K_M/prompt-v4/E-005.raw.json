@@ -1,0 +1,88 @@
+{
+  "skills": [],
+  "experience": [
+    {
+      "evidence": [
+        {
+          "line": 8,
+          "end_line": 9,
+          "quote": "Full-Stack Developer"
+        },
+        {
+          "line": 9,
+          "end_line": 10,
+          "quote": "Care Example Health · Feb 2022 – Present"
+        }
+      ],
+      "title": "Full-Stack Developer",
+      "employer": "Care Example Health",
+      "start": "2022-02",
+      "end": null,
+      "current": true
+    },
+    {
+      "evidence": [
+        {
+          "line": 16,
+          "end_line": 17,
+          "quote": "Software Developer"
+        },
+        {
+          "line": 17,
+          "end_line": 18,
+          "quote": "Shop Example Co · Jun 2019 – Jan 2022"
+        }
+      ],
+      "title": "Software Developer",
+      "employer": "Shop Example Co",
+      "start": "2019-06",
+      "end": "2022-01",
+      "current": false
+    },
+    {
+      "evidence": [
+        {
+          "line": 20,
+          "end_line": 21,
+          "quote": "Web Developer Intern"
+        },
+        {
+          "line": 21,
+          "end_line": 22,
+          "quote": "Agency Example · Jan 2019 – May 2019"
+        }
+      ],
+      "title": "Web Developer Intern",
+      "employer": "Agency Example",
+      "start": "2019-01",
+      "end": "2019-05",
+      "current": false
+    }
+  ],
+  "education": [
+    {
+      "evidence": [
+        {
+          "line": 28,
+          "end_line": 29,
+          "quote": "B.Sc. Computer Science"
+        },
+        {
+          "line": 29,
+          "end_line": 30,
+          "quote": "Example University"
+        },
+        {
+          "line": 30,
+          "end_line": 31,
+          "quote": "2018"
+        }
+      ],
+      "degree": "bachelor",
+      "field": "Computer Science",
+      "institution": "Example University",
+      "end_year": 2018,
+      "expected": false
+    }
+  ]
+}
