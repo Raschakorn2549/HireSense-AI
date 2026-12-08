@@ -1,0 +1,74 @@
+{
+  "resumes": 302,
+  "dev": 100,
+  "test": 202,
+  "per_domain_level": {
+    "accountant/entry": {
+      "dev": 1,
+      "test": 1
+    },
+    "accountant/mid": {
+      "dev": 3,
+      "test": 5
+    },
+    "accountant/senior": {
+      "dev": 14,
+      "test": 27
+    },
+    "apparel/entry": {
+      "dev": 2,
+      "test": 5
+    },
+    "apparel/mid": {
+      "dev": 3,
+      "test": 6
+    },
+    "apparel/senior": {
+      "dev": 11,
+      "test": 23
+    },
+    "banking/entry": {
+      "dev": 2,
+      "test": 5
+    },
+    "banking/mid": {
+      "dev": 4,
+      "test": 7
+    },
+    "banking/senior": {
+      "dev": 11,
+      "test": 21
+    },
+    "finance/mid": {
+      "dev": 4,
+      "test": 9
+    },
+    "finance/senior": {
+      "dev": 12,
+      "test": 25
+    },
+    "research_assistant/entry": {
+      "dev": 17,
+      "test": 34
+    },
+    "teacher/entry": {
+      "dev": 1,
+      "test": 3
+    },
+    "teacher/mid": {
+      "dev": 5,
+      "test": 11
+    },
+    "teacher/senior": {
+      "dev": 10,
+      "test": 20
+    }
+  },
+  "personal_data_removed": {},
+  "median_words_per_section": {
+    "education": 17.0,
+    "skills": 34.0,
+    "experience": 43.0
+  },
+  "split_reproduces": true
+}
