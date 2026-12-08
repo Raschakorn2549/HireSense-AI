@@ -34,6 +34,7 @@ class Doc:
     id: str
     text: str                               # what text matchers read
     resume: ResumeText | None = None        # numbered lines, for B1 (sections, line numbers)
+    sections: tuple[tuple[str, str], ...] = ()   # (education | skills | experience, text), for B3 per section
 
 
 @dataclass(frozen=True)
@@ -65,8 +66,25 @@ def matchable_text(resume: ResumeText, private: bool = True) -> str:
     return redact(text).text
 
 
+# The three parts CareerCorpus gives (education / skills / experience); a PDF resume's sections
+# are put into them so that B3 can embed each part on its own. Other sections are left out there.
+SECTION_GROUPS = {
+    "education": ("education", "certifications"),
+    "skills": ("skills", "summary", "languages"),
+    "experience": ("experience", "projects", "achievements"),
+}
+
+
+def section_texts(resume: ResumeText, private: bool = True) -> tuple[tuple[str, str], ...]:
+    out = []
+    for group, names in SECTION_GROUPS.items():
+        text = "\n".join(line.text for line in resume.lines if line.section in names)
+        out.append((group, redact(text).text if private else text))
+    return tuple(out)
+
+
 def resume_doc(doc_id: str, resume: ResumeText, private: bool = True) -> Doc:
-    return Doc(doc_id, matchable_text(resume, private), resume)
+    return Doc(doc_id, matchable_text(resume, private), resume, section_texts(resume, private))
 
 
 # ---- B0 ----------------------------------------------------------------------------------

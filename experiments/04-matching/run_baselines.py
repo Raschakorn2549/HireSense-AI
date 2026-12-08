@@ -68,36 +68,50 @@ def timed_scores(matcher, pairs: list[tuple[Doc, Job]]) -> tuple[list[float], fl
 
 # ---- CareerCorpus dev --------------------------------------------------------------------
 
-def careercorpus_dev() -> dict:
-    corpus = cc.load()
-    split = cc.load_split()
-    if split["sha256"] != corpus.sha256:
-        sys.exit("CareerCorpus.xlsx is not the file the split was made from")
-    dev_rows = set(split["dev"])
-    dev = [r for r in corpus.records if r.row in dev_rows]
-    docs = [Doc(f"cc-{r.row}", r.text()) for r in dev]
-    jobs = {(r.domain, r.level): Job(f"{r.domain}/{r.level}", cc.job_text(r.domain, r.level)) for r in dev}
-    pairs = [(d, jobs[(r.domain, r.level)]) for d, r in zip(docs, dev)]
-    stats = fit([d.text for d in docs])                     # dev only (findings #11)
-    gold = [r.score for r in dev]
-    domains = sorted({r.domain for r in dev})
-    by_domain = {d: [i for i, r in enumerate(dev) if r.domain == d] for d in domains}
+class DevSet:
+    """CareerCorpus dev: one (resume, job of its domain and level) pair per resume."""
 
-    def summarise(scores: list[float]) -> dict:
-        def rho(idx: list[int]) -> float:
-            return spearman([scores[i] for i in idx], [gold[i] for i in idx])
-        overall = list(range(len(dev)))
+    def __init__(self) -> None:
+        corpus = cc.load()
+        split = cc.load_split()
+        if split["sha256"] != corpus.sha256:
+            sys.exit("CareerCorpus.xlsx is not the file the split was made from")
+        dev_rows = set(split["dev"])
+        self.corpus = corpus
+        self.dev = dev = [r for r in corpus.records if r.row in dev_rows]
+        self.docs = [Doc(f"cc-{r.row}", r.text(), None, tuple(r.sections.items())) for r in dev]
+        self.jobs = {(r.domain, r.level): Job(f"{r.domain}/{r.level}", cc.job_text(r.domain, r.level)) for r in dev}
+        self.pairs = [(d, self.jobs[(r.domain, r.level)]) for d, r in zip(self.docs, dev)]
+        self.gold = [r.score for r in dev]
+        self.by_domain = {d: [i for i, r in enumerate(dev) if r.domain == d] for d in sorted({r.domain for r in dev})}
+
+    def rho(self, scores: list[float], idx: list[int]) -> float:
+        return spearman([scores[i] for i in idx], [self.gold[i] for i in idx])
+
+    def mean_of_domains(self, scores: list[float], domains: list[str] | None = None) -> float:
+        rhos = [self.rho(scores, self.by_domain[d]) for d in (domains or self.by_domain)]
+        return st.mean(r for r in rhos if not math.isnan(r))
+
+    def summarise(self, scores: list[float]) -> dict:
+        gold = self.gold
+        overall = list(range(len(self.dev)))
         per = {}
-        for d, idx in by_domain.items():
-            ci = bootstrap_ci(lambda s, idx=idx: rho([idx[i] for i in s]), len(idx))
-            per[d] = {"n": len(idx), "spearman": r3(rho(idx)), "ci95": [r3(ci[0]), r3(ci[1])],
+        for d, idx in self.by_domain.items():
+            ci = bootstrap_ci(lambda s, idx=idx: self.rho(scores, [idx[i] for i in s]), len(idx))
+            per[d] = {"n": len(idx), "spearman": r3(self.rho(scores, idx)), "ci95": [r3(ci[0]), r3(ci[1])],
                       "ndcg@10": r3(ndcg_at_k([scores[i] for i in idx], [gold[i] for i in idx], 10))}
-        ci = bootstrap_ci(lambda s: rho([overall[i] for i in s]), len(overall))
-        return {"spearman_overall": r3(rho(overall)), "ci95_overall": [r3(ci[0]), r3(ci[1])],
+        ci = bootstrap_ci(lambda s: self.rho(scores, [overall[i] for i in s]), len(overall))
+        return {"spearman_overall": r3(self.rho(scores, overall)), "ci95_overall": [r3(ci[0]), r3(ci[1])],
                 "spearman_mean_of_domains": r3(st.mean(v["spearman"] for v in per.values() if v["spearman"] is not None)),
                 "ndcg@10_mean_of_domains": r3(st.mean(v["ndcg@10"] for v in per.values())),
                 "per_domain": per}
 
+
+def careercorpus_dev() -> dict:
+    ds = DevSet()
+    dev, pairs, gold, by_domain = ds.dev, ds.pairs, ds.gold, ds.by_domain
+    stats = fit([d.text for d in ds.docs])                  # dev only (findings #11)
+    summarise = ds.summarise
     a1, a2 = [r.scores[0] for r in dev], [r.scores[1] for r in dev]
     ceiling = {"spearman_overall": r3(spearman(a1, a2)),
                "spearman_mean_of_domains": r3(st.mean(spearman([a1[i] for i in idx], [a2[i] for i in idx])
@@ -110,14 +124,18 @@ def careercorpus_dev() -> dict:
     # One random ranking can land far from 0 by chance; 200 of them show where chance sits.
     rhos = [spearman([RandomMatcher(seed=f"b0-{i}").score(d, j).score for d, j in pairs], gold) for i in range(200)]
     results["B0-random"]["200_seeds_spearman_mean_sd"] = [r3(st.mean(rhos)), r3(st.stdev(rhos))]
-    return {"resumes": len(dev), "personal_data_removed": dict(corpus.removed),
+    return {"resumes": len(dev), "personal_data_removed": dict(ds.corpus.removed),
             "B1": "not run: the taxonomy is IT-only and these domains are not IT",
             "ceiling_annotator1_vs_annotator2": ceiling, "matchers": results}
 
 
 # ---- synthetic ---------------------------------------------------------------------------
 
-def synthetic(taxonomy: dict) -> dict:
+def baseline_matchers(taxonomy: dict, stats) -> list:
+    return [RandomMatcher(), RulesMatcher(taxonomy), TfidfMatcher(stats), Bm25Matcher(stats)]
+
+
+def synthetic(taxonomy: dict, make_matchers=baseline_matchers) -> dict:
     jobs = it_jobs()
     with (GRADED / "expected-grades.csv").open(encoding="utf-8", newline="") as f:
         grades = list(csv.DictReader(f))
@@ -135,7 +153,9 @@ def synthetic(taxonomy: dict) -> dict:
         docs = {rid: resume_doc(rid, r, private) for rid, r in resumes.items()}
         stats = fit([d.text for rid, d in docs.items() if rid not in variants])   # base resumes only
         mode = {}
-        for matcher in (RandomMatcher(), RulesMatcher(taxonomy), TfidfMatcher(stats), Bm25Matcher(stats)):
+        for matcher in make_matchers(taxonomy, stats):
+            if hasattr(matcher, "prepare"):
+                matcher.prepare(list(docs.values()), list(jobs.values()))
             score = lambda rid, job_id: matcher.score(docs[rid], jobs[job_id]).score  # noqa: E731
             # graded: within each job, 2 > 1, 1 > 0, 2 > 0
             per_job = defaultdict(dict)
@@ -151,17 +171,23 @@ def synthetic(taxonomy: dict) -> dict:
                         wrong.append(f"{job_id}: {by_grade[hi]} (grade {hi}) <= {by_grade[lo]} (grade {lo})")
             smoke_scores = [score(r["resume_id"], r["job_id"]) for r in smoke]
             # counterfactuals: the same score as the base, for every IT job
-            diffs = defaultdict(list)
+            diffs, moved = defaultdict(list), defaultdict(int)
+            graded_base = [g["resume_id"] for g in grades]
             for rid, base in sorted(variants.items()):
                 kind = rid.rsplit("-", 1)[1]
                 for job_id in jobs:
                     diffs[kind].append(abs(score(rid, job_id) - score(base, job_id)))
+                    # does the change move it past any of the other 17 graded resumes?
+                    others = [score(o, job_id) for o in graded_base if o != base]
+                    moved[kind] += sum(x > score(rid, job_id) for x in others) != \
+                        sum(x > score(base, job_id) for x in others)
             mode[matcher.name] = {
                 "graded_pairs_correct": f"{correct} of {correct + len(wrong)}",
                 "graded_pairs_wrong": wrong,
                 "smoke_job001_spearman_vs_grade": r3(spearman(smoke_scores, [float(r["grade"]) for r in smoke])),
                 "counterfactual_equal": {k: f"{sum(d <= EQUAL for d in v)} of {len(v)}" for k, v in sorted(diffs.items())},
                 "counterfactual_max_abs_diff": {k: float(f"{max(v):.3g}") for k, v in sorted(diffs.items())},
+                "counterfactual_rank_moved": {k: f"{moved[k]} of {len(v)}" for k, v in sorted(diffs.items())},
             }
         out["private (identity removed, redacted)" if private else "raw text (nothing removed)"] = mode
     return out
@@ -193,14 +219,15 @@ def kaggle_resumes() -> list[tuple[str, str, ResumeText]]:
     return out
 
 
-def kaggle(taxonomy: dict) -> dict:
+def kaggle(taxonomy: dict, make_matchers=baseline_matchers) -> dict:
     jobs = it_jobs()
     rows = kaggle_resumes()
     docs = [resume_doc(rid, r) for rid, _, r in rows]
     relevant = [cat == "INFORMATION-TECHNOLOGY" for _, cat, _ in rows]
     stats = fit([d.text for d in docs])          # the pool being ranked; no labels used
     results = {}
-    for matcher in (RandomMatcher(), RulesMatcher(taxonomy), TfidfMatcher(stats), Bm25Matcher(stats)):
+    for matcher in make_matchers(taxonomy, stats):
+        extra = matcher.prepare(docs, list(jobs.values())) if hasattr(matcher, "prepare") else None
         per_job, top50 = {}, Counter()
         seconds = []
         for job_id, job in jobs.items():
@@ -214,7 +241,7 @@ def kaggle(taxonomy: dict) -> dict:
             "mean_p@50": r3(st.mean(v["p@50"] for v in per_job.values())),
             "per_job": per_job,
             "top50_categories_all_jobs": dict(top50.most_common(6)),
-            "ms_per_pair": round(st.mean(seconds) * 1000, 3)}
+            "ms_per_pair": round(st.mean(seconds) * 1000, 3)} | (extra or {})
     return {"resumes": len(rows), "unreadable": sum(1 for _ in KAGGLE.rglob("*.pdf")) - len(rows),
             "it_resumes": sum(relevant), "base_rate_p@k": r3(sum(relevant) / len(rows)), "matchers": results}
 
@@ -242,7 +269,7 @@ def main() -> None:
         print(f"synthetic, {mode}:")
         for name, m in ms.items():
             print(f"  {name:10s} graded {m['graded_pairs_correct']}  smoke rho {m['smoke_job001_spearman_vs_grade']}  "
-                  f"counterfactual equal {m['counterfactual_equal']}")
+                  f"counterfactual equal {m['counterfactual_equal']}  rank moved {m['counterfactual_rank_moved']}")
     if report.get("kaggle"):
         k = report["kaggle"]
         print(f"Kaggle ({k['resumes']}, base rate {k['base_rate_p@k']}):")

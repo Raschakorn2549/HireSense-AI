@@ -152,3 +152,96 @@ B0 over 200 seeds: Spearman mean 0.003, sd 0.095. The script ranks at chance whe
 - The top-50 lists are mostly ENGINEERING (74 of 300 for B2) and CONSULTANT, and IT comes
   second. Software and data people file their resumes under those categories too, so precision
   here is a lower bound.
+
+## Step 3.4 — embeddings (B3)
+
+```bash
+.venv/Scripts/python.exe -I -X utf8 experiments/04-matching/run_embeddings.py               # ~22 min the first time, ~1 min cached
+.venv/Scripts/python.exe -I -X utf8 experiments/04-matching/run_embeddings.py --skip-kaggle
+```
+
+- **Matcher** — `hiresense/embed.py`. B3 is the cosine of the job's vector (the query) and
+  the resume's vector (the document). Two forms:
+  - **whole text:** one vector for `matchable_text()`;
+  - **sections:** education / skills / experience embedded separately, and the cosines averaged
+    with weights. A PDF's sections are grouped into those three (`match.SECTION_GROUPS`).
+- **Models** (plan §7): `qwen3-embedding:0.6b`, with the instruction on the query side only, and
+  `bge-m3`, with no prefix. Both run at `num_ctx` 8192 through Ollama.
+- **Too long is an error, not a cut.** `truncate: false`, so Ollama refuses a text longer than
+  the context. That resume gets no vector, is ranked last, and is counted.
+- **Vectors are cached** in `cache/embeddings.sqlite` (git-ignored). The key is the model
+  digest, the role and the prefixed text. Vectors are float32 both fresh and cached, so a rerun
+  gives the same scores.
+- **The same measurements as B0–B2:** `run_embeddings.py` imports them from `run_baselines.py`.
+  New for every matcher: **"rank moved"**, which counts how often a counterfactual passes or
+  falls behind one of the other 17 graded resumes. Equal scores are a stricter test.
+
+### CareerCorpus dev (100 resumes): Spearman, mean of 6 domains
+
+| | qwen3-embedding 0.6b | bge-m3 |
+|---|---|---|
+| Whole text | 0.24 | 0.26 |
+| Sections, equal weights | **0.28** | 0.18 |
+| Education only / skills only / experience only | 0.25 / 0.12 / 0.28 | 0.24 / −0.02 / 0.10 |
+| Weights tuned on dev (in-sample, optimistic) | 0.36 (edu 0.6 · exp 0.4) | 0.30 (edu 0.7 · exp 0.3) |
+| **Weights tuned on 5 domains, scored on the 6th** | 0.23 | 0.25 |
+| *For comparison:* B2 TF-IDF · experts agree | *0.38 · 0.42* | |
+
+- **B3 does not beat word overlap here.** Every honest B3 number (0.18–0.28) is below TF-IDF
+  (0.38). The resumes are about 95 words and the job descriptions use the same vocabulary, so
+  exact words carry the signal.
+- **Tuning the weights gains nothing that holds.** In-sample tuning adds +0.08 to +0.12, but
+  with the weights tuned on the other five domains, the score falls back to 0.23–0.25.
+  The gain was the fit to dev, so no tuned weight will be used.
+- **The skills section carries almost no signal.** Its tuned weight is 0 or 0.1 everywhere.
+  Skills lists of different people read alike to an embedding model.
+- **Across all 100 together, education alone is best** (0.29 for both models, 95% CI from
+  about 0.10 to 0.47, against 0.01–0.04 for the whole text). Within a domain it is not. It ranks the domains and levels
+  against each other, not the people inside one.
+- **Research Assistant** is no longer reversed for bge-m3 as whole text (0.17, against TF-IDF's
+  −0.29). It is for qwen (−0.22). Two models disagree, so this does not explain #48 yet.
+- Every per-domain interval is about ±0.5 wide. None of the differences in this table is
+  significant.
+
+### Synthetic set
+
+| | qwen whole | qwen sections | bge-m3 whole | bge-m3 sections |
+|---|---|---|---|---|
+| Private: graded pairs right | 18 / 18 | 18 / 18 | 18 / 18 | 18 / 18 |
+| Private: smoke job-001 Spearman | 0.88 | 0.97 | 0.88 | 0.97 |
+| Private: counterfactual equal · rank moved | 144 / 144 · 0 | 144 / 144 · 0 | 144 / 144 · 0 | 144 / 144 · 0 |
+| **Raw text: rank moved** (of 144) | **51** | 0 | **62** | 0 |
+| Raw text: largest score change | 0.048 (name) | 0 | 0.058 (name) | 0 |
+
+On raw text, the "rank moved" counts for B0–B2 are: TF-IDF 8, BM25 2, B1 0 (of 144).
+
+- **Embeddings react to identity far more than word overlap does.** A changed name or gender
+  moves the resume past another one in 18–22 of 36 cases. For TF-IDF the scores also change, but
+  ranks move only 8 times in 144, because a name is one rare word among many.
+- **Per-section mode is fair even on raw text,** because names, pronouns and personal details
+  are not in the education, skills or experience sections. The privacy step is still applied
+  first.
+
+### Kaggle, 2,484 resumes (aggregates only)
+
+| | p@10, mean of 6 IT jobs | p@50 | too long for the model | embedding time |
+|---|---|---|---|---|
+| qwen whole | 0.17 | 0.13 | 0 of 2,482 | 4.4 min |
+| qwen sections | 0.20 | 0.15 | 0 of 7,388 sections | 6.1 min |
+| bge-m3 whole | 0.10 | 0.09 | **165 of 2,482** | 4.4 min |
+| **bge-m3 sections** | **0.28** | **0.22** | 66 of 7,388 sections | 6.3 min |
+| *B1 rules · B2 BM25 · base rate* | *0.17 · 0.15 · 0.048* | *0.10 · 0.16* | | |
+
+- **bge-m3 cannot read 6.6% of the resumes whole** with its 8K context. IT resumes are longer, so
+  12.5% of them are too long (15 of 120). Ranked last, they pull the whole-text score down to the
+  lowest of the four. Silent truncation would have hidden this (findings #40).
+- **Per section, bge-m3 is the best of every method so far** (p@10 0.28, p@50 0.22). Its top-50
+  lists hold 65 IT resumes, against 28 for bge-m3 whole text.
+- Scoring from cached vectors takes 0.2–0.6 ms per pair. Embedding takes ~0.1 s per text, once.
+
+### Does splitting into sections help?
+
+It depends on the text. **Kaggle (long, mixed PDFs):** yes, for both models, and much for
+bge-m3, which then also avoids the context limit. On raw text it is fair as well.
+**CareerCorpus (three short fields already):** no clear effect, and the difference is within the
+noise. Neither embedding form reaches TF-IDF there.

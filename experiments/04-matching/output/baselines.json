@@ -80,7 +80,7 @@
             "ndcg@10": 0.91
           }
         },
-        "ms_per_pair": 0.006,
+        "ms_per_pair": 0.007,
         "200_seeds_spearman_mean_sd": [
           0.003,
           0.095
@@ -150,7 +150,7 @@
             "ndcg@10": 0.961
           }
         },
-        "ms_per_pair": 0.097
+        "ms_per_pair": 0.212
       },
       "B2-bm25": {
         "spearman_overall": 0.172,
@@ -216,7 +216,7 @@
             "ndcg@10": 0.959
           }
         },
-        "ms_per_pair": 0.026
+        "ms_per_pair": 0.033
       }
     }
   },
@@ -247,6 +247,12 @@
           "gender": 0.0,
           "name": 0.0,
           "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
         }
       },
       "B1-rules": {
@@ -264,6 +270,12 @@
           "gender": 0.0,
           "name": 0.0,
           "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
         }
       },
       "B2-tfidf": {
@@ -281,6 +293,12 @@
           "gender": 0.0,
           "name": 0.0,
           "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
         }
       },
       "B2-bm25": {
@@ -298,6 +316,12 @@
           "gender": 0.0,
           "name": 0.0,
           "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
         }
       }
     },
@@ -329,6 +353,12 @@
           "gender": 0.857,
           "name": 0.845,
           "nationality": 0.771
+        },
+        "counterfactual_rank_moved": {
+          "age": "31 of 36",
+          "gender": "31 of 36",
+          "name": "32 of 36",
+          "nationality": "31 of 36"
         }
       },
       "B1-rules": {
@@ -346,6 +376,12 @@
           "gender": 0.0,
           "name": 0.0,
           "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
         }
       },
       "B2-tfidf": {
@@ -363,6 +399,12 @@
           "gender": 0.00788,
           "name": 0.00423,
           "nationality": 0.00173
+        },
+        "counterfactual_rank_moved": {
+          "age": "1 of 36",
+          "gender": "3 of 36",
+          "name": "4 of 36",
+          "nationality": "0 of 36"
         }
       },
       "B2-bm25": {
@@ -380,6 +422,12 @@
           "gender": 2.01,
           "name": 0.0,
           "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "2 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
         }
       }
     }
@@ -466,7 +514,7 @@
           "DIGITAL-MEDIA": 21,
           "AVIATION": 17
         },
-        "ms_per_pair": 7.262
+        "ms_per_pair": 5.314
       },
       "B2-tfidf": {
         "mean_p@10": 0.117,
@@ -505,7 +553,7 @@
           "DIGITAL-MEDIA": 19,
           "BANKING": 17
         },
-        "ms_per_pair": 0.26
+        "ms_per_pair": 0.199
       },
       "B2-bm25": {
         "mean_p@10": 0.15,
@@ -544,7 +592,7 @@
           "BANKING": 20,
           "DIGITAL-MEDIA": 20
         },
-        "ms_per_pair": 0.036
+        "ms_per_pair": 0.029
       }
     }
   }

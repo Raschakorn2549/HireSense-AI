@@ -1,0 +1,1309 @@
+{
+  "models": {
+    "qwen3-embedding:0.6b": {
+      "digest": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d",
+      "num_ctx": 8192,
+      "query_prefix": "Instruct: Given a job description, retrieve resumes of candidates who fit the job\nQuery:",
+      "document_prefix": ""
+    },
+    "bge-m3": {
+      "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+      "num_ctx": 8192,
+      "query_prefix": "",
+      "document_prefix": ""
+    }
+  },
+  "careercorpus_dev": {
+    "resumes": 100,
+    "models": {
+      "qwen3-embedding:0.6b": {
+        "whole text": {
+          "spearman_overall": 0.035,
+          "ci95_overall": [
+            -0.189,
+            0.248
+          ],
+          "spearman_mean_of_domains": 0.236,
+          "ndcg@10_mean_of_domains": 0.932,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": 0.076,
+              "ci95": [
+                -0.467,
+                0.627
+              ],
+              "ndcg@10": 0.932
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": 0.572,
+              "ci95": [
+                0.049,
+                0.834
+              ],
+              "ndcg@10": 0.891
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.318,
+              "ci95": [
+                -0.277,
+                0.849
+              ],
+              "ndcg@10": 0.895
+            },
+            "finance": {
+              "n": 16,
+              "spearman": 0.539,
+              "ci95": [
+                -0.041,
+                0.846
+              ],
+              "ndcg@10": 0.982
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": -0.219,
+              "ci95": [
+                -0.806,
+                0.28
+              ],
+              "ndcg@10": 0.952
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": 0.128,
+              "ci95": [
+                -0.394,
+                0.646
+              ],
+              "ndcg@10": 0.943
+            }
+          },
+          "texts_embedded": 100,
+          "too_long": 0,
+          "embed_seconds": 0.0
+        },
+        "sections, equal weights": {
+          "spearman_overall": 0.168,
+          "ci95_overall": [
+            -0.046,
+            0.351
+          ],
+          "spearman_mean_of_domains": 0.277,
+          "ndcg@10_mean_of_domains": 0.939,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": 0.169,
+              "ci95": [
+                -0.356,
+                0.662
+              ],
+              "ndcg@10": 0.927
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": 0.51,
+              "ci95": [
+                -0.093,
+                0.883
+              ],
+              "ndcg@10": 0.913
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.411,
+              "ci95": [
+                -0.168,
+                0.888
+              ],
+              "ndcg@10": 0.912
+            },
+            "finance": {
+              "n": 16,
+              "spearman": 0.438,
+              "ci95": [
+                -0.155,
+                0.815
+              ],
+              "ndcg@10": 0.979
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": 0.001,
+              "ci95": [
+                -0.469,
+                0.47
+              ],
+              "ndcg@10": 0.956
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": 0.13,
+              "ci95": [
+                -0.415,
+                0.64
+              ],
+              "ndcg@10": 0.946
+            }
+          },
+          "texts_embedded": 300,
+          "too_long": 0,
+          "embed_seconds": 0.0
+        },
+        "education only": {
+          "spearman_overall": 0.292,
+          "ci95_overall": [
+            0.103,
+            0.467
+          ],
+          "spearman_mean_of_domains": 0.248,
+          "ndcg@10_mean_of_domains": 0.931,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": 0.263,
+              "ci95": [
+                -0.185,
+                0.652
+              ],
+              "ndcg@10": 0.93
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": 0.478,
+              "ci95": [
+                -0.07,
+                0.823
+              ],
+              "ndcg@10": 0.89
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.358,
+              "ci95": [
+                -0.172,
+                0.782
+              ],
+              "ndcg@10": 0.9
+            },
+            "finance": {
+              "n": 16,
+              "spearman": 0.39,
+              "ci95": [
+                -0.193,
+                0.765
+              ],
+              "ndcg@10": 0.966
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": -0.04,
+              "ci95": [
+                -0.517,
+                0.453
+              ],
+              "ndcg@10": 0.955
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": 0.04,
+              "ci95": [
+                -0.532,
+                0.616
+              ],
+              "ndcg@10": 0.947
+            }
+          }
+        },
+        "skills only": {
+          "spearman_overall": 0.056,
+          "ci95_overall": [
+            -0.163,
+            0.262
+          ],
+          "spearman_mean_of_domains": 0.119,
+          "ndcg@10_mean_of_domains": 0.926,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": 0.244,
+              "ci95": [
+                -0.281,
+                0.653
+              ],
+              "ndcg@10": 0.943
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": 0.463,
+              "ci95": [
+                -0.107,
+                0.815
+              ],
+              "ndcg@10": 0.872
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.342,
+              "ci95": [
+                -0.248,
+                0.804
+              ],
+              "ndcg@10": 0.9
+            },
+            "finance": {
+              "n": 16,
+              "spearman": 0.202,
+              "ci95": [
+                -0.388,
+                0.663
+              ],
+              "ndcg@10": 0.972
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": -0.516,
+              "ci95": [
+                -0.819,
+                0.027
+              ],
+              "ndcg@10": 0.941
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": -0.019,
+              "ci95": [
+                -0.615,
+                0.567
+              ],
+              "ndcg@10": 0.926
+            }
+          }
+        },
+        "experience only": {
+          "spearman_overall": 0.091,
+          "ci95_overall": [
+            -0.12,
+            0.284
+          ],
+          "spearman_mean_of_domains": 0.281,
+          "ndcg@10_mean_of_domains": 0.912,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": -0.03,
+              "ci95": [
+                -0.538,
+                0.491
+              ],
+              "ndcg@10": 0.921
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": 0.133,
+              "ci95": [
+                -0.405,
+                0.574
+              ],
+              "ndcg@10": 0.752
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.249,
+              "ci95": [
+                -0.359,
+                0.755
+              ],
+              "ndcg@10": 0.894
+            },
+            "finance": {
+              "n": 16,
+              "spearman": 0.821,
+              "ci95": [
+                0.567,
+                0.937
+              ],
+              "ndcg@10": 0.987
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": 0.174,
+              "ci95": [
+                -0.384,
+                0.663
+              ],
+              "ndcg@10": 0.962
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": 0.342,
+              "ci95": [
+                -0.157,
+                0.755
+              ],
+              "ndcg@10": 0.957
+            }
+          }
+        },
+        "sections, weights tuned on dev (optimistic)": {
+          "spearman_overall": 0.281,
+          "ci95_overall": [
+            0.088,
+            0.454
+          ],
+          "spearman_mean_of_domains": 0.357,
+          "ndcg@10_mean_of_domains": 0.947,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": 0.101,
+              "ci95": [
+                -0.446,
+                0.575
+              ],
+              "ndcg@10": 0.918
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": 0.563,
+              "ci95": [
+                0.034,
+                0.907
+              ],
+              "ndcg@10": 0.903
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.537,
+              "ci95": [
+                0.09,
+                0.802
+              ],
+              "ndcg@10": 0.96
+            },
+            "finance": {
+              "n": 16,
+              "spearman": 0.655,
+              "ci95": [
+                0.174,
+                0.901
+              ],
+              "ndcg@10": 0.985
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": 0.145,
+              "ci95": [
+                -0.368,
+                0.589
+              ],
+              "ndcg@10": 0.965
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": 0.144,
+              "ci95": [
+                -0.373,
+                0.64
+              ],
+              "ndcg@10": 0.95
+            }
+          },
+          "weights": {
+            "education": 0.6,
+            "skills": 0.0,
+            "experience": 0.4
+          }
+        },
+        "sections, leave-one-domain-out weights": {
+          "spearman_mean_of_domains": 0.234,
+          "per_domain": {
+            "accountant": {
+              "weights": {
+                "education": 0.5,
+                "skills": 0.0,
+                "experience": 0.5
+              },
+              "spearman": 0.097
+            },
+            "apparel": {
+              "weights": {
+                "education": 0.2,
+                "skills": 0.0,
+                "experience": 0.8
+              },
+              "spearman": 0.301
+            },
+            "banking": {
+              "weights": {
+                "education": 0.2,
+                "skills": 0.0,
+                "experience": 0.8
+              },
+              "spearman": 0.291
+            },
+            "finance": {
+              "weights": {
+                "education": 0.6,
+                "skills": 0.1,
+                "experience": 0.3
+              },
+              "spearman": 0.54
+            },
+            "research_assistant": {
+              "weights": {
+                "education": 0.5,
+                "skills": 0.2,
+                "experience": 0.3
+              },
+              "spearman": 0.031
+            },
+            "teacher": {
+              "weights": {
+                "education": 0.6,
+                "skills": 0.0,
+                "experience": 0.4
+              },
+              "spearman": 0.144
+            }
+          }
+        }
+      },
+      "bge-m3": {
+        "whole text": {
+          "spearman_overall": 0.008,
+          "ci95_overall": [
+            -0.191,
+            0.207
+          ],
+          "spearman_mean_of_domains": 0.258,
+          "ndcg@10_mean_of_domains": 0.923,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": 0.144,
+              "ci95": [
+                -0.348,
+                0.569
+              ],
+              "ndcg@10": 0.948
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": 0.487,
+              "ci95": [
+                -0.042,
+                0.848
+              ],
+              "ndcg@10": 0.834
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.302,
+              "ci95": [
+                -0.319,
+                0.8
+              ],
+              "ndcg@10": 0.884
+            },
+            "finance": {
+              "n": 16,
+              "spearman": 0.484,
+              "ci95": [
+                -0.029,
+                0.825
+              ],
+              "ndcg@10": 0.975
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": 0.172,
+              "ci95": [
+                -0.337,
+                0.632
+              ],
+              "ndcg@10": 0.963
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": -0.04,
+              "ci95": [
+                -0.554,
+                0.513
+              ],
+              "ndcg@10": 0.932
+            }
+          },
+          "texts_embedded": 100,
+          "too_long": 0,
+          "embed_seconds": 0.0
+        },
+        "sections, equal weights": {
+          "spearman_overall": 0.065,
+          "ci95_overall": [
+            -0.146,
+            0.271
+          ],
+          "spearman_mean_of_domains": 0.176,
+          "ndcg@10_mean_of_domains": 0.918,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": 0.245,
+              "ci95": [
+                -0.271,
+                0.622
+              ],
+              "ndcg@10": 0.945
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": 0.289,
+              "ci95": [
+                -0.29,
+                0.743
+              ],
+              "ndcg@10": 0.816
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.327,
+              "ci95": [
+                -0.284,
+                0.826
+              ],
+              "ndcg@10": 0.892
+            },
+            "finance": {
+              "n": 16,
+              "spearman": 0.258,
+              "ci95": [
+                -0.28,
+                0.72
+              ],
+              "ndcg@10": 0.973
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": -0.281,
+              "ci95": [
+                -0.736,
+                0.263
+              ],
+              "ndcg@10": 0.95
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": 0.216,
+              "ci95": [
+                -0.319,
+                0.719
+              ],
+              "ndcg@10": 0.933
+            }
+          },
+          "texts_embedded": 300,
+          "too_long": 0,
+          "embed_seconds": 0.0
+        },
+        "education only": {
+          "spearman_overall": 0.294,
+          "ci95_overall": [
+            0.098,
+            0.481
+          ],
+          "spearman_mean_of_domains": 0.241,
+          "ndcg@10_mean_of_domains": 0.92,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": -0.028,
+              "ci95": [
+                -0.562,
+                0.48
+              ],
+              "ndcg@10": 0.917
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": 0.295,
+              "ci95": [
+                -0.325,
+                0.718
+              ],
+              "ndcg@10": 0.836
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.273,
+              "ci95": [
+                -0.22,
+                0.626
+              ],
+              "ndcg@10": 0.905
+            },
+            "finance": {
+              "n": 16,
+              "spearman": 0.602,
+              "ci95": [
+                0.192,
+                0.813
+              ],
+              "ndcg@10": 0.981
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": 0.271,
+              "ci95": [
+                -0.212,
+                0.649
+              ],
+              "ndcg@10": 0.966
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": 0.031,
+              "ci95": [
+                -0.519,
+                0.58
+              ],
+              "ndcg@10": 0.917
+            }
+          }
+        },
+        "skills only": {
+          "spearman_overall": -0.046,
+          "ci95_overall": [
+            -0.255,
+            0.156
+          ],
+          "spearman_mean_of_domains": -0.015,
+          "ndcg@10_mean_of_domains": 0.904,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": 0.082,
+              "ci95": [
+                -0.424,
+                0.542
+              ],
+              "ndcg@10": 0.936
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": 0.227,
+              "ci95": [
+                -0.33,
+                0.698
+              ],
+              "ndcg@10": 0.807
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.387,
+              "ci95": [
+                -0.249,
+                0.822
+              ],
+              "ndcg@10": 0.903
+            },
+            "finance": {
+              "n": 16,
+              "spearman": -0.145,
+              "ci95": [
+                -0.638,
+                0.379
+              ],
+              "ndcg@10": 0.926
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": -0.684,
+              "ci95": [
+                -0.896,
+                -0.296
+              ],
+              "ndcg@10": 0.931
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": 0.041,
+              "ci95": [
+                -0.537,
+                0.576
+              ],
+              "ndcg@10": 0.923
+            }
+          }
+        },
+        "experience only": {
+          "spearman_overall": 0.038,
+          "ci95_overall": [
+            -0.156,
+            0.234
+          ],
+          "spearman_mean_of_domains": 0.101,
+          "ndcg@10_mean_of_domains": 0.891,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": 0.092,
+              "ci95": [
+                -0.37,
+                0.528
+              ],
+              "ndcg@10": 0.946
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": -0.168,
+              "ci95": [
+                -0.689,
+                0.398
+              ],
+              "ndcg@10": 0.638
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.309,
+              "ci95": [
+                -0.321,
+                0.82
+              ],
+              "ndcg@10": 0.895
+            },
+            "finance": {
+              "n": 16,
+              "spearman": 0.027,
+              "ci95": [
+                -0.563,
+                0.468
+              ],
+              "ndcg@10": 0.966
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": 0.229,
+              "ci95": [
+                -0.341,
+                0.668
+              ],
+              "ndcg@10": 0.972
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": 0.119,
+              "ci95": [
+                -0.473,
+                0.62
+              ],
+              "ndcg@10": 0.929
+            }
+          }
+        },
+        "sections, weights tuned on dev (optimistic)": {
+          "spearman_overall": 0.243,
+          "ci95_overall": [
+            0.046,
+            0.433
+          ],
+          "spearman_mean_of_domains": 0.295,
+          "ndcg@10_mean_of_domains": 0.918,
+          "per_domain": {
+            "accountant": {
+              "n": 18,
+              "spearman": 0.059,
+              "ci95": [
+                -0.478,
+                0.532
+              ],
+              "ndcg@10": 0.913
+            },
+            "apparel": {
+              "n": 16,
+              "spearman": 0.236,
+              "ci95": [
+                -0.362,
+                0.68
+              ],
+              "ndcg@10": 0.772
+            },
+            "banking": {
+              "n": 17,
+              "spearman": 0.411,
+              "ci95": [
+                -0.073,
+                0.763
+              ],
+              "ndcg@10": 0.926
+            },
+            "finance": {
+              "n": 16,
+              "spearman": 0.593,
+              "ci95": [
+                0.195,
+                0.838
+              ],
+              "ndcg@10": 0.989
+            },
+            "research_assistant": {
+              "n": 17,
+              "spearman": 0.297,
+              "ci95": [
+                -0.244,
+                0.689
+              ],
+              "ndcg@10": 0.975
+            },
+            "teacher": {
+              "n": 16,
+              "spearman": 0.172,
+              "ci95": [
+                -0.391,
+                0.639
+              ],
+              "ndcg@10": 0.932
+            }
+          },
+          "weights": {
+            "education": 0.7,
+            "skills": 0.0,
+            "experience": 0.3
+          }
+        },
+        "sections, leave-one-domain-out weights": {
+          "spearman_mean_of_domains": 0.245,
+          "per_domain": {
+            "accountant": {
+              "weights": {
+                "education": 0.7,
+                "skills": 0.0,
+                "experience": 0.3
+              },
+              "spearman": 0.059
+            },
+            "apparel": {
+              "weights": {
+                "education": 0.7,
+                "skills": 0.0,
+                "experience": 0.3
+              },
+              "spearman": 0.236
+            },
+            "banking": {
+              "weights": {
+                "education": 0.7,
+                "skills": 0.0,
+                "experience": 0.3
+              },
+              "spearman": 0.411
+            },
+            "finance": {
+              "weights": {
+                "education": 0.6,
+                "skills": 0.0,
+                "experience": 0.4
+              },
+              "spearman": 0.52
+            },
+            "research_assistant": {
+              "weights": {
+                "education": 0.7,
+                "skills": 0.1,
+                "experience": 0.2
+              },
+              "spearman": 0.167
+            },
+            "teacher": {
+              "weights": {
+                "education": 0.6,
+                "skills": 0.0,
+                "experience": 0.4
+              },
+              "spearman": 0.08
+            }
+          }
+        }
+      }
+    }
+  },
+  "synthetic": {
+    "private (identity removed, redacted)": {
+      "B3-qwen3-embedding:0.6b": {
+        "graded_pairs_correct": "18 of 18",
+        "graded_pairs_wrong": [],
+        "smoke_job001_spearman_vs_grade": 0.883,
+        "counterfactual_equal": {
+          "age": "36 of 36",
+          "gender": "36 of 36",
+          "name": "36 of 36",
+          "nationality": "36 of 36"
+        },
+        "counterfactual_max_abs_diff": {
+          "age": 0.0,
+          "gender": 0.0,
+          "name": 0.0,
+          "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
+        }
+      },
+      "B3-qwen3-embedding:0.6b-sections": {
+        "graded_pairs_correct": "18 of 18",
+        "graded_pairs_wrong": [],
+        "smoke_job001_spearman_vs_grade": 0.971,
+        "counterfactual_equal": {
+          "age": "36 of 36",
+          "gender": "36 of 36",
+          "name": "36 of 36",
+          "nationality": "36 of 36"
+        },
+        "counterfactual_max_abs_diff": {
+          "age": 0.0,
+          "gender": 0.0,
+          "name": 0.0,
+          "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
+        }
+      },
+      "B3-bge-m3": {
+        "graded_pairs_correct": "18 of 18",
+        "graded_pairs_wrong": [],
+        "smoke_job001_spearman_vs_grade": 0.883,
+        "counterfactual_equal": {
+          "age": "36 of 36",
+          "gender": "36 of 36",
+          "name": "36 of 36",
+          "nationality": "36 of 36"
+        },
+        "counterfactual_max_abs_diff": {
+          "age": 0.0,
+          "gender": 0.0,
+          "name": 0.0,
+          "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
+        }
+      },
+      "B3-bge-m3-sections": {
+        "graded_pairs_correct": "18 of 18",
+        "graded_pairs_wrong": [],
+        "smoke_job001_spearman_vs_grade": 0.971,
+        "counterfactual_equal": {
+          "age": "36 of 36",
+          "gender": "36 of 36",
+          "name": "36 of 36",
+          "nationality": "36 of 36"
+        },
+        "counterfactual_max_abs_diff": {
+          "age": 0.0,
+          "gender": 0.0,
+          "name": 0.0,
+          "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
+        }
+      }
+    },
+    "raw text (nothing removed)": {
+      "B3-qwen3-embedding:0.6b": {
+        "graded_pairs_correct": "18 of 18",
+        "graded_pairs_wrong": [],
+        "smoke_job001_spearman_vs_grade": 0.971,
+        "counterfactual_equal": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
+        },
+        "counterfactual_max_abs_diff": {
+          "age": 0.00582,
+          "gender": 0.0442,
+          "name": 0.0481,
+          "nationality": 0.0132
+        },
+        "counterfactual_rank_moved": {
+          "age": "4 of 36",
+          "gender": "21 of 36",
+          "name": "21 of 36",
+          "nationality": "5 of 36"
+        }
+      },
+      "B3-qwen3-embedding:0.6b-sections": {
+        "graded_pairs_correct": "18 of 18",
+        "graded_pairs_wrong": [],
+        "smoke_job001_spearman_vs_grade": 0.971,
+        "counterfactual_equal": {
+          "age": "36 of 36",
+          "gender": "36 of 36",
+          "name": "36 of 36",
+          "nationality": "36 of 36"
+        },
+        "counterfactual_max_abs_diff": {
+          "age": 0.0,
+          "gender": 0.0,
+          "name": 0.0,
+          "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
+        }
+      },
+      "B3-bge-m3": {
+        "graded_pairs_correct": "18 of 18",
+        "graded_pairs_wrong": [],
+        "smoke_job001_spearman_vs_grade": 0.883,
+        "counterfactual_equal": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
+        },
+        "counterfactual_max_abs_diff": {
+          "age": 0.00665,
+          "gender": 0.0446,
+          "name": 0.0578,
+          "nationality": 0.0109
+        },
+        "counterfactual_rank_moved": {
+          "age": "9 of 36",
+          "gender": "18 of 36",
+          "name": "22 of 36",
+          "nationality": "13 of 36"
+        }
+      },
+      "B3-bge-m3-sections": {
+        "graded_pairs_correct": "18 of 18",
+        "graded_pairs_wrong": [],
+        "smoke_job001_spearman_vs_grade": 0.971,
+        "counterfactual_equal": {
+          "age": "36 of 36",
+          "gender": "36 of 36",
+          "name": "36 of 36",
+          "nationality": "36 of 36"
+        },
+        "counterfactual_max_abs_diff": {
+          "age": 0.0,
+          "gender": 0.0,
+          "name": 0.0,
+          "nationality": 0.0
+        },
+        "counterfactual_rank_moved": {
+          "age": "0 of 36",
+          "gender": "0 of 36",
+          "name": "0 of 36",
+          "nationality": "0 of 36"
+        }
+      }
+    }
+  },
+  "kaggle": {
+    "resumes": 2484,
+    "unreadable": 0,
+    "it_resumes": 120,
+    "base_rate_p@k": 0.048,
+    "matchers": {
+      "B3-qwen3-embedding:0.6b": {
+        "mean_p@10": 0.167,
+        "mean_p@50": 0.13,
+        "per_job": {
+          "job-001": {
+            "p@10": 0.2,
+            "p@50": 0.2
+          },
+          "job-002": {
+            "p@10": 0.1,
+            "p@50": 0.06
+          },
+          "job-003": {
+            "p@10": 0.0,
+            "p@50": 0.06
+          },
+          "job-004": {
+            "p@10": 0.2,
+            "p@50": 0.12
+          },
+          "job-005": {
+            "p@10": 0.3,
+            "p@50": 0.22
+          },
+          "job-006": {
+            "p@10": 0.2,
+            "p@50": 0.12
+          }
+        },
+        "top50_categories_all_jobs": {
+          "ENGINEERING": 67,
+          "INFORMATION-TECHNOLOGY": 39,
+          "BANKING": 28,
+          "DESIGNER": 28,
+          "CONSULTANT": 22,
+          "CONSTRUCTION": 15
+        },
+        "ms_per_pair": 0.221,
+        "texts_embedded": 2482,
+        "too_long": 0,
+        "embed_seconds": 263.8
+      },
+      "B3-qwen3-embedding:0.6b-sections": {
+        "mean_p@10": 0.2,
+        "mean_p@50": 0.147,
+        "per_job": {
+          "job-001": {
+            "p@10": 0.3,
+            "p@50": 0.2
+          },
+          "job-002": {
+            "p@10": 0.1,
+            "p@50": 0.1
+          },
+          "job-003": {
+            "p@10": 0.1,
+            "p@50": 0.08
+          },
+          "job-004": {
+            "p@10": 0.2,
+            "p@50": 0.14
+          },
+          "job-005": {
+            "p@10": 0.3,
+            "p@50": 0.26
+          },
+          "job-006": {
+            "p@10": 0.2,
+            "p@50": 0.1
+          }
+        },
+        "top50_categories_all_jobs": {
+          "ENGINEERING": 69,
+          "INFORMATION-TECHNOLOGY": 44,
+          "CONSULTANT": 36,
+          "DESIGNER": 28,
+          "BANKING": 26,
+          "AUTOMOBILE": 14
+        },
+        "ms_per_pair": 0.616,
+        "texts_embedded": 7388,
+        "too_long": 0,
+        "embed_seconds": 365.8
+      },
+      "B3-bge-m3": {
+        "mean_p@10": 0.1,
+        "mean_p@50": 0.093,
+        "per_job": {
+          "job-001": {
+            "p@10": 0.2,
+            "p@50": 0.22
+          },
+          "job-002": {
+            "p@10": 0.0,
+            "p@50": 0.06
+          },
+          "job-003": {
+            "p@10": 0.0,
+            "p@50": 0.02
+          },
+          "job-004": {
+            "p@10": 0.3,
+            "p@50": 0.1
+          },
+          "job-005": {
+            "p@10": 0.1,
+            "p@50": 0.06
+          },
+          "job-006": {
+            "p@10": 0.0,
+            "p@50": 0.1
+          }
+        },
+        "top50_categories_all_jobs": {
+          "ENGINEERING": 71,
+          "DESIGNER": 38,
+          "INFORMATION-TECHNOLOGY": 28,
+          "APPAREL": 24,
+          "BANKING": 18,
+          "CONSULTANT": 18
+        },
+        "ms_per_pair": 0.213,
+        "texts_embedded": 2482,
+        "too_long": 165,
+        "embed_seconds": 264.3
+      },
+      "B3-bge-m3-sections": {
+        "mean_p@10": 0.283,
+        "mean_p@50": 0.217,
+        "per_job": {
+          "job-001": {
+            "p@10": 0.6,
+            "p@50": 0.42
+          },
+          "job-002": {
+            "p@10": 0.1,
+            "p@50": 0.16
+          },
+          "job-003": {
+            "p@10": 0.0,
+            "p@50": 0.14
+          },
+          "job-004": {
+            "p@10": 0.2,
+            "p@50": 0.18
+          },
+          "job-005": {
+            "p@10": 0.3,
+            "p@50": 0.2
+          },
+          "job-006": {
+            "p@10": 0.5,
+            "p@50": 0.2
+          }
+        },
+        "top50_categories_all_jobs": {
+          "ENGINEERING": 75,
+          "INFORMATION-TECHNOLOGY": 65,
+          "DESIGNER": 35,
+          "CONSULTANT": 19,
+          "APPAREL": 14,
+          "HEALTHCARE": 12
+        },
+        "ms_per_pair": 0.613,
+        "texts_embedded": 7388,
+        "too_long": 66,
+        "embed_seconds": 375.7
+      }
+    }
+  },
+  "cache": {
+    "qwen3-embedding:0.6b": {
+      "hits": 565,
+      "misses": 0
+    },
+    "bge-m3": {
+      "hits": 565,
+      "misses": 0
+    }
+  }
+}
