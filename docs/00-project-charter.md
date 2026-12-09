@@ -60,7 +60,7 @@ framework ทำอะไรให้ข้างใน
 | LLM / RAG / Agent framework | **LangChain + LangGraph** | ✅ 2026-12-01 |
 | LLM | **รันในเครื่องผ่าน Ollama** (RTX 3060 Laptop 6 GB VRAM → โมเดล ~3–8B) · ไม่มีงบ API | ✅ ทิศทาง · เลือกรุ่นใน Phase 2 |
 | LLM สำหรับ test | **mock provider** — test ทั้งชุดรันได้โดยไม่มีโมเดลและไม่มี key | ✅ |
-| Vector store | ยังไม่ตัดสิน (Chroma ง่ายสุด · pgvector เข้ากับ PostgreSQL) | ⏳ Phase 4 |
+| Vector store | **sqlite-vec** สำหรับ Phase 4 (เล็ก ไม่มี dependency) · อยู่หลัง interface จึงย้ายไป pgvector ตอน Phase 6 ได้ | ✅ 2026-12-09 |
 | Backend | FastAPI | ✅ |
 | หน้าเว็บ | ยังไม่ตัดสิน (Streamlit / React) | ⏳ Phase 6 |
 | สร้าง PDF ทดสอบ | Playwright + Edge ที่มีในเครื่อง | ✅ (จาก v1) |

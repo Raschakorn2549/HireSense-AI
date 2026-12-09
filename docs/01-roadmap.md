@@ -94,7 +94,9 @@ dev เล็กเกินไปจนข้อสรุป 3 ข้อจา�
 
 ---
 
-## Phase 4 — ถามคลัง resume (F3) · RAG
+## Phase 4 — ถามคลัง resume (F3) · RAG 🔄 กำลังทำ
+
+> แผนละเอียด ขั้นตอน 4.0–4.6 และ vector store ที่เลือก: [`phase-4-plan.md`](phase-4-plan.md)
 
 **สร้าง:** แบ่ง resume เป็น chunk → embed → vector store → ค้น → LLM ตอบพร้อมอ้าง resume + บรรทัด
 
