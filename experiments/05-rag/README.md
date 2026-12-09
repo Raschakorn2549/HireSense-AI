@@ -141,3 +141,82 @@ haystack (step 4.4), its text never leaves the machine.
 **Kept for step 4.5:** section chunks + rrf(bm25+bge-m3). It is equal to BM25 when the skill is named
 and better when it is not. The top 20 holds 0.97 of the answers, against 0.90 for the top 10. Step
 4.5 tries k = 10 and 20. The test run (4.6) checks this choice; it was made on dev.
+
+## Step 4.5 — answers with citations (dev only)
+
+```bash
+.venv/Scripts/python.exe -I -X utf8 experiments/05-rag/run_answer.py --pilot   # 11 questions, k = 10
+.venv/Scripts/python.exe -I -X utf8 experiments/05-rag/run_answer.py           # 144 dev questions, k = 10 and 20
+```
+
+- **Retrieval:** section chunks with rrf(bm25 + bge-m3), the choice from step 4.4.
+- **Context:** the top k chunks are grouped by resume, best resume first. Each resume shows its
+  private lines (`L014 | …`) under its id. **Answerer:** qwen3.5:4b (`hiresense/answer.py`).
+- **The model returns:**
+  - the question's conditions
+  - for each candidate: resume id, 1–3 quotes, a reason, and `meets_all`
+- **Check** (Phase 3's evidence check): a quote counts only if it is on the cited line, and that
+  line was in the passages.
+  - A candidate is kept only if it was in the passages, has at least one verified quote, and
+    `meets_all` is true.
+  - Only verified quotes are shown, so **shown but unverifiable = 0** by construction.
+  - The oracle and liar mocks in `tests/test_answer.py` show the check passes the one and cuts
+    the other completely.
+
+### Prompt versions (all on the 11-question dev pilot, k = 10)
+
+| version | change | F1 | precision | "no one" right |
+|---|---|---|---|---|
+| answer-v1 | candidates + quotes | 0.65 | 0.79 | 0 / 1 |
+| answer-v2 | + conditions first, one quote per condition, `meets_all`; Python cut a candidate with fewer verified quotes than conditions | 0.44 | 1.00 | 1 / 1 |
+| **answer-v3** | v2 without the quote-count rule; conditions in the question's own words | **0.69** | 0.92 | 1 / 1 |
+
+- **v1** listed resumes that met one of two conditions, and said so in its own reason ("lists
+  MongoDB but does not state it knows Java").
+- **v2** fixed that but lost recall. The model split one condition in two ("hands-on work
+  experience" + "MLOps") and quoted one line, so the count rule cut true answers.
+- Tuning stopped at v3: 11 questions are too few to keep adjusting against.
+
+### Result, answer-v3 (`output/answers-dev.json`)
+
+| plan §5 | target | k = 10 | k = 20 |
+|---|---|---|---|
+| F1 of the list, 96 questions worded by name [95% CI] | — | 0.59 [0.51, 0.65] | **0.73** [0.66, 0.79] |
+| precision · recall | — | 0.96 · 0.54 | 0.92 · 0.71 |
+| recall ceiling (answers in the passages) | — | 0.90 | 0.97 |
+| answered nothing although answers exist | — | 22 of 96 | 10 of 96 |
+| F1 single condition · two conditions · trap questions | — | 0.60 · 0.63 · 0.50 | 0.84 · 0.68 · 0.66 |
+| F1 name → description twins (21 pairs) | — | 0.41 → 0.14 | 0.53 → 0.32 |
+| "many" (6, 16–17 answers each) recall · precision | — | 0.34 · 1.00 | 0.42 · 1.00 |
+| **faithfulness before the cut** (verified quotes) | ≥ 90% | **94.9%** (711 / 749) ✅ | **93.4%** (1,499 / 1,605) ✅ |
+| **"no one" questions answered with an empty list** (22) | ≥ 90% | 81.8% ❌ | 72.7% ❌ |
+| **trap resumes picked**, of those in the passages | 0 | **0** / 49 ✅ | 1 / 57 ❌ |
+| near misses picked ("at work": only listed, never used in a job) | — | 0 / 44 | 0 / 51 |
+| shown but unverifiable | 0 | 0 ✅ | 0 ✅ |
+| counterfactual pairs with identical chunks | all | 24 / 24 ✅ | 24 / 24 ✅ |
+| seconds per question (RTX 3060) · output tokens | — | 5.9 · 351 | 11.8 · 674 |
+
+### What this means
+
+1. **The citation contract holds.** 93–95% of quotes are right the first time, and every shown
+   quote is verified. The model mostly cites the wrong line (`line_not_shown`, `quote_not_found`);
+   it never invents an id.
+2. **The model is cautious.** It returned 1,098 candidates at k = 20 and marked 741 itself as
+   not meeting every condition (`meets_all` false). Precision is 0.92–0.96. Recall is the
+   weak side: at k = 10 it stayed silent on 22 questions that had answers.
+3. **k = 20 beats k = 10** on F1 (+0.14, the intervals do not overlap), because more answers
+   reach the passages (0.97 vs 0.90), and the model also answers more often. It costs twice the
+   time and some caution: "no one" falls from 82% to 73%, and one trap resume is picked.
+4. **Where it fails:**
+   - Two-skill questions with no answer: the model quotes the same skill twice (two lines,
+     both about TensorFlow) and says both conditions are met. All 4 wrong "no one" answers at
+     k = 20 are of this kind.
+   - The one trap picked comes from a description-worded question ("a distributed event-streaming
+     platform"): the model guessed which tool was meant.
+   - **Questions that describe a skill instead of naming it are the weakest point** (F1 0.32).
+5. **Fairness at the index level:** every graded counterfactual pair (identity changed only) gives
+   the same chunks line for line. The passages, and so the prompts, are the same apart from the
+   resume id.
+
+**Kept for step 4.6:** answer-v3, k = 20. It is better on F1, which is the task. Its misses on the
+"no one" and trap targets are reported as misses, not tuned away on dev.
