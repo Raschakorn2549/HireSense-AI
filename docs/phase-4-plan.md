@@ -144,8 +144,15 @@ reranking · การอ้างอิงแหล่งที่มา (citat
 - ⚠️ **บางชนิดเล็กมาก** (ทักษะเดี่ยว 1–5 คำตอบ · ตำแหน่ง · ใบรับรอง: 2–3 ข้อต่อชุด) เพราะคลังมีทักษะที่คนถือน้อยแค่ 15 ตัว (4.1) → ตัวเลขรายชนิดของกลุ่มนี้อย่าอ่านแยก · รายงานรวมเป็น "เงื่อนไขเดียว" ใน 4.4–4.5
 
 ### 4.3 Chunking + index
-- [ ] chunk 2 แบบ: **ตามหัวข้อ** (1 หัวข้อ = 1 chunk, งานแต่ละงานแยกกัน) · **หน้าต่างบรรทัด** (N บรรทัด เลื่อนทีละครึ่ง)
-- [ ] chunk เก็บ resume id · หัวข้อ · ช่วงบรรทัด (เลขที่นับใหม่) · build BM25 + vector index
+✅ **เสร็จ 2026-12-09** · `hiresense/chunk.py` · `hiresense/ragindex.py` · `experiments/05-rag/build_index.py` · `tests/test_chunk.py` (10 ข้อ) · ผล: [`experiments/05-rag/README.md`](../experiments/05-rag/README.md)
+- [x] chunk 2 แบบ: **ตามหัวข้อ** (1 หัวข้อ = 1 chunk, งานแต่ละงานแยกกัน) · **หน้าต่างบรรทัด** (N บรรทัด เลื่อนทีละครึ่ง)
+  - section 876 chunk (5.8 ต่อใบ) · window 6 บรรทัด เลื่อน 3 → 1,263 chunk (8.4 ต่อใบ)
+  - แยกงานด้วยช่วงวันที่ ซึ่งแต่ละ template วางคนละที่ (T1 บรรทัดตำแหน่ง · T2 บรรทัดบริษัท · T3 บรรทัดของมันเอง) · window ซ้อนกันจึงไม่ตัดชื่อทักษะที่ขึ้นบรรทัดใหม่ (#60)
+- [x] chunk เก็บ resume id · หัวข้อ · ช่วงบรรทัด (เลขที่นับใหม่) · build BM25 + vector index
+  - vector ทั้ง 2 โมเดลอยู่ใน sqlite-vec (`cache/rag/`) · top 10 ตรงกับ numpy exact 40/40 ครั้ง · ไม่มี chunk ยาวเกิน context
+  - qwen3-embedding ใช้คำสั่งใหม่สำหรับคำถาม (`embed.RAG_MODELS`) แทนคำสั่งเรื่อง job description ของ Phase 3
+- [x] ทุกบรรทัดอยู่ใน chunk · ชื่อ อีเมล เบอร์ สรรพนาม วันเกิด ป้ายข้อมูลส่วนตัว และข้อความซ่อน **ใน chunk = 0 ทั้งสองแบบ**
+- ⚠️ section chunk 104 จาก 876 มีข้อความซ้ำกับ chunk อื่นทุกตัวอักษร (เช่นหัวข้อภาษา) → อันดับที่เสมอกันตัดสินด้วย id · ไม่กระทบ recall ของ resume แต่ต้องรู้ไว้ตอนอ่านอันดับ
 - **เสร็จเมื่อ:** ทุกบรรทัดของทุกใบอยู่ในอย่างน้อย 1 chunk · ไม่มีบรรทัดตัวตน/ข้อความซ่อนใน index
 
 ### 4.4 การค้น
@@ -204,6 +211,7 @@ hiresense/
   ragcorpus.py        4.1  สุ่มโครง profile + ให้ LLM เขียน bullet
   questions.py        4.2  สร้างคำถาม + เฉลย + แบ่งชุด
   chunk.py            4.3  chunk ตามหัวข้อ / หน้าต่างบรรทัด
+  ragindex.py         4.3  BM25 + vector store ของ chunk
   retrieve.py         4.4  BM25 · dense · RRF
   rag.py              4.5  schema + prompt + ตัวตรวจหลักฐานของคำตอบ
 dataset/rag/          4.1–4.2  profiles · build · PDF · labels · questions.jsonl

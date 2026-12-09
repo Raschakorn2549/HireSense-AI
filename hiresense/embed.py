@@ -52,6 +52,14 @@ MODELS = {
     "bge-m3": EmbedModel("bge-m3"),
 }
 
+# Phase 4: a question about the candidate pool, against resume passages (chunks).
+RAG_MODELS = {
+    "qwen3-embedding:0.6b": EmbedModel(
+        "qwen3-embedding:0.6b",
+        query_prefix="Instruct: Given a question about job candidates, retrieve resume passages that answer it\nQuery:"),
+    "bge-m3": EmbedModel("bge-m3"),
+}
+
 
 Vector = array      # array("f"): float32, a quarter of the memory of a list of floats
 
@@ -79,8 +87,9 @@ class OllamaEmbedder:
     waited ~2 s (measured 2026-12-08). One text per request was the fastest here (0.1 s per
     resume on an RTX 3060 6 GB), faster than batches of 16."""
 
-    def __init__(self, model: str, host: str = "http://127.0.0.1:11434", batch: int = 1):
-        self.spec = MODELS[model]
+    def __init__(self, model: str, host: str = "http://127.0.0.1:11434", batch: int = 1,
+                 spec: EmbedModel | None = None):
+        self.spec = spec or MODELS[model]          # spec: another task's prefixes (RAG_MODELS)
         self.name = model
         self.host = host
         self.batch = batch

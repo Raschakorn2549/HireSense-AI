@@ -1,0 +1,66 @@
+{
+  "resumes": 150,
+  "extract_seconds": 2.6,
+  "schemes": {
+    "section": {
+      "chunks": 876,
+      "per_resume": 5.8,
+      "words_mean": 27.2,
+      "words_max": 101,
+      "checks": {
+        "uncovered": 0,
+        "identity": 0,
+        "personal_label": 0,
+        "hidden": 0
+      },
+      "models": {
+        "qwen3-embedding:0.6b": {
+          "dim": 1024,
+          "too_long": 0,
+          "embed_seconds": 24.2,
+          "new_embeddings": 772,
+          "store_mb": 4.29,
+          "store_differs_from_exact": 0
+        },
+        "bge-m3": {
+          "dim": 1024,
+          "too_long": 0,
+          "embed_seconds": 24.3,
+          "new_embeddings": 772,
+          "store_mb": 4.29,
+          "store_differs_from_exact": 0
+        }
+      }
+    },
+    "window": {
+      "chunks": 1263,
+      "per_resume": 8.4,
+      "words_mean": 35.2,
+      "words_max": 65,
+      "checks": {
+        "uncovered": 0,
+        "identity": 0,
+        "personal_label": 0,
+        "hidden": 0
+      },
+      "models": {
+        "qwen3-embedding:0.6b": {
+          "dim": 1024,
+          "too_long": 0,
+          "embed_seconds": 36.5,
+          "new_embeddings": 1244,
+          "store_mb": 8.52,
+          "store_differs_from_exact": 0
+        },
+        "bge-m3": {
+          "dim": 1024,
+          "too_long": 0,
+          "embed_seconds": 36.6,
+          "new_embeddings": 1244,
+          "store_mb": 8.52,
+          "store_differs_from_exact": 0
+        }
+      }
+    }
+  }
+}
