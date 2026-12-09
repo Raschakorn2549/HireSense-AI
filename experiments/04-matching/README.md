@@ -358,7 +358,81 @@ is used only when reasons are shown. All 24 pairs are now identical, and the sco
 
 ### Is the LLM worth it?
 
+> **Update after test (§3.6):** on the 202 test resumes, B4 is the best method within a
+> domain too (0.48 against TF-IDF's 0.29). The dev view below rested on ~16 resumes per domain
+> (findings #58). It is kept as written at the time.
+
 **Not as a reranker.** On dev, reranking does not beat its first stage within a domain, and on
 Kaggle it loses IT resumes. Each pair costs 5–6 s, about 50,000 times TF-IDF. What it adds is a
 score that is **comparable across jobs** (0.56 overall), plus reasons that cite lines. That fits
 explaining a shortlist better than building one. Section 3.6 picks the methods to run on test.
+
+## Step 3.6 — CareerCorpus test (202 resumes), run once
+
+```bash
+.venv/Scripts/python.exe -I -X utf8 experiments/04-matching/run_test.py --split dev    # dry run: reproduces dev
+.venv/Scripts/python.exe -I -X utf8 experiments/04-matching/run_test.py --split test   # run once on 2026-12-09
+```
+
+- Everything run, measured and claimed was fixed in
+  [`preregistration-3.6.md`](preregistration-3.6.md) and committed (e3b5740) before test was
+  opened, then approved by the project owner.
+- `output/test-run.json` records one run, from that commit, in 21 minutes. Nothing was changed
+  after the results were seen.
+- Results are in `output/test-results.json`.
+
+### Results
+
+| | Spearman, mean of 6 domains [95% CI] | Spearman, all 202 [95% CI] | nDCG@10 |
+|---|---|---|---|
+| Experts 1 vs 2 (same resumes) | 0.65 | 0.70 | — |
+| B0 random | 0.07 [−0.08, 0.20] | 0.04 [−0.10, 0.16] | 0.86 |
+| B2 TF-IDF | 0.29 [0.15, 0.39] | 0.13 [0.01, 0.24] | 0.91 |
+| B2 BM25 | 0.29 [0.16, 0.40] | 0.18 [0.06, 0.29] | 0.90 |
+| B3 qwen sections | 0.35 [0.21, 0.45] | 0.30 [0.18, 0.41] | 0.92 |
+| **B4 judge** | **0.48** [0.35, 0.58] | **0.58** [0.49, 0.66] | **0.95** |
+
+| Domain (n) | Experts | TF-IDF | BM25 | B3 | **B4** [95% CI] |
+|---|---|---|---|---|---|
+| Accountant (33) | 0.47 | −0.08 | −0.07 | 0.16 | 0.17 [−0.16, 0.49] |
+| Apparel (34) | 0.90 | 0.77 | 0.72 | 0.78 | 0.76 [0.53, 0.87] |
+| Banking (33) | 0.57 | 0.18 | 0.29 | 0.27 | 0.41 [0.03, 0.67] |
+| Finance (34) | 0.78 | 0.48 | 0.45 | 0.59 | **0.79** [0.62, 0.91] |
+| Research Assistant (34) | 0.62 | −0.06 | −0.08 | −0.13 | 0.19 [−0.18, 0.54] |
+| Teacher (34) | 0.56 | 0.43 | 0.43 | 0.40 | 0.53 [0.23, 0.74] |
+
+### The pre-registered claims
+
+| | Claim | Test: difference [95% CI] | Verdict |
+|---|---|---|---|
+| H1 | TF-IDF > B3 qwen sections (mean of domains) | −0.06 [−0.17, 0.07] | not supported: **not distinguishable** |
+| H2 | B4 > TF-IDF (all resumes) | +0.46 [0.35, 0.57] | **supported** |
+| H3 | TF-IDF > B4 (mean of domains) | −0.19 [−0.33, −0.04] | not supported. **The opposite holds:** the interval is entirely on B4's side |
+| H4 | Research Assistant < 0 for TF-IDF, BM25 and B4 | −0.06 / −0.08 / +0.19, every interval spans 0 | not supported |
+
+**Fairness:** every method passes. On the private text, scores are equal in 144 of 144
+counterfactual pairs, ranks move 0 times, and B4's score changes 0 times.
+
+### What this means
+
+- **The LLM judge is the best method on CareerCorpus.** On all resumes it beats TF-IDF by 0.46
+  (H2). Within a domain it beats TF-IDF by 0.19, an interval that does not reach 0. That second
+  result is the reverse of H3, which was registered the other way round, so it is reported as an
+  observed result, not as a confirmed prediction.
+  - It reaches about three quarters of the experts' agreement with each other (0.48 of 0.65 per
+    domain, 0.58 of 0.70 overall).
+  - On Finance, B4 matches the experts (0.79 against 0.78).
+- **Embeddings and word overlap are not distinguishable** (H1).
+- **Dev was too small to trust for these decisions.** On dev, B4 looked worse than TF-IDF within a
+  domain (0.29 against 0.38), every method reversed Research Assistant, and the experts agreed
+  only 0.42. On test, with twice the resumes, none of the three holds. With ~16 resumes per
+  domain, one domain's Spearman moves by ±0.5. Pre-registering the claims meant the test could
+  show this, and nothing tuned to dev's noise got through.
+- **What this leaves open:** reranking and B4 within a domain were set aside because of dev
+  numbers that test now calls noise. Checking them on this test set would be tuning on test.
+  They need a new held-out set (findings #58).
+- **Accountant is hard for every method** (B4 0.17, word overlap below 0), although the experts
+  agree 0.47.
+- **Cost:** B4 takes 5.9 s per resume (202 in 20 minutes on an RTX 3060 laptop). TF-IDF takes
+  under a millisecond. 779 of 886 quotes were found, 10 scores were cleared, and no unverified
+  reason is shown.
