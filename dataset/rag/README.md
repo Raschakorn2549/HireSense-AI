@@ -20,6 +20,8 @@ on an RTX 3060 6 GB.
 | `build.yaml` | profile × identity × template (role `rag`, templates T1–T3), plus `family` / `level` for analysis |
 | `pdf/`, `labels/` | rendered PDFs (all one page, 9.3 MB) and generator labels: the answer key |
 | `corpus-stats.json` | how the bullets were written: first try, after a retry, or fallback, and why sentences were rejected |
+| `questions.jsonl` | **step 4.2:** 293 questions with `answers`, `traps`, `near_miss` and a dev / test `split` (`tools/ragquestions.py`). See below |
+| `questions-stats.json` | questions per kind and split, answer-set sizes, description twins |
 | identities `I-R001`–`I-R150` | the generated block at the end of `dataset/identities/identities.yaml` |
 
 ## How a resume is made
@@ -66,3 +68,23 @@ on an RTX 3060 6 GB.
   because a sentence has to name the skill exactly.
 - **Fairness is checked on the graded counterfactual pairs** (`dataset/graded/`), not here. Each
   resume here has its own profile.
+
+## Questions (step 4.2)
+
+```bash
+.venv/Scripts/python.exe -I -X utf8 tools/ragquestions.py      # same corpus -> same file
+```
+
+One JSON object per line:
+
+| field | meaning |
+|---|---|
+| `kind` | `used_at_work` · `any_skill` · `two_skills` · `title` · `title_skill` · `degree` · `certification` · `none` (no one) · `trap_learning` · `trap_hidden` · `many` (more than 5 answers) |
+| `wording` | `name`, or `description`: a twin of the question above it that never names the skill ("Adobe's image editing software") |
+| `answers` | resume ids that must be returned, recomputed from `conditions` by `questions.answers_for` |
+| `traps` | resumes that mention the skill but do not hold it. Returning one is the error the phase most wants to catch |
+| `near_miss` | for `used_at_work`: resumes that only list the skill. Not an answer |
+| `split` | `dev` or `test`. Skills, job titles and degree fields are split in half, so the two sets share no skill |
+
+**The test half is not to be looked at while tuning.** Use only `split == "dev"` until the
+pre-registered test run in step 4.6.
