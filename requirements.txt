@@ -25,3 +25,8 @@ langchain-ollama==1.2.0   # MIT  — ChatOllama + structured output (step 2.4)
 langchain-core==1.8.5     # MIT  — pulled in by langchain-ollama; also brings langsmith 0.16.4,
                           #        whose tracing is forced OFF in hiresense/ollama_reader.py
 ollama==0.6.4             # MIT  — client for the local Ollama server
+
+# Phase 4 — RAG (pip list, 2026-12-09)
+sqlite-vec==0.1.9         # MIT / Apache-2.0 — vector search inside SQLite (0.29 MB wheel, no dependencies).
+                          #        Pre-v1. Exact search: top-20 equal to brute force in 50 of 50 checks.
+numpy==2.5.5              # BSD-3-Clause (+ 0BSD, MIT, Zlib, CC0 parts) — already installed; the exact reference store (hiresense/vectorstore.py)

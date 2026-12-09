@@ -111,8 +111,11 @@ reranking · การอ้างอิงแหล่งที่มา (citat
 ## 6. ขั้นตอน
 
 ### 4.0 Vector store
-- [ ] ตัดสิน vector store (§7) · **ขออนุมัติก่อนติดตั้ง**
-- [ ] interface `VectorStore` บาง ๆ (add / search / delete) + ตัวอ้างอิง **numpy แบบค้นทุกตัว** (exact) ไว้เทียบ
+✅ **เสร็จ 2026-12-09** · `hiresense/vectorstore.py` · `tests/test_vectorstore.py` (10 ข้อ)
+- [x] ตัดสิน vector store (§7) · **ขออนุมัติก่อนติดตั้ง** → sqlite-vec 0.1.9 (ติดตั้งแล้ว · บันทึกใน `requirements.txt`)
+- [x] interface `VectorStore` บาง ๆ (add / search / delete) + ตัวอ้างอิง **numpy แบบค้นทุกตัว** (exact) ไว้เทียบ
+  - README ของ sqlite-vec ไม่บอกว่าค้นแบบ exact หรือ ANN → ทดลองเอง: top-20 ตรงกับค้นทุกตัว **50/50 ครั้ง** · test เทียบกับ `ExactStore` ทุกครั้งที่รัน
+  - test จับบั๊กได้ 1 จุด: `ExactStore` เพิ่ม id ก่อนตรวจ vector ศูนย์ → แก้ให้ตรวจก่อน
 - **เสร็จเมื่อ:** ค้นด้วย store ได้ผลตรงกับ numpy exact · มี test
 
 ### 4.1 คลัง resume สำหรับ RAG
@@ -159,7 +162,7 @@ reranking · การอ้างอิงแหล่งที่มา (citat
 
 **เลือก:** **sqlite-vec** สำหรับ Phase 4 — เล็กที่สุด ไม่ลาก dependency · ขนาดคลัง (~150 + 2,484 ใบ ≈ หมื่นกว่า chunk) ค้นทุกตัวได้สบาย ·
 อยู่หลัง interface `VectorStore` จึงเปลี่ยนเป็น pgvector ตอน Phase 6 ได้โดยไม่แก้ส่วนอื่น ·
-⚠️ ยังต้องยืนยันก่อนติดตั้งว่า sqlite-vec 0.1.9 ค้นแบบ exact หรือมี ANN (ไม่เดาจากความจำ)
+✅ ยืนยันแล้ว: ค้นแบบ exact (ทดลองเทียบกับ numpy · 4.0) · เป็นรุ่นก่อน v1 จึงล็อกเวอร์ชันไว้
 
 ---
 
