@@ -24,13 +24,12 @@ sys.path[:0] = [str(ROOT), str(HERE), str(ROOT / "experiments" / "04-matching")]
 
 from build_index import load_private  # noqa: E402
 from run_baselines import kaggle_resumes  # noqa: E402
-from run_retrieval import GROUPS  # noqa: E402
+from run_retrieval import GROUPS, questions_for  # noqa: E402
 
 from hiresense.chunk import section_chunks  # noqa: E402
 from hiresense.embed import RAG_MODELS, CachedEmbedder, OllamaEmbedder  # noqa: E402
 from hiresense.judge import private_view  # noqa: E402
 from hiresense.metrics import bootstrap_ci_strata  # noqa: E402
-from hiresense.questions import read_jsonl  # noqa: E402
 from hiresense.ragindex import ChunkIndex  # noqa: E402
 from hiresense.retrieve import Bm25, Dense, Rrf, mean, score  # noqa: E402
 from hiresense.vectorstore import SqliteVecStore  # noqa: E402
@@ -78,15 +77,14 @@ def evaluate(index, embedder, questions) -> dict:
     return out
 
 
-def main() -> int:
-    questions = [q for q in read_jsonl() if q.split == "dev"]
-    assert all(q.split == "dev" for q in questions)
+def run(split: str = "dev", allow_test: bool = False) -> dict:
+    questions = questions_for(split, allow_test)
     embedder = CachedEmbedder(OllamaEmbedder(MODEL, spec=RAG_MODELS[MODEL]))
 
     synthetic = [c for rid, r in load_private().items() for c in section_chunks(rid, r)]
     t = time.time()
     kaggle = [c for rid, _, r in kaggle_resumes() for c in section_chunks(rid, private_view(r).resume)]
-    report = {"synthetic_chunks": len(synthetic), "kaggle_chunks": len(kaggle),
+    report = {"split": split, "synthetic_chunks": len(synthetic), "kaggle_chunks": len(kaggle),
               "kaggle_chunk_seconds": round(time.time() - t, 1), "model": MODEL, "results": {}}
 
     for name, chunks in (("synthetic only", synthetic), ("synthetic + kaggle", synthetic + kaggle)):
@@ -104,7 +102,11 @@ def main() -> int:
         store.close()
         report["results"][name] = entry
         print(f"  embed {entry['embed_seconds']} s · too long {entry['too_long']} · store {entry['store_mb']} MB", flush=True)
+    return report
 
+
+def main() -> int:
+    report = run("dev")
     (HERE / "output" / "haystack-dev.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8",
                                                        newline="\n")
     return 0

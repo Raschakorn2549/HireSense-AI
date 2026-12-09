@@ -1,0 +1,1177 @@
+{
+  "split": "dev",
+  "commit": "e687f7c6f35a4fde44cd915b86e6465e3ecb0d4d",
+  "started": "2026-12-09T14:31:03+00:00",
+  "rerun_reason": null,
+  "retrieval": {
+    "split": "dev",
+    "questions": 144,
+    "resumes": 150,
+    "resumes_with_fallback_bullets": 59,
+    "results": {
+      "section/bm25": {
+        "questions": 96,
+        "recall@10": 0.9122,
+        "ci95": [
+          0.8802,
+          0.9443
+        ],
+        "recall@5": 0.7835,
+        "recall@20": 0.9938,
+        "mrr": 0.7965,
+        "ndcg@10": 0.8144,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.9763
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.8022
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.9225
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.6972,
+          "recall@20": 0.96
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.8022,
+          "description": 0.6317
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.8898
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.9006
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.5789
+        },
+        "ms_per_question": 1.4
+      },
+      "section/dense-qwen3-embedding": {
+        "questions": 96,
+        "recall@10": 0.7917,
+        "ci95": [
+          0.7408,
+          0.8429
+        ],
+        "recall@5": 0.6233,
+        "recall@20": 0.9191,
+        "mrr": 0.7202,
+        "ndcg@10": 0.6891,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.8662
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.7486
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.755
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.4495,
+          "recall@20": 0.6707
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.6627,
+          "description": 0.6111
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.7373
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.8177
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.6667
+        },
+        "ms_per_question": 3.1
+      },
+      "section/dense-bge-m3": {
+        "questions": 96,
+        "recall@10": 0.8177,
+        "ci95": [
+          0.7646,
+          0.8703
+        ],
+        "recall@5": 0.6568,
+        "recall@20": 0.9292,
+        "mrr": 0.6882,
+        "ndcg@10": 0.6878,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.8975
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.6638
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.8404
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.6076,
+          "recall@20": 0.7736
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.6808,
+          "description": 0.6075
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.7966
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.8122
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.6491
+        },
+        "ms_per_question": 3.2
+      },
+      "section/rrf(bm25+dense-qwen3-embedding)": {
+        "questions": 96,
+        "recall@10": 0.888,
+        "ci95": [
+          0.8484,
+          0.9229
+        ],
+        "recall@5": 0.7128,
+        "recall@20": 0.9722,
+        "mrr": 0.7851,
+        "ndcg@10": 0.7798,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.9343
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.8304
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.8829
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.6037,
+          "recall@20": 0.8539
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.7419,
+          "description": 0.6607
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.8814
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.8564
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.7018
+        },
+        "ms_per_question": 4.1
+      },
+      "section/rrf(bm25+dense-bge-m3)": {
+        "questions": 96,
+        "recall@10": 0.9049,
+        "ci95": [
+          0.8682,
+          0.9363
+        ],
+        "recall@5": 0.7417,
+        "recall@20": 0.9722,
+        "mrr": 0.7832,
+        "ndcg@10": 0.7798,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.9444
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.7819
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.9429
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.6872,
+          "recall@20": 0.93
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.7728,
+          "description": 0.7401
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.8814
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.8674
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.6491
+        },
+        "ms_per_question": 4.1
+      },
+      "section/rrf(bm25+dense-qwen3-embedding+dense-bge-m3)": {
+        "questions": 96,
+        "recall@10": 0.8828,
+        "ci95": [
+          0.8418,
+          0.9231
+        ],
+        "recall@5": 0.7571,
+        "recall@20": 0.9651,
+        "mrr": 0.7754,
+        "ndcg@10": 0.7823,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.9505
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.8043
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.8721
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.6404,
+          "recall@20": 0.875
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.7101,
+          "description": 0.753
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.8559
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.884
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.6842
+        },
+        "ms_per_question": 6.6
+      },
+      "section/rrf(dense-qwen3-embedding+dense-bge-m3)": {
+        "questions": 96,
+        "recall@10": 0.8538,
+        "ci95": [
+          0.8043,
+          0.8995
+        ],
+        "recall@5": 0.692,
+        "recall@20": 0.9484,
+        "mrr": 0.7078,
+        "ndcg@10": 0.7207,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.9641
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.7413
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.8275
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.553,
+          "recall@20": 0.7143
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.6857,
+          "description": 0.5831
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.839
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.8508
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.6491
+        },
+        "ms_per_question": 4.8
+      },
+      "window/bm25": {
+        "questions": 96,
+        "recall@10": 0.8644,
+        "ci95": [
+          0.813,
+          0.9099
+        ],
+        "recall@5": 0.6771,
+        "recall@20": 0.9516,
+        "mrr": 0.8074,
+        "ndcg@10": 0.8265,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.8066
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.8428
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.9246
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.4969,
+          "recall@20": 0.8229
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.8639,
+          "description": 0.6008
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.8814
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.8398
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.4561
+        },
+        "ms_per_question": 2.1
+      },
+      "window/dense-qwen3-embedding": {
+        "questions": 96,
+        "recall@10": 0.7354,
+        "ci95": [
+          0.6755,
+          0.7943
+        ],
+        "recall@5": 0.5446,
+        "recall@20": 0.8559,
+        "mrr": 0.7222,
+        "ndcg@10": 0.6934,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.7581
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.75
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.7083
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.5362,
+          "recall@20": 0.7343
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.7129,
+          "description": 0.7093
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.7966
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.7182
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.5263
+        },
+        "ms_per_question": 3.4
+      },
+      "window/dense-bge-m3": {
+        "questions": 96,
+        "recall@10": 0.7191,
+        "ci95": [
+          0.651,
+          0.7819
+        ],
+        "recall@5": 0.547,
+        "recall@20": 0.8411,
+        "mrr": 0.6487,
+        "ndcg@10": 0.6343,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.7106
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.75
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.7083
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.3648,
+          "recall@20": 0.5855
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.7188,
+          "description": 0.5996
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.7712
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.7127
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.5263
+        },
+        "ms_per_question": 3.4
+      },
+      "window/rrf(bm25+dense-qwen3-embedding)": {
+        "questions": 96,
+        "recall@10": 0.853,
+        "ci95": [
+          0.8064,
+          0.9028
+        ],
+        "recall@5": 0.6913,
+        "recall@20": 0.9516,
+        "mrr": 0.7893,
+        "ndcg@10": 0.8026,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.8576
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.8862
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.83
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.5787,
+          "recall@20": 0.8296
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.797,
+          "description": 0.7522
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.8644
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.8453
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.5263
+        },
+        "ms_per_question": 5.9
+      },
+      "window/rrf(bm25+dense-bge-m3)": {
+        "questions": 96,
+        "recall@10": 0.8307,
+        "ci95": [
+          0.7774,
+          0.876
+        ],
+        "recall@5": 0.6483,
+        "recall@20": 0.9675,
+        "mrr": 0.7695,
+        "ndcg@10": 0.7723,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.8338
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.771
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.8625
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.432,
+          "recall@20": 0.7286
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.7308,
+          "description": 0.6881
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.822
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.8066
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.5614
+        },
+        "ms_per_question": 5.8
+      },
+      "window/rrf(bm25+dense-qwen3-embedding+dense-bge-m3)": {
+        "questions": 96,
+        "recall@10": 0.8271,
+        "ci95": [
+          0.7802,
+          0.8741
+        ],
+        "recall@5": 0.6856,
+        "recall@20": 0.9443,
+        "mrr": 0.7992,
+        "ndcg@10": 0.7897,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.8576
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.8449
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.7917
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.4544,
+          "recall@20": 0.8029
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.7228,
+          "description": 0.7458
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.839
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.8066
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.5614
+        },
+        "ms_per_question": 9.0
+      },
+      "window/rrf(dense-qwen3-embedding+dense-bge-m3)": {
+        "questions": 96,
+        "recall@10": 0.7477,
+        "ci95": [
+          0.6911,
+          0.8014
+        ],
+        "recall@5": 0.6019,
+        "recall@20": 0.8701,
+        "mrr": 0.7,
+        "ndcg@10": 0.6976,
+        "groups": {
+          "single": {
+            "n": 33,
+            "recall@10": 0.7672
+          },
+          "trap": {
+            "n": 23,
+            "recall@10": 0.7449
+          },
+          "two": {
+            "n": 40,
+            "recall@10": 0.7333
+          }
+        },
+        "many": {
+          "n": 5,
+          "recall@10": 0.4976,
+          "recall@20": 0.6507
+        },
+        "name_vs_description": {
+          "pairs": 21,
+          "name": 0.7097,
+          "description": 0.7083
+        },
+        "answer_found@10_by_resume": {
+          "has_fallback_bullets": {
+            "pairs": 118,
+            "found": 0.7966
+          },
+          "no_fallback_bullets": {
+            "pairs": 181,
+            "found": 0.7238
+          }
+        },
+        "traps_in_top10": {
+          "questions": 44,
+          "share_of_trap_resumes": 0.5263
+        },
+        "ms_per_question": 6.6
+      }
+    },
+    "paired_differences": {
+      "section/rrf(bm25+dense-bge-m3) - section/bm25 [main]": {
+        "n": 96,
+        "difference": -0.0073,
+        "ci95": [
+          -0.0418,
+          0.028
+        ],
+        "a_better": 11,
+        "b_better": 14
+      },
+      "section/rrf(bm25+dense-qwen3-embedding+dense-bge-m3) - section/bm25 [main]": {
+        "n": 96,
+        "difference": -0.0293,
+        "ci95": [
+          -0.0762,
+          0.0181
+        ],
+        "a_better": 12,
+        "b_better": 18
+      },
+      "section/bm25 - window/bm25 [main]": {
+        "n": 96,
+        "difference": 0.0477,
+        "ci95": [
+          -0.0012,
+          0.1002
+        ],
+        "a_better": 19,
+        "b_better": 12
+      },
+      "section/rrf(bm25+dense-bge-m3) - section/bm25 [description]": {
+        "n": 21,
+        "difference": 0.1083,
+        "ci95": [
+          -0.004,
+          0.2429
+        ],
+        "a_better": 7,
+        "b_better": 3
+      },
+      "section/rrf(bm25+dense-qwen3-embedding+dense-bge-m3) - section/bm25 [description]": {
+        "n": 21,
+        "difference": 0.1212,
+        "ci95": [
+          -0.0097,
+          0.2659
+        ],
+        "a_better": 8,
+        "b_better": 2
+      },
+      "section/bm25 - section/dense-bge-m3 [main]": {
+        "n": 96,
+        "difference": 0.0944,
+        "ci95": [
+          0.0321,
+          0.1616
+        ],
+        "a_better": 26,
+        "b_better": 12
+      }
+    }
+  },
+  "haystack": {
+    "split": "dev",
+    "synthetic_chunks": 876,
+    "kaggle_chunks": 18103,
+    "kaggle_chunk_seconds": 13.4,
+    "model": "bge-m3",
+    "results": {
+      "synthetic only": {
+        "chunks": 876,
+        "embed_seconds": 1.0,
+        "too_long": 0,
+        "store_mb": 4.3,
+        "retrievers": {
+          "bm25": {
+            "recall@5": 0.7835,
+            "recall@10": 0.9122,
+            "recall@20": 0.9938,
+            "mrr": 0.7965,
+            "description_recall@10": 0.6317,
+            "groups": {
+              "single": 0.9763,
+              "two": 0.9225,
+              "trap": 0.8022
+            },
+            "kaggle_in_top10": 0.0,
+            "ms_per_question": 1.2
+          },
+          "dense-bge-m3": {
+            "recall@5": 0.6568,
+            "recall@10": 0.8177,
+            "recall@20": 0.9292,
+            "mrr": 0.6882,
+            "description_recall@10": 0.6075,
+            "groups": {
+              "single": 0.8975,
+              "two": 0.8404,
+              "trap": 0.6638
+            },
+            "kaggle_in_top10": 0.0,
+            "ms_per_question": 5.4
+          },
+          "rrf(bm25+dense-bge-m3)": {
+            "recall@5": 0.7417,
+            "recall@10": 0.9049,
+            "recall@20": 0.9722,
+            "mrr": 0.7832,
+            "description_recall@10": 0.7401,
+            "groups": {
+              "single": 0.9444,
+              "two": 0.9429,
+              "trap": 0.7819
+            },
+            "kaggle_in_top10": 0.0,
+            "ms_per_question": 7.1
+          },
+          "rrf(bm25+dense-bge-m3) - bm25 [main]": {
+            "n": 96,
+            "difference": -0.0073,
+            "ci95": [
+              -0.0418,
+              0.028
+            ]
+          },
+          "rrf(bm25+dense-bge-m3) - bm25 [description]": {
+            "n": 21,
+            "difference": 0.1083,
+            "ci95": [
+              -0.004,
+              0.2429
+            ]
+          }
+        }
+      },
+      "synthetic + kaggle": {
+        "chunks": 18979,
+        "embed_seconds": 30.3,
+        "too_long": 32,
+        "store_mb": 81.1,
+        "retrievers": {
+          "bm25": {
+            "recall@5": 0.6437,
+            "recall@10": 0.7986,
+            "recall@20": 0.8644,
+            "mrr": 0.7322,
+            "description_recall@10": 0.2778,
+            "groups": {
+              "single": 0.6167,
+              "two": 0.9425,
+              "trap": 0.8094
+            },
+            "kaggle_in_top10": 0.3167,
+            "ms_per_question": 42.9
+          },
+          "dense-bge-m3": {
+            "recall@5": 0.4866,
+            "recall@10": 0.6238,
+            "recall@20": 0.7613,
+            "mrr": 0.5374,
+            "description_recall@10": 0.4401,
+            "groups": {
+              "single": 0.5051,
+              "two": 0.7358,
+              "trap": 0.5993
+            },
+            "kaggle_in_top10": 0.399,
+            "ms_per_question": 75.3
+          },
+          "rrf(bm25+dense-bge-m3)": {
+            "recall@5": 0.6248,
+            "recall@10": 0.7658,
+            "recall@20": 0.8637,
+            "mrr": 0.6492,
+            "description_recall@10": 0.4419,
+            "groups": {
+              "single": 0.6667,
+              "two": 0.8838,
+              "trap": 0.7029
+            },
+            "kaggle_in_top10": 0.274,
+            "ms_per_question": 115.2
+          },
+          "rrf(bm25+dense-bge-m3) - bm25 [main]": {
+            "n": 96,
+            "difference": -0.0328,
+            "ci95": [
+              -0.0946,
+              0.0224
+            ]
+          },
+          "rrf(bm25+dense-bge-m3) - bm25 [description]": {
+            "n": 21,
+            "difference": 0.1641,
+            "ci95": [
+              0.0276,
+              0.2992
+            ]
+          }
+        }
+      }
+    }
+  },
+  "answers": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "prompt": "answer-v3",
+    "retriever": "section/rrf(bm25+dense-bge-m3)",
+    "split": "dev",
+    "questions": 144,
+    "pilot": false,
+    "results": {
+      "k=10": {
+        "main_questions": 96,
+        "f1": 0.585,
+        "f1_ci95": [
+          0.5062,
+          0.6542
+        ],
+        "precision": 0.9551,
+        "recall": 0.5448,
+        "recall_ceiling_in_passages": 0.9049,
+        "answered_nothing_when_answers_exist": 22,
+        "groups_f1": {
+          "single": {
+            "n": 33,
+            "f1": 0.5956
+          },
+          "trap": {
+            "n": 23,
+            "f1": 0.4972
+          },
+          "two": {
+            "n": 40,
+            "f1": 0.6268
+          }
+        },
+        "abstention": {
+          "questions": 22,
+          "answered_empty": 18,
+          "share": 0.8182,
+          "by_kind": {
+            "none": 3,
+            "trap_hidden": 1
+          }
+        },
+        "traps": {
+          "questions": 59,
+          "trap_resumes": 76,
+          "in_passages": 49,
+          "picked": 0
+        },
+        "near_miss": {
+          "questions": 22,
+          "resumes": 58,
+          "in_passages": 44,
+          "picked": 0
+        },
+        "many": {
+          "n": 6,
+          "recall": 0.3363,
+          "precision": 1.0
+        },
+        "name_vs_description_f1": {
+          "pairs": 21,
+          "name": 0.4149,
+          "description": 0.1392
+        },
+        "faithfulness_before_cut": {
+          "quotes": 749,
+          "verified": 711,
+          "share": 0.9493,
+          "failures": {
+            "line_not_shown": 14,
+            "quote_not_found": 24
+          }
+        },
+        "candidates": {
+          "returned": 535,
+          "kept": 220,
+          "cut": {
+            "model_says_not_all": 295,
+            "no_verified_quote": 20
+          }
+        },
+        "shown_unverified": 0,
+        "failures": {},
+        "seconds_per_question": 5.8632,
+        "output_tokens_mean": 351.0139,
+        "passage_lines_mean": 40.8472,
+        "wall_minutes": 0.0
+      },
+      "k=20": {
+        "main_questions": 96,
+        "f1": 0.7275,
+        "f1_ci95": [
+          0.658,
+          0.7903
+        ],
+        "precision": 0.9188,
+        "recall": 0.7118,
+        "recall_ceiling_in_passages": 0.9722,
+        "answered_nothing_when_answers_exist": 10,
+        "groups_f1": {
+          "single": {
+            "n": 33,
+            "f1": 0.8369
+          },
+          "trap": {
+            "n": 23,
+            "f1": 0.6579
+          },
+          "two": {
+            "n": 40,
+            "f1": 0.6774
+          }
+        },
+        "abstention": {
+          "questions": 22,
+          "answered_empty": 16,
+          "share": 0.7273,
+          "by_kind": {
+            "none": 4,
+            "trap_hidden": 2
+          }
+        },
+        "traps": {
+          "questions": 59,
+          "trap_resumes": 76,
+          "in_passages": 57,
+          "picked": 1
+        },
+        "near_miss": {
+          "questions": 22,
+          "resumes": 58,
+          "in_passages": 51,
+          "picked": 0
+        },
+        "many": {
+          "n": 6,
+          "recall": 0.4163,
+          "precision": 1.0
+        },
+        "name_vs_description_f1": {
+          "pairs": 21,
+          "name": 0.5333,
+          "description": 0.3194
+        },
+        "faithfulness_before_cut": {
+          "quotes": 1605,
+          "verified": 1499,
+          "share": 0.934,
+          "failures": {
+            "line_not_shown": 44,
+            "quote_not_found": 62
+          }
+        },
+        "candidates": {
+          "returned": 1098,
+          "kept": 306,
+          "cut": {
+            "model_says_not_all": 741,
+            "no_verified_quote": 51
+          }
+        },
+        "shown_unverified": 0,
+        "failures": {},
+        "seconds_per_question": 11.7715,
+        "output_tokens_mean": 673.75,
+        "passage_lines_mean": 89.9653,
+        "wall_minutes": 0.0
+      }
+    },
+    "f1_k20_minus_k10": {
+      "n": 96,
+      "difference": 0.1425,
+      "ci95": [
+        0.0786,
+        0.211
+      ]
+    },
+    "fairness_counterfactual_chunks": {
+      "pairs": 24,
+      "identical_chunks": 24
+    },
+    "llm_calls": {
+      "cached": 288,
+      "new": 0
+    }
+  },
+  "verdicts": {
+    "H1": {
+      "claim": "hybrid > BM25 on description-worded questions, among the Kaggle resumes",
+      "difference": 0.1641,
+      "ci95": [
+        0.0276,
+        0.2992
+      ],
+      "n": 21,
+      "supported": true
+    },
+    "H2": {
+      "claim": "BM25 > dense bge-m3 on name-worded questions",
+      "difference": 0.0944,
+      "ci95": [
+        0.0321,
+        0.1616
+      ],
+      "n": 96,
+      "supported": true
+    },
+    "H3": {
+      "claim": "section chunks > window chunks with BM25 on name-worded questions",
+      "difference": 0.0477,
+      "ci95": [
+        -0.0012,
+        0.1002
+      ],
+      "n": 96,
+      "supported": false
+    },
+    "H4": {
+      "claim": "answer F1 at k = 20 > at k = 10",
+      "difference": 0.1425,
+      "ci95": [
+        0.0786,
+        0.211
+      ],
+      "n": 96,
+      "supported": true
+    },
+    "null": {
+      "claim": "hybrid vs BM25 on name-worded questions: expected not distinguishable",
+      "difference": -0.0073,
+      "ci95": [
+        -0.0418,
+        0.028
+      ],
+      "n": 96,
+      "interval_includes_0": true
+    },
+    "targets": {
+      "faithfulness_before_cut >= 0.90": true,
+      "no-one questions answered empty >= 0.90": false,
+      "trap resumes picked = 0": false,
+      "shown but unverifiable = 0": true,
+      "counterfactual chunks identical": true
+    }
+  },
+  "finished": "2026-12-09T14:32:47+00:00"
+}

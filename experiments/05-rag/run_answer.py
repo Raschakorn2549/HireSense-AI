@@ -34,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT), str(HERE)]
 
 from build_index import load_private  # noqa: E402
-from run_retrieval import GROUPS  # noqa: E402
+from run_retrieval import GROUPS, questions_for  # noqa: E402
 
 from hiresense.answer import ANSWER_VERSION, answer, score_answer  # noqa: E402
 from hiresense.cache import CachedReader  # noqa: E402
@@ -44,7 +44,6 @@ from hiresense.judge import private_view  # noqa: E402
 from hiresense.metrics import bootstrap_ci_strata  # noqa: E402
 from hiresense.ollama_reader import OllamaReader  # noqa: E402
 from hiresense.pdf_text import extract  # noqa: E402
-from hiresense.questions import read_jsonl  # noqa: E402
 from hiresense.ragindex import ChunkIndex  # noqa: E402
 from hiresense.retrieve import Bm25, Dense, Rrf, mean  # noqa: E402
 from hiresense.vectorstore import SqliteVecStore  # noqa: E402
@@ -126,18 +125,35 @@ def summarise(rows: list[dict]) -> dict:
     }
 
 
+def paired_f1(rows_a: list[dict], rows_b: list[dict]) -> dict:
+    """F1 of a minus b on the main questions, paired, bootstrap stratified by question group."""
+    b = {r["qid"]: r for r in rows_b}
+    main = [r for r in rows_a if r["wording"] == "name" and r["n_answers"] and r["kind"] != "many"]
+    groups = sorted({GROUPS[r["kind"]] for r in main})
+    diffs = [[r["f1"] - b[r["qid"]]["f1"] for r in main if GROUPS[r["kind"]] == g] for g in groups]
+    ci = bootstrap_ci_strata(lambda idx: mean(diffs[g][i] for g, ix in enumerate(idx) for i in ix),
+                             [len(d) for d in diffs], seed="phase4")
+    flat = [d for s in diffs for d in s]
+    return {"n": len(flat), "difference": r4(mean(flat)), "ci95": [r4(x) for x in ci]}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--k", type=int, nargs="+", default=[10, 20])
     ap.add_argument("--pilot", action="store_true", help="one name-worded question per kind, k = 10")
     args = ap.parse_args()
+    report = run("dev", args.k, args.pilot)
+    if not args.pilot:
+        OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return 0
 
-    questions = [q for q in read_jsonl() if q.split == "dev"]
-    assert all(q.split == "dev" for q in questions), "step 4.5 reads dev questions only"
-    if args.pilot:
+
+def run(split: str = "dev", ks: tuple[int, ...] = (10, 20), pilot: bool = False, allow_test: bool = False) -> dict:
+    questions = questions_for(split, allow_test)
+    if pilot:
         seen: set[str] = set()
         questions = [q for q in questions if q.wording == "name" and not (q.kind in seen or seen.add(q.kind))]
-        args.k = [10]
+        ks = (10,)
 
     resumes = load_private()
     chunks = [c for rid, r in resumes.items() for c in section_chunks(rid, r)]
@@ -150,8 +166,9 @@ def main() -> int:
     reader = CachedReader(OllamaReader(MODEL, num_predict=NUM_PREDICT))
 
     report = {"model": MODEL, "prompt": ANSWER_VERSION, "retriever": f"section/{retriever.name}",
-              "questions_dev": len(questions), "pilot": args.pilot, "results": {}}
-    for k in args.k:
+              "split": split, "questions": len(questions), "pilot": pilot, "results": {}}
+    all_rows: dict[int, list[dict]] = {}
+    for k in ks:
         rows = []
         t0 = time.time()
         for q in questions:
@@ -173,11 +190,12 @@ def main() -> int:
                     "seconds": reader.last_seconds, "tokens": (reader.last_usage or {}).get("output_tokens", 0),
                     "context_lines": lines}
             rows.append(row)
-            if args.pilot:
+            if pilot:
                 print(f"  {q.kind:14s} answers {len(q.answers)} in passages {s.in_context}  kept {len(kept)}"
                       f"  F1 {s.f1:.2f}  traps {s.traps_picked}/{row['traps_in_context']}"
                       f"  quotes {check.get('quotes_verified', 0)}/{check.get('quotes', 0)}"
                       f"  {row.get('failure', '')} {reader.last_seconds}s", flush=True)
+        all_rows[k] = rows
         entry = summarise(rows)
         entry["wall_minutes"] = round((time.time() - t0) / 60, 1)
         report["results"][f"k={k}"] = entry
@@ -188,12 +206,14 @@ def main() -> int:
               f"  faithful {entry['faithfulness_before_cut']['share']}  {entry['seconds_per_question']} s/q"
               f"  fails {entry['failures']}", flush=True)
 
+    if 10 in all_rows and 20 in all_rows:
+        report["f1_k20_minus_k10"] = paired_f1(all_rows[20], all_rows[10])
+        print("F1 k=20 - k=10", report["f1_k20_minus_k10"])
     report["fairness_counterfactual_chunks"] = fairness()
     print("fairness", report["fairness_counterfactual_chunks"])
-    if not args.pilot:
-        OUT.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    report["llm_calls"] = {"cached": reader.hits, "new": reader.misses}
     print(f"cache: {reader.hits} hits, {reader.misses} calls")
-    return 0
+    return report
 
 
 if __name__ == "__main__":

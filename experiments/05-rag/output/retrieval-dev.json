@@ -1,5 +1,6 @@
 {
-  "questions_dev": 144,
+  "split": "dev",
+  "questions": 144,
   "resumes": 150,
   "resumes_with_fallback_bullets": 59,
   "results": {
@@ -52,7 +53,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.5789
       },
-      "ms_per_question": 1.4
+      "ms_per_question": 1.9
     },
     "section/dense-qwen3-embedding": {
       "questions": 96,
@@ -103,7 +104,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.6667
       },
-      "ms_per_question": 2.5
+      "ms_per_question": 2.7
     },
     "section/dense-bge-m3": {
       "questions": 96,
@@ -154,7 +155,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.6491
       },
-      "ms_per_question": 2.4
+      "ms_per_question": 2.8
     },
     "section/rrf(bm25+dense-qwen3-embedding)": {
       "questions": 96,
@@ -205,7 +206,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.7018
       },
-      "ms_per_question": 3.9
+      "ms_per_question": 4.5
     },
     "section/rrf(bm25+dense-bge-m3)": {
       "questions": 96,
@@ -256,7 +257,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.6491
       },
-      "ms_per_question": 3.7
+      "ms_per_question": 4.3
     },
     "section/rrf(bm25+dense-qwen3-embedding+dense-bge-m3)": {
       "questions": 96,
@@ -307,7 +308,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.6842
       },
-      "ms_per_question": 5.9
+      "ms_per_question": 6.9
     },
     "section/rrf(dense-qwen3-embedding+dense-bge-m3)": {
       "questions": 96,
@@ -358,7 +359,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.6491
       },
-      "ms_per_question": 4.3
+      "ms_per_question": 5.7
     },
     "window/bm25": {
       "questions": 96,
@@ -409,7 +410,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.4561
       },
-      "ms_per_question": 2.1
+      "ms_per_question": 2.4
     },
     "window/dense-qwen3-embedding": {
       "questions": 96,
@@ -460,7 +461,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.5263
       },
-      "ms_per_question": 3.4
+      "ms_per_question": 5.2
     },
     "window/dense-bge-m3": {
       "questions": 96,
@@ -511,7 +512,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.5263
       },
-      "ms_per_question": 3.3
+      "ms_per_question": 5.9
     },
     "window/rrf(bm25+dense-qwen3-embedding)": {
       "questions": 96,
@@ -562,7 +563,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.5263
       },
-      "ms_per_question": 5.8
+      "ms_per_question": 6.9
     },
     "window/rrf(bm25+dense-bge-m3)": {
       "questions": 96,
@@ -613,7 +614,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.5614
       },
-      "ms_per_question": 5.7
+      "ms_per_question": 8.4
     },
     "window/rrf(bm25+dense-qwen3-embedding+dense-bge-m3)": {
       "questions": 96,
@@ -664,7 +665,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.5614
       },
-      "ms_per_question": 9.1
+      "ms_per_question": 14.1
     },
     "window/rrf(dense-qwen3-embedding+dense-bge-m3)": {
       "questions": 96,
@@ -715,7 +716,7 @@
         "questions": 44,
         "share_of_trap_resumes": 0.5263
       },
-      "ms_per_question": 6.6
+      "ms_per_question": 9.9
     }
   },
   "paired_differences": {
@@ -768,6 +769,16 @@
       ],
       "a_better": 8,
       "b_better": 2
+    },
+    "section/bm25 - section/dense-bge-m3 [main]": {
+      "n": 96,
+      "difference": 0.0944,
+      "ci95": [
+        0.0321,
+        0.1616
+      ],
+      "a_better": 26,
+      "b_better": 12
     }
   }
 }

@@ -102,7 +102,17 @@ COMPARISONS = [  # (a, b, which questions): recall@10 of a minus b, paired by qu
     ("section/bm25", "window/bm25", "main"),
     ("section/rrf(bm25+dense-bge-m3)", "section/bm25", "description"),
     ("section/rrf(bm25+dense-qwen3-embedding+dense-bge-m3)", "section/bm25", "description"),
+    ("section/bm25", "section/dense-bge-m3", "main"),
 ]
+
+
+def questions_for(split: str, allow_test: bool = False) -> list:
+    """The questions of one split. Test is read only by run_test.py (step 4.6, pre-registered)."""
+    if split != "dev" and not allow_test:
+        raise SystemExit("refusing: test questions are read only by run_test.py")
+    questions = [q for q in read_jsonl() if q.split == split]
+    assert questions and all(q.split == split for q in questions)
+    return questions
 
 
 def paired(questions, per_question) -> dict:
@@ -130,9 +140,8 @@ def paired(questions, per_question) -> dict:
     return out
 
 
-def main() -> int:
-    questions = [q for q in read_jsonl() if q.split == "dev"]
-    assert questions and all(q.split == "dev" for q in questions), "step 4.4 reads dev questions only"
+def run(split: str = "dev", allow_test: bool = False) -> dict:
+    questions = questions_for(split, allow_test)
     _, taxonomy = load_taxonomy()
     build = yaml.safe_load((RAG / "build.yaml").read_text(encoding="utf-8"))
     fallback_rids = set()
@@ -143,7 +152,7 @@ def main() -> int:
 
     resumes = load_private()
     embedders = {m: CachedEmbedder(OllamaEmbedder(m, spec=spec)) for m, spec in RAG_MODELS.items()}
-    report = {"questions_dev": len(questions), "resumes": len(resumes),
+    report = {"split": split, "questions": len(questions), "resumes": len(resumes),
               "resumes_with_fallback_bullets": len(fallback_rids), "results": {}}
     per_question: dict[str, dict[str, float]] = {}
     for scheme in SCHEMES:
@@ -166,7 +175,11 @@ def main() -> int:
     report["paired_differences"] = paired(questions, per_question)
     for name, d in report["paired_differences"].items():
         print(f"  {name:60s} {d['difference']:+.3f} {d['ci95']}  (n={d['n']})")
+    return report
 
+
+def main() -> int:
+    report = run("dev")
     (HERE / "output").mkdir(exist_ok=True)
     (HERE / "output" / "retrieval-dev.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8",
                                                         newline="\n")
