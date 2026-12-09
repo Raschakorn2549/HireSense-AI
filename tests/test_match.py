@@ -156,3 +156,16 @@ def test_bootstrap_ci_is_repeatable_and_contains_the_estimate():
     lo, hi = bootstrap_ci(stat, len(x))
     assert (lo, hi) == bootstrap_ci(stat, len(x))
     assert lo <= spearman(x, y) <= hi
+
+
+def test_bootstrap_ci_strata_keeps_every_stratum_and_is_reproducible():
+    from hiresense.metrics import bootstrap_ci_strata
+    seen = []
+
+    def stat(samples):
+        seen.append([len(s) for s in samples])
+        return sum(len(set(s)) for s in samples) / 10
+    a = bootstrap_ci_strata(stat, [3, 7], rounds=50)
+    assert all(sizes == [3, 7] for sizes in seen)
+    assert a == bootstrap_ci_strata(stat, [3, 7], rounds=50)
+    assert a[0] <= a[1] <= 1.0

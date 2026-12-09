@@ -71,3 +71,22 @@ def bootstrap_ci(statistic: Callable[[list[int]], float], n: int, rounds: int = 
     lo = values[int((1 - level) / 2 * (len(values) - 1))]
     hi = values[int((1 + level) / 2 * (len(values) - 1))]
     return (lo, hi)
+
+
+def bootstrap_ci_strata(statistic: Callable[[list[list[int]]], float], sizes: Sequence[int], rounds: int = 1000,
+                        seed: str = "phase3", level: float = 0.95) -> tuple[float, float]:
+    """Like bootstrap_ci, but each stratum (e.g. a domain) is resampled on its own, so every
+    resample keeps every domain at its size. `statistic` gets one index list per stratum.
+    Step 3.6: the main number is a mean over domains, and its interval must keep them all."""
+    rng = random.Random(seed)
+    values = []
+    for _ in range(rounds):
+        v = statistic([[rng.randrange(n) for _ in range(n)] for n in sizes])
+        if not math.isnan(v):
+            values.append(v)
+    if not values:
+        return (math.nan, math.nan)
+    values.sort()
+    lo = values[int((1 - level) / 2 * (len(values) - 1))]
+    hi = values[int((1 + level) / 2 * (len(values) - 1))]
+    return (lo, hi)

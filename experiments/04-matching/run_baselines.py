@@ -69,14 +69,16 @@ def timed_scores(matcher, pairs: list[tuple[Doc, Job]]) -> tuple[list[float], fl
 # ---- CareerCorpus dev --------------------------------------------------------------------
 
 class DevSet:
-    """CareerCorpus dev: one (resume, job of its domain and level) pair per resume."""
+    """CareerCorpus dev (or, at step 3.6 only, test): one (resume, job of its domain and level)
+    pair per resume. `self.dev` holds the records of whichever split was asked for."""
 
-    def __init__(self) -> None:
+    def __init__(self, split_name: str = "dev") -> None:
         corpus = cc.load()
         split = cc.load_split()
         if split["sha256"] != corpus.sha256:
             sys.exit("CareerCorpus.xlsx is not the file the split was made from")
-        dev_rows = set(split["dev"])
+        self.split_name = split_name
+        dev_rows = set(split[split_name])
         self.corpus = corpus
         self.dev = dev = [r for r in corpus.records if r.row in dev_rows]
         self.docs = [Doc(f"cc-{r.row}", r.text(), None, tuple(r.sections.items())) for r in dev]
