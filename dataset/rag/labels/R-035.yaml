@@ -1,0 +1,37 @@
+resume_id: R-035
+profile_id: P-R035
+identity_id: I-R035
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ethan Jaidee
+  email: ethan.j@example.com
+  phone: 080-200-0035
+skills_stated:
+- graphql
+- html
+- javascript
+- jquery
+- unit_testing
+- vue
+skills_listed_only:
+- graphql
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: vocational
+  field: Information Technology
+  institution: Southgate Example University
+  end_year: 2023
+experience:
+- title: Junior Web Developer
+  employer: Greenfield Media Example Co
+  start: 2024-12
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,45 @@
+resume_id: R-051
+profile_id: P-R051
+identity_id: I-R051
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mx. Alex Brooks
+  email: alex.b@example.com
+  phone: 080-200-0051
+skills_stated:
+- agile
+- autocad
+- excel
+- google_sheets
+- leadership
+- ms_office
+- power_bi
+- presentation
+- technical_writing
+skills_listed_only:
+- agile
+- autocad
+- excel
+- google_sheets
+- presentation
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Accounting
+  institution: Northfield Example University
+  end_year: 2025
+experience:
+- title: Junior Project Coordinator
+  employer: Amberfield Manufacturing Example Co
+  start: 2025-04
+  end: null
+certifications:
+- 'Microsoft Certified: Power BI Data Analyst Associate'
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 12 May 2004
+  Nationality: Thai

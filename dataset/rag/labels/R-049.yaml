@@ -1,0 +1,42 @@
+resume_id: R-049
+profile_id: P-R049
+identity_id: I-R049
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Hiroshi Kongsuk
+  email: hiroshi.k@example.com
+  phone: 080-200-0049
+skills_stated:
+- airflow
+- data_modeling
+- docker
+- etl
+- gcp
+- mongodb
+- postgresql
+- snowflake
+- spark
+skills_listed_only:
+- data_modeling
+- etl
+- gcp
+- mongodb
+- postgresql
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Southgate Example University
+  end_year: 2023
+experience:
+- title: Junior ETL Developer
+  employer: Kestrel Retail Example Co
+  start: 2024-07
+  end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

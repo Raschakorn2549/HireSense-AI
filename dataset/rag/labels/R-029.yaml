@@ -1,0 +1,47 @@
+resume_id: R-029
+profile_id: P-R029
+identity_id: I-R029
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Thanakorn Jaidee
+  email: thanakorn.j@example.com
+  phone: 080-200-0029
+skills_stated:
+- aws
+- bash
+- docker
+- ec2
+- github_actions
+- networking
+- s3
+skills_listed_only:
+- github_actions
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: vocational
+  field: Computer Science
+  institution: Eastbank Example Institute of Technology
+  end_year: 2017
+experience:
+- title: Senior DevOps Engineer
+  employer: Harbor Health Example Co
+  start: 2025-08
+  end: 2026-10
+- title: Platform Engineer
+  employer: Skylark Foods Example Co
+  start: 2022-07
+  end: 2025-07
+- title: Junior Site Reliability Engineer
+  employer: Meridian Games Example Co
+  start: 2018-07
+  end: 2022-06
+certifications:
+- AWS Certified Cloud Practitioner
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

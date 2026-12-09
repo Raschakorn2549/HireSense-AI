@@ -1,0 +1,52 @@
+resume_id: R-093
+profile_id: P-R093
+identity_id: I-R093
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Deepa Chaiyaporn
+  email: deepa.c@example.com
+  phone: 080-200-0093
+skills_stated:
+- aws
+- git
+- java
+- mongodb
+- mysql
+- nestjs
+- nodejs
+- oop
+- unit_testing
+skills_listed_only:
+- java
+- oop
+mentioned_not_held:
+- postgresql
+- python
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Software Engineering
+  institution: Central Example College
+  end_year: 2012
+experience:
+- title: Senior API Developer
+  employer: Palmview Insurance Example Co
+  start: 2022-11
+  end: 2026-08
+- title: Software Engineer
+  employer: Sandstone Property Example Co
+  start: 2015-03
+  end: 2022-10
+- title: Junior Backend Developer
+  employer: Riverside Energy Example Co
+  start: 2013-07
+  end: 2015-03
+certifications:
+- AWS Certified Cloud Practitioner
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: none
+personal_details: {}

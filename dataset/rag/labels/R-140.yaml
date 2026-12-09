@@ -1,0 +1,45 @@
+resume_id: R-140
+profile_id: P-R140
+identity_id: I-R140
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Kasem Mori
+  email: kasem.m@example.com
+  phone: 080-200-0140
+skills_stated:
+- ci_cd
+- docker
+- github_actions
+- java
+- javascript
+- jenkins
+- python
+- rest_api
+- technical_writing
+- unit_testing
+skills_listed_only:
+- ci_cd
+- java
+- javascript
+- jenkins
+- rest_api
+- technical_writing
+mentioned_not_held: []
+oov_skills:
+- Figma
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Science
+  institution: Southgate Example University
+  end_year: 2023
+experience:
+- title: Junior QA Engineer
+  employer: Kestrel Travel Example Co
+  start: 2024-04
+  end: 2026-08
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

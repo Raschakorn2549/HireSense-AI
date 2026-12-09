@@ -1,0 +1,48 @@
+resume_id: R-114
+profile_id: P-R114
+identity_id: I-R114
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Narong Thongdee
+  email: narong.t@example.com
+  phone: 080-200-0114
+skills_stated:
+- agile
+- ci_cd
+- github_actions
+- javascript
+- python
+- rest_api
+- technical_writing
+- typescript
+skills_listed_only:
+- agile
+- javascript
+mentioned_not_held:
+- java
+- unit_testing
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Northfield Example University
+  end_year: 2017
+experience:
+- title: Senior Software Tester
+  employer: Redwood Foods Example Co
+  start: 2023-10
+  end: null
+- title: QA Engineer
+  employer: Lotus Property Example Co
+  start: 2023-05
+  end: 2023-08
+- title: Junior QA Engineer
+  employer: Amberfield Logistics Example Co
+  start: 2018-10
+  end: 2023-04
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

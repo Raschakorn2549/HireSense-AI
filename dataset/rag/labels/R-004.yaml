@@ -1,0 +1,47 @@
+resume_id: R-004
+profile_id: P-R004
+identity_id: I-R004
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Pongsak Srisuk
+  email: pongsak.s@example.com
+  phone: 080-200-0004
+skills_stated:
+- bigquery
+- data_visualization
+- excel
+- plotly
+- power_bi
+- python
+- seaborn
+- statistics
+skills_listed_only:
+- bigquery
+- python
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Business Administration
+  institution: Southgate Example University
+  end_year: 2023
+experience:
+- title: Data Analyst
+  employer: Ironwood Property Example Co
+  start: 2026-02
+  end: null
+- title: Junior Reporting Analyst
+  employer: Meridian Media Example Co
+  start: 2023-05
+  end: 2026-02
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: header
+personal_details:
+  Date of Birth: 17 April 1999
+  Gender: Male
+  Nationality: Thai

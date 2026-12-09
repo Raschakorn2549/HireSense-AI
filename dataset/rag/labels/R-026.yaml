@@ -1,0 +1,43 @@
+resume_id: R-026
+profile_id: P-R026
+identity_id: I-R026
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Kenji Nguyen
+  email: kenji.n@example.com
+  phone: 080-200-0026
+skills_stated:
+- dotnet
+- go
+- java
+- kafka
+- mysql
+- nestjs
+- rest_api
+- spring_boot
+skills_listed_only:
+- dotnet
+- kafka
+- nestjs
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Southgate Example University
+  end_year: 2019
+experience:
+- title: Software Engineer
+  employer: Sandstone Retail Example Co
+  start: 2021-11
+  end: 2026-10
+- title: Junior API Developer
+  employer: Northgate Energy Example Co
+  start: 2020-05
+  end: 2021-11
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

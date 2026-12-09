@@ -1,0 +1,50 @@
+resume_id: R-022
+profile_id: P-R022
+identity_id: I-R022
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Duc Yodsri
+  email: duc.y@example.com
+  phone: 080-200-0022
+skills_stated:
+- aws
+- aws_lambda
+- ci_cd
+- ec2
+- gcp
+- go
+- jenkins
+- kubernetes
+- python
+- s3
+skills_listed_only:
+- ec2
+- go
+- jenkins
+mentioned_not_held: []
+oov_skills:
+- Jira
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Riverside Example University
+  end_year: 2021
+experience:
+- title: Site Reliability Engineer
+  employer: Copperleaf Energy Example Co
+  start: 2026-02
+  end: null
+- title: Junior Platform Engineer
+  employer: Tidewater Games Example Co
+  start: 2021-01
+  end: 2026-01
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 14 October 1997
+  Gender: Male
+  Marital Status: Married
+  Nationality: Indian

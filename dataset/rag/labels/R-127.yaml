@@ -1,0 +1,40 @@
+resume_id: R-127
+profile_id: P-R127
+identity_id: I-R127
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Deepa Kongsuk
+  email: deepa.k@example.com
+  phone: 080-200-0127
+skills_stated:
+- ab_testing
+- pandas
+- plotly
+- python
+- r_lang
+- sql
+skills_listed_only:
+- ab_testing
+- plotly
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Northfield Example University
+  end_year: 2019
+experience:
+- title: Data Analyst
+  employer: Summit Media Example Co
+  start: 2022-02
+  end: 2026-10
+- title: Junior Reporting Analyst
+  employer: Harbor Foods Example Co
+  start: 2020-09
+  end: 2022-02
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

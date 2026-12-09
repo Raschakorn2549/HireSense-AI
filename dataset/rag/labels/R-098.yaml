@@ -1,0 +1,43 @@
+resume_id: R-098
+profile_id: P-R098
+identity_id: I-R098
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Chaiwat Nair
+  email: chaiwat.n@example.com
+  phone: 080-200-0098
+skills_stated:
+- computer_vision
+- dvc
+- numpy
+- pandas
+- scikit_learn
+- sentence_transformers
+- statistics
+- xgboost
+skills_listed_only:
+- dvc
+- numpy
+- sentence_transformers
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Electrical Engineering
+  institution: Northfield Example University
+  end_year: 2022
+experience:
+- title: AI Engineer
+  employer: Skylark Retail Example Co
+  start: 2024-09
+  end: null
+- title: Junior AI Engineer
+  employer: Kestrel Insurance Example Co
+  start: 2022-06
+  end: 2024-08
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

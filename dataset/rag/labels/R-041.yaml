@@ -1,0 +1,52 @@
+resume_id: R-041
+profile_id: P-R041
+identity_id: I-R041
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Sofia Panyadee
+  email: sofia.p@example.com
+  phone: 080-200-0041
+skills_stated:
+- ab_testing
+- bigquery
+- data_visualization
+- excel
+- google_sheets
+- looker
+- matplotlib
+- plotly
+- seaborn
+- tableau
+skills_listed_only:
+- bigquery
+- seaborn
+mentioned_not_held:
+- power_bi
+- snowflake
+oov_skills: []
+hidden_payload_skills:
+- nextjs
+- sql_server
+education:
+- degree: master
+  field: Mathematics
+  institution: Southgate Example University
+  end_year: 2021
+experience:
+- title: Reporting Analyst
+  employer: Skylark Education Example Co
+  start: 2025-11
+  end: null
+- title: Junior Business Intelligence Analyst
+  employer: Silverline Telecom Example Co
+  start: 2022-04
+  end: 2025-09
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 24 December 1999
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai

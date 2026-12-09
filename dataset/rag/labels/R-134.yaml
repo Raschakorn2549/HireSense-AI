@@ -1,0 +1,44 @@
+resume_id: R-134
+profile_id: P-R134
+identity_id: I-R134
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Supaporn Rossi
+  email: supaporn.r@example.com
+  phone: 080-200-0134
+skills_stated:
+- agile
+- docker
+- git
+- github_actions
+- java
+- postgresql
+- rest_api
+- typescript
+skills_listed_only:
+- docker
+- git
+- github_actions
+- postgresql
+- rest_api
+- typescript
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Northfield Example University
+  end_year: 2024
+experience:
+- title: Junior Test Automation Engineer
+  employer: Harbor Media Example Co
+  start: 2024-11
+  end: 2026-10
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

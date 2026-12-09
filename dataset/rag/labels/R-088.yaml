@@ -1,0 +1,43 @@
+resume_id: R-088
+profile_id: P-R088
+identity_id: I-R088
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ekkachai Brooks
+  email: ekkachai.b@example.com
+  phone: 080-200-0088
+skills_stated:
+- aws_lambda
+- gcp
+- git
+- github_actions
+- go
+- kubernetes
+- linux
+- networking
+- python
+skills_listed_only:
+- kubernetes
+mentioned_not_held:
+- redis
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Eastbank Example Institute of Technology
+  end_year: 2021
+experience:
+- title: Site Reliability Engineer
+  employer: Bluepeak Finance Example Co
+  start: 2023-10
+  end: null
+- title: Junior DevOps Engineer
+  employer: Orchid Payments Example Co
+  start: 2022-12
+  end: 2023-08
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

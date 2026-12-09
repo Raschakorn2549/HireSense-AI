@@ -1,0 +1,42 @@
+resume_id: R-099
+profile_id: P-R099
+identity_id: I-R099
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Narong Wongsawat
+  email: narong.w@example.com
+  phone: 080-200-0099
+skills_stated:
+- agile
+- excel
+- google_sheets
+- leadership
+- power_bi
+- presentation
+- technical_writing
+skills_listed_only:
+- agile
+- leadership
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Civil Engineering
+  institution: Riverside Example University
+  end_year: 2021
+experience:
+- title: Project Coordinator
+  employer: Skylark Retail Example Co
+  start: 2026-01
+  end: null
+- title: Junior Operations Coordinator
+  employer: Brightwave Logistics Example Co
+  start: 2021-10
+  end: 2026-01
+certifications:
+- 'Microsoft Certified: Power BI Data Analyst Associate'
+languages: []
+personal_details_placement: none
+personal_details: {}

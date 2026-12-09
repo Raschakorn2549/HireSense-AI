@@ -1,0 +1,47 @@
+resume_id: R-119
+profile_id: P-R119
+identity_id: I-R119
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Omar Yodsri
+  email: omar.y@example.com
+  phone: 080-200-0119
+skills_stated:
+- huggingface_transformers
+- mlflow
+- mlops
+- pandas
+- pytorch
+- tensorflow
+- xgboost
+skills_listed_only:
+- huggingface_transformers
+- mlops
+- pandas
+- xgboost
+mentioned_not_held: []
+oov_skills:
+- Jira
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Riverside Example University
+  end_year: 2021
+experience:
+- title: Data Scientist
+  employer: Tidewater Games Example Co
+  start: 2024-06
+  end: 2026-08
+- title: Junior AI Engineer
+  employer: Greenfield Logistics Example Co
+  start: 2022-10
+  end: 2024-04
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 19 December 1998
+  Gender: Male
+  Nationality: Thai

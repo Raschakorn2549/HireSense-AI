@@ -1,0 +1,47 @@
+resume_id: R-070
+profile_id: P-R070
+identity_id: I-R070
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Yuki Mori
+  email: yuki.m@example.com
+  phone: 080-200-0070
+skills_stated:
+- aws
+- aws_lambda
+- azure
+- git
+- kubernetes
+- linux
+- redis
+skills_listed_only:
+- redis
+mentioned_not_held:
+- gcp
+- networking
+oov_skills:
+- Trello
+hidden_payload_skills: []
+education:
+- degree: vocational
+  field: Information Technology
+  institution: Eastbank Example Institute of Technology
+  end_year: 2022
+experience:
+- title: DevOps Engineer
+  employer: Summit Payments Example Co
+  start: 2024-06
+  end: null
+- title: Junior DevOps Engineer
+  employer: Palmview Manufacturing Example Co
+  start: 2023-09
+  end: 2024-04
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 1 July 1998
+  Gender: Female
+  Marital Status: Single
+  Nationality: Thai

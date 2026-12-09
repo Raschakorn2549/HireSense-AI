@@ -1,0 +1,41 @@
+resume_id: R-130
+profile_id: P-R130
+identity_id: I-R130
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Leila Saetang
+  email: leila.s@example.com
+  phone: 080-200-0130
+skills_stated:
+- ci_cd
+- docker
+- github_actions
+- javascript
+- python
+- sql
+- technical_writing
+- unit_testing
+skills_listed_only:
+- docker
+- javascript
+- python
+- sql
+mentioned_not_held:
+- jenkins
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Northfield Example University
+  end_year: 2024
+experience:
+- title: Junior Software Tester
+  employer: Northgate Property Example Co
+  start: 2024-11
+  end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

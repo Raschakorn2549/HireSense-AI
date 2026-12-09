@@ -1,0 +1,47 @@
+resume_id: R-136
+profile_id: P-R136
+identity_id: I-R136
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ethan Mori
+  email: ethan.m@example.com
+  phone: 080-200-0136
+skills_stated:
+- docker
+- dvc
+- lightgbm
+- mlflow
+- mlops
+- nltk
+- numpy
+- opencv
+- sql
+- tensorflow
+skills_listed_only:
+- docker
+- lightgbm
+- mlflow
+- mlops
+- nltk
+- numpy
+- sql
+- tensorflow
+mentioned_not_held: []
+oov_skills:
+- Jira
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Electrical Engineering
+  institution: Riverside Example University
+  end_year: 2025
+experience:
+- title: Junior Data Scientist
+  employer: Redwood Foods Example Co
+  start: 2025-12
+  end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

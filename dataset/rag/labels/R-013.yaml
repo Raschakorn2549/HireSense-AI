@@ -1,0 +1,42 @@
+resume_id: R-013
+profile_id: P-R013
+identity_id: I-R013
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Minh Nair
+  email: minh.n@example.com
+  phone: 080-200-0013
+skills_stated:
+- autocad
+- leadership
+- mentoring
+- ms_office
+- presentation
+- sap
+- sql
+- tally
+- technical_writing
+skills_listed_only:
+- technical_writing
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Management
+  institution: Eastbank Example Institute of Technology
+  end_year: 2021
+experience:
+- title: Engineering Assistant
+  employer: Silverline Property Example Co
+  start: 2025-09
+  end: null
+- title: Junior Engineering Assistant
+  employer: Riverside Finance Example Co
+  start: 2022-10
+  end: 2025-07
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

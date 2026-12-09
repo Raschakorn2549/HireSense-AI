@@ -1,0 +1,46 @@
+resume_id: R-058
+profile_id: P-R058
+identity_id: I-R058
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Sofia Sato
+  email: sofia.s@example.com
+  phone: 080-200-0058
+skills_stated:
+- azure
+- bash
+- docker
+- ec2
+- elasticsearch
+- gcp
+- git
+- github_actions
+- linux
+- networking
+skills_listed_only:
+- azure
+- bash
+- ec2
+- gcp
+mentioned_not_held: []
+oov_skills:
+- Visio
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Example University
+  end_year: 2025
+experience:
+- title: Junior Site Reliability Engineer
+  employer: Sandstone Insurance Example Co
+  start: 2026-06
+  end: null
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 9 March 2002
+  Gender: Female
+  Nationality: Thai

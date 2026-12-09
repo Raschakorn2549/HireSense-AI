@@ -1,0 +1,42 @@
+resume_id: R-060
+profile_id: P-R060
+identity_id: I-R060
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Waraporn Haddad
+  email: waraporn.h@example.com
+  phone: 080-200-0060
+skills_stated:
+- bigquery
+- data_visualization
+- excel
+- matplotlib
+- plotly
+- presentation
+- snowflake
+- tableau
+skills_listed_only:
+- matplotlib
+- presentation
+- tableau
+mentioned_not_held: []
+oov_skills:
+- Notion
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Business Administration
+  institution: Riverside Example University
+  end_year: 2025
+experience:
+- title: Junior Reporting Analyst
+  employer: Bluepeak Telecom Example Co
+  start: 2025-10
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

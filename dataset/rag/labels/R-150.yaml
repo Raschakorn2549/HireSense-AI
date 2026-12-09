@@ -1,0 +1,48 @@
+resume_id: R-150
+profile_id: P-R150
+identity_id: I-R150
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ekkachai Wong
+  email: ekkachai.w@example.com
+  phone: 080-200-0150
+skills_stated:
+- css
+- javascript
+- jquery
+- nextjs
+- photoshop
+- rest_api
+- sass
+- tailwind
+- typescript
+- unit_testing
+skills_listed_only:
+- css
+- nextjs
+- photoshop
+- typescript
+- unit_testing
+mentioned_not_held: []
+oov_skills:
+- Notion
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Southgate Example University
+  end_year: 2022
+experience:
+- title: UI Engineer
+  employer: Skylark Media Example Co
+  start: 2024-05
+  end: null
+- title: Junior Frontend Developer
+  employer: Skylark Education Example Co
+  start: 2023-08
+  end: 2024-03
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

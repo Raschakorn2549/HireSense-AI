@@ -1,0 +1,43 @@
+resume_id: R-020
+profile_id: P-R020
+identity_id: I-R020
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Pranee Pham
+  email: pranee.p@example.com
+  phone: 080-200-0020
+skills_stated:
+- matlab
+- mentoring
+- ms_office
+- power_bi
+- presentation
+- sap
+- sql
+- tally
+- technical_writing
+skills_listed_only:
+- ms_office
+- power_bi
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Business Administration
+  institution: Central Example College
+  end_year: 2022
+experience:
+- title: Project Coordinator
+  employer: Amberfield Health Example Co
+  start: 2026-04
+  end: null
+- title: Junior Project Coordinator
+  employer: Ironwood Foods Example Co
+  start: 2023-07
+  end: 2026-03
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

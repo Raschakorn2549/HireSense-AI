@@ -1,0 +1,53 @@
+resume_id: R-107
+profile_id: P-R107
+identity_id: I-R107
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ravi Nguyen
+  email: ravi.n@example.com
+  phone: 080-200-0107
+skills_stated:
+- css
+- git
+- graphql
+- nextjs
+- nodejs
+- photoshop
+- react
+- tailwind
+- typescript
+- unit_testing
+- vue
+skills_listed_only:
+- git
+- nextjs
+- photoshop
+- tailwind
+- unit_testing
+mentioned_not_held:
+- agile
+- javascript
+oov_skills:
+- Figma
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Science
+  institution: Northfield Example University
+  end_year: 2022
+experience:
+- title: UI Engineer
+  employer: Summit Games Example Co
+  start: 2026-03
+  end: null
+- title: Junior UI Engineer
+  employer: Tidewater Education Example Co
+  start: 2023-11
+  end: 2026-03
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: none
+personal_details: {}

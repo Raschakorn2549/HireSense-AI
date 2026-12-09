@@ -1,0 +1,47 @@
+resume_id: R-046
+profile_id: P-R046
+identity_id: I-R046
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Linh Nguyen
+  email: linh.n@example.com
+  phone: 080-200-0046
+skills_stated:
+- aws
+- nltk
+- numpy
+- pandas
+- python
+- pytorch
+- scikit_learn
+- statistics
+skills_listed_only:
+- aws
+- numpy
+- python
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Central Example College
+  end_year: 2014
+experience:
+- title: Senior AI Engineer
+  employer: Copperleaf Property Example Co
+  start: 2022-09
+  end: 2026-07
+- title: Junior AI Engineer
+  employer: Silverline Manufacturing Example Co
+  start: 2014-04
+  end: 2022-07
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 21 November 1993
+  Gender: Female
+  Marital Status: Single
+  Nationality: Thai

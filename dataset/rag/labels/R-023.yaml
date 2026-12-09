@@ -1,0 +1,52 @@
+resume_id: R-023
+profile_id: P-R023
+identity_id: I-R023
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Waraporn Sato
+  email: waraporn.s@example.com
+  phone: 080-200-0023
+skills_stated:
+- agile
+- github_actions
+- java
+- javascript
+- jenkins
+- postgresql
+- sql
+- technical_writing
+- typescript
+- unit_testing
+skills_listed_only:
+- github_actions
+- postgresql
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills:
+- ci_cd
+- machine_learning
+education:
+- degree: master
+  field: Information Technology
+  institution: Northfield Example University
+  end_year: 2013
+experience:
+- title: Senior Software Tester
+  employer: Silverline Payments Example Co
+  start: 2023-12
+  end: null
+- title: Test Automation Engineer
+  employer: Summit Logistics Example Co
+  start: 2021-12
+  end: 2023-11
+- title: Junior Test Automation Engineer
+  employer: Riverside Telecom Example Co
+  start: 2014-06
+  end: 2021-12
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

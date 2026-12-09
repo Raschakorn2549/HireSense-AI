@@ -1,0 +1,42 @@
+resume_id: R-092
+profile_id: P-R092
+identity_id: I-R092
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Pongsak Nguyen
+  email: pongsak.n@example.com
+  phone: 080-200-0092
+skills_stated:
+- google_sheets
+- matlab
+- ms_office
+- presentation
+- sap
+- tally
+- technical_writing
+skills_listed_only:
+- matlab
+- ms_office
+- tally
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Accounting
+  institution: Central Example College
+  end_year: 2025
+experience:
+- title: Junior Project Coordinator
+  employer: Skylark Education Example Co
+  start: 2026-01
+  end: 2026-07
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 12 June 2004
+  Gender: Male
+  Marital Status: Single
+  Nationality: Thai

@@ -1,0 +1,42 @@
+resume_id: R-145
+profile_id: P-R145
+identity_id: I-R145
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Pongsak Iyer
+  email: pongsak.i@example.com
+  phone: 080-200-0145
+skills_stated:
+- airflow
+- aws
+- bash
+- etl
+- kafka
+- mongodb
+- postgresql
+- snowflake
+- sql
+skills_listed_only:
+- aws
+- bash
+- kafka
+- mongodb
+- sql
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Central Example College
+  end_year: 2023
+experience:
+- title: Junior ETL Developer
+  employer: Brightwave Games Example Co
+  start: 2024-01
+  end: 2026-07
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

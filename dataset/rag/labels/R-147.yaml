@@ -1,0 +1,46 @@
+resume_id: R-147
+profile_id: P-R147
+identity_id: I-R147
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Kenji Rattanakul
+  email: kenji.r@example.com
+  phone: 080-200-0147
+skills_stated:
+- agile
+- angular
+- css
+- git
+- graphql
+- html
+- unit_testing
+- vue
+skills_listed_only:
+- git
+mentioned_not_held:
+- tailwind
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: vocational
+  field: Information Technology
+  institution: Eastbank Example Institute of Technology
+  end_year: 2015
+experience:
+- title: Senior Frontend Developer
+  employer: Silverline Media Example Co
+  start: 2023-06
+  end: null
+- title: Frontend Developer
+  employer: Redwood Health Example Co
+  start: 2021-10
+  end: 2023-05
+- title: Junior UI Engineer
+  employer: Sandstone Property Example Co
+  start: 2016-01
+  end: 2021-08
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

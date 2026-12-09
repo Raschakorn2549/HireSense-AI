@@ -1,0 +1,48 @@
+resume_id: R-024
+profile_id: P-R024
+identity_id: I-R024
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Anan Rattanakul
+  email: anan.r@example.com
+  phone: 080-200-0024
+skills_stated:
+- agile
+- ci_cd
+- docker
+- git
+- java
+- jenkins
+- python
+- sql
+- unit_testing
+skills_listed_only:
+- agile
+- ci_cd
+- docker
+- java
+- jenkins
+- python
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Northfield Example University
+  end_year: 2023
+experience:
+- title: Junior QA Engineer
+  employer: Greenfield Energy Example Co
+  start: 2024-07
+  end: 2026-09
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 28 March 2000
+  Gender: Male
+  Nationality: Thai

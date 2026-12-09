@@ -1,0 +1,48 @@
+resume_id: R-065
+profile_id: P-R065
+identity_id: I-R065
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Anan Yodsri
+  email: anan.y@example.com
+  phone: 080-200-0065
+skills_stated:
+- agile
+- css
+- git
+- javascript
+- nodejs
+- rest_api
+- sass
+- tailwind
+- vue
+skills_listed_only:
+- nodejs
+- sass
+mentioned_not_held:
+- redux
+- unit_testing
+oov_skills:
+- Visio
+hidden_payload_skills:
+- looker
+- spark
+education:
+- degree: bachelor
+  field: Multimedia Design
+  institution: Central Example College
+  end_year: 2014
+experience:
+- title: Senior UI Engineer
+  employer: Riverside Games Example Co
+  start: 2022-02
+  end: null
+- title: Junior Web Developer
+  employer: Orchid Insurance Example Co
+  start: 2015-06
+  end: 2021-12
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

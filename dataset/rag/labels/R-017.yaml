@@ -1,0 +1,52 @@
+resume_id: R-017
+profile_id: P-R017
+identity_id: I-R017
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Waraporn Iyer
+  email: waraporn.i@example.com
+  phone: 080-200-0017
+skills_stated:
+- django
+- docker
+- dotnet
+- flask
+- go
+- java
+- nodejs
+- postgresql
+- rest_api
+- sql_server
+- unit_testing
+skills_listed_only:
+- dotnet
+- flask
+- go
+- postgresql
+- unit_testing
+mentioned_not_held:
+- c_sharp
+oov_skills:
+- Confluence
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Software Engineering
+  institution: Eastbank Example Institute of Technology
+  end_year: 2020
+experience:
+- title: Software Engineer
+  employer: Tidewater Energy Example Co
+  start: 2022-02
+  end: null
+- title: Junior Backend Developer
+  employer: Sandstone Foods Example Co
+  start: 2020-10
+  end: 2021-12
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

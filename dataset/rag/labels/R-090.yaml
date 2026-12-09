@@ -1,0 +1,45 @@
+resume_id: R-090
+profile_id: P-R090
+identity_id: I-R090
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ravi Silva
+  email: ravi.s@example.com
+  phone: 080-200-0090
+skills_stated:
+- airflow
+- aws
+- dbt
+- docker
+- etl
+- kafka
+- python
+- s3
+- snowflake
+- sql
+skills_listed_only:
+- airflow
+- docker
+- etl
+- s3
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Eastbank Example Institute of Technology
+  end_year: 2025
+experience:
+- title: Junior Analytics Engineer
+  employer: Lotus Telecom Example Co
+  start: 2026-02
+  end: null
+certifications:
+- AWS Certified Cloud Practitioner
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

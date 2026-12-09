@@ -1,0 +1,42 @@
+resume_id: R-078
+profile_id: P-R078
+identity_id: I-R078
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Anan Nguyen
+  email: anan.n@example.com
+  phone: 080-200-0078
+skills_stated:
+- autocad
+- google_sheets
+- matlab
+- sap
+- tally
+- technical_writing
+skills_listed_only:
+- technical_writing
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Accounting
+  institution: Eastbank Example Institute of Technology
+  end_year: 2022
+experience:
+- title: Operations Coordinator
+  employer: Meridian Insurance Example Co
+  start: 2025-07
+  end: null
+- title: Junior Finance Officer
+  employer: Brightwave Payments Example Co
+  start: 2023-07
+  end: 2025-07
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 17 August 2000
+  Gender: Male
+  Nationality: Vietnamese

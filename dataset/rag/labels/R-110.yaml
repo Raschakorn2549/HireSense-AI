@@ -1,0 +1,45 @@
+resume_id: R-110
+profile_id: P-R110
+identity_id: I-R110
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Marco Hughes
+  email: marco.h@example.com
+  phone: 080-200-0110
+skills_stated:
+- ci_cd
+- docker
+- java
+- jenkins
+- postgresql
+- python
+- rest_api
+- typescript
+- unit_testing
+skills_listed_only:
+- ci_cd
+- docker
+- jenkins
+- python
+- rest_api
+- unit_testing
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Example University
+  end_year: 2024
+experience:
+- title: Junior Test Automation Engineer
+  employer: Palmview Games Example Co
+  start: 2025-10
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,47 @@
+resume_id: R-074
+profile_id: P-R074
+identity_id: I-R074
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ravi Brooks
+  email: ravi.b@example.com
+  phone: 080-200-0074
+skills_stated:
+- airflow
+- aws
+- azure
+- dbt
+- etl
+- git
+- hadoop
+- python
+- spark
+- sql
+skills_listed_only:
+- etl
+- hadoop
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Northfield Example University
+  end_year: 2021
+experience:
+- title: Analytics Engineer
+  employer: Bluepeak Education Example Co
+  start: 2023-06
+  end: null
+- title: Junior ETL Developer
+  employer: Riverside Logistics Example Co
+  start: 2022-11
+  end: 2023-05
+certifications:
+- AWS Certified Cloud Practitioner
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

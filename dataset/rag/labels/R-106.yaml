@@ -1,0 +1,47 @@
+resume_id: R-106
+profile_id: P-R106
+identity_id: I-R106
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Kanya Hughes
+  email: kanya.h@example.com
+  phone: 080-200-0106
+skills_stated:
+- ab_testing
+- data_visualization
+- google_sheets
+- looker
+- plotly
+- python
+- snowflake
+- statistics
+- tableau
+skills_listed_only:
+- ab_testing
+- python
+- snowflake
+mentioned_not_held:
+- matplotlib
+- presentation
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Economics
+  institution: Eastbank Example Institute of Technology
+  end_year: 2015
+experience:
+- title: Senior Business Intelligence Analyst
+  employer: Brightwave Energy Example Co
+  start: 2020-07
+  end: null
+- title: Junior Data Analyst
+  employer: Kestrel Health Example Co
+  start: 2016-10
+  end: 2020-07
+certifications:
+- Tableau Desktop Specialist
+languages: []
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,47 @@
+resume_id: R-073
+profile_id: P-R073
+identity_id: I-R073
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Pranee Boonmee
+  email: pranee.b@example.com
+  phone: 080-200-0073
+skills_stated:
+- docker
+- ec2
+- git
+- linux
+- networking
+- python
+- terraform
+skills_listed_only:
+- ec2
+mentioned_not_held: []
+oov_skills:
+- Visio
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Information Technology
+  institution: Central Example College
+  end_year: 2015
+experience:
+- title: Senior Site Reliability Engineer
+  employer: Palmview Property Example Co
+  start: 2022-11
+  end: null
+- title: Junior Platform Engineer
+  employer: Sandstone Insurance Example Co
+  start: 2015-11
+  end: 2022-11
+certifications:
+- 'HashiCorp Certified: Terraform Associate'
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: header
+personal_details:
+  Date of Birth: 1 October 1991
+  Gender: Female
+  Nationality: Thai

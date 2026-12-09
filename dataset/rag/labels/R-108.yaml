@@ -1,0 +1,49 @@
+resume_id: R-108
+profile_id: P-R108
+identity_id: I-R108
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Kasem Nair
+  email: kasem.n@example.com
+  phone: 080-200-0108
+skills_stated:
+- bigquery
+- data_visualization
+- excel
+- google_sheets
+- matplotlib
+- pandas
+- r_lang
+- seaborn
+- statistics
+skills_listed_only:
+- data_visualization
+- google_sheets
+- matplotlib
+mentioned_not_held:
+- power_bi
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Statistics
+  institution: Southgate Example University
+  end_year: 2023
+experience:
+- title: Data Analyst
+  employer: Riverside Logistics Example Co
+  start: 2024-06
+  end: 2026-10
+- title: Junior Data Analyst
+  employer: Bluepeak Property Example Co
+  start: 2023-09
+  end: 2024-06
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 8 December 2001
+  Gender: Male
+  Marital Status: Single
+  Nationality: Thai

@@ -1,0 +1,47 @@
+resume_id: R-030
+profile_id: P-R030
+identity_id: I-R030
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Kanya Panyadee
+  email: kanya.p@example.com
+  phone: 080-200-0030
+skills_stated:
+- graphql
+- html
+- jquery
+- nodejs
+- photoshop
+- react
+- sass
+- typescript
+- vue
+skills_listed_only:
+- html
+- photoshop
+- typescript
+mentioned_not_held:
+- javascript
+- unit_testing
+oov_skills:
+- Notion
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Science
+  institution: Northfield Example University
+  end_year: 2020
+experience:
+- title: UI Engineer
+  employer: Lotus Finance Example Co
+  start: 2022-04
+  end: 2026-10
+- title: Junior Frontend Developer
+  employer: Redwood Logistics Example Co
+  start: 2021-06
+  end: 2022-04
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

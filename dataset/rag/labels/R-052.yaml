@@ -1,0 +1,43 @@
+resume_id: R-052
+profile_id: P-R052
+identity_id: I-R052
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Sofia Nair
+  email: sofia.n@example.com
+  phone: 080-200-0052
+skills_stated:
+- dotnet
+- fastapi
+- linux
+- mysql
+- nestjs
+- nodejs
+- postgresql
+- unit_testing
+skills_listed_only:
+- dotnet
+- mysql
+- unit_testing
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Software Engineering
+  institution: Northfield Example University
+  end_year: 2020
+experience:
+- title: Software Engineer
+  employer: Meridian Logistics Example Co
+  start: 2022-11
+  end: null
+- title: Junior API Developer
+  employer: Orchid Foods Example Co
+  start: 2021-06
+  end: 2022-11
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

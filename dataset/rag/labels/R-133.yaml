@@ -1,0 +1,49 @@
+resume_id: R-133
+profile_id: P-R133
+identity_id: I-R133
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Busaba Hughes
+  email: busaba.h@example.com
+  phone: 080-200-0133
+skills_stated:
+- c_sharp
+- express
+- kafka
+- kubernetes
+- microservices
+- oop
+- rest_api
+- sql_server
+skills_listed_only:
+- c_sharp
+- express
+- kafka
+- kubernetes
+- rest_api
+- sql_server
+mentioned_not_held: []
+oov_skills:
+- Postman
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Riverside Example University
+  end_year: 2025
+experience:
+- title: Junior Software Engineer
+  employer: Amberfield Travel Example Co
+  start: 2026-01
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 7 July 2003
+  Gender: Female
+  Marital Status: Single
+  Nationality: Thai

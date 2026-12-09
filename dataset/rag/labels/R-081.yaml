@@ -1,0 +1,49 @@
+resume_id: R-081
+profile_id: P-R081
+identity_id: I-R081
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Kasem Kongsuk
+  email: kasem.k@example.com
+  phone: 080-200-0081
+skills_stated:
+- aws
+- bash
+- ci_cd
+- ec2
+- elasticsearch
+- go
+- jenkins
+- kubernetes
+- networking
+- python
+- s3
+skills_listed_only:
+- aws
+- ci_cd
+- ec2
+- jenkins
+- networking
+- s3
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Southgate Example University
+  end_year: 2025
+experience:
+- title: Junior Platform Engineer
+  employer: Silverline Retail Example Co
+  start: 2026-01
+  end: 2026-11
+certifications:
+- Certified Kubernetes Administrator (CKA)
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 23 April 2004
+  Gender: Male
+  Nationality: Thai

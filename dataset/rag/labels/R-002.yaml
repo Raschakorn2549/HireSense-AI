@@ -1,0 +1,45 @@
+resume_id: R-002
+profile_id: P-R002
+identity_id: I-R002
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Hiroshi Silva
+  email: hiroshi.s@example.com
+  phone: 080-200-0002
+skills_stated:
+- azure
+- bash
+- bigquery
+- docker
+- etl
+- gcp
+- kafka
+- mongodb
+skills_listed_only:
+- bash
+- bigquery
+- etl
+mentioned_not_held:
+- data_modeling
+- dbt
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Science
+  institution: Northfield Example University
+  end_year: 2025
+experience:
+- title: Junior ETL Developer
+  employer: Palmview Payments Example Co
+  start: 2025-04
+  end: null
+certifications:
+- 'Microsoft Certified: Azure Fundamentals'
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 26 March 2003
+  Gender: Male
+  Nationality: Thai

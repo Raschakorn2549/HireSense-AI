@@ -1,0 +1,47 @@
+resume_id: R-144
+profile_id: P-R144
+identity_id: I-R144
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Kanya Wongsawat
+  email: kanya.w@example.com
+  phone: 080-200-0144
+skills_stated:
+- autocad
+- excel
+- google_sheets
+- leadership
+- matlab
+- mentoring
+- power_bi
+- presentation
+- sap
+- tally
+skills_listed_only:
+- google_sheets
+- leadership
+- mentoring
+- power_bi
+mentioned_not_held:
+- ms_office
+oov_skills: []
+hidden_payload_skills:
+- sass
+- spring_boot
+education:
+- degree: bachelor
+  field: Civil Engineering
+  institution: Eastbank Example Institute of Technology
+  end_year: 2024
+experience:
+- title: Junior Operations Coordinator
+  employer: Greenfield Games Example Co
+  start: 2024-08
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,56 @@
+resume_id: R-071
+profile_id: P-R071
+identity_id: I-R071
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Supaporn Silva
+  email: supaporn.s@example.com
+  phone: 080-200-0071
+skills_stated:
+- bash
+- bigquery
+- data_modeling
+- docker
+- etl
+- gcp
+- git
+- kafka
+- postgresql
+- python
+- snowflake
+skills_listed_only:
+- data_modeling
+- etl
+- python
+- snowflake
+mentioned_not_held: []
+oov_skills:
+- Visio
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Science
+  institution: Central Example College
+  end_year: 2016
+experience:
+- title: Senior ETL Developer
+  employer: Silverline Energy Example Co
+  start: 2025-03
+  end: 2026-11
+- title: ETL Developer
+  employer: Greenfield Retail Example Co
+  start: 2022-10
+  end: 2025-03
+- title: Junior ETL Developer
+  employer: Amberfield Education Example Co
+  start: 2016-07
+  end: 2022-08
+certifications:
+- Google Cloud Associate Cloud Engineer
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 18 November 1992
+  Gender: Female
+  Nationality: Thai

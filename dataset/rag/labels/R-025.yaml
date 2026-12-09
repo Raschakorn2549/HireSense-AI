@@ -1,0 +1,48 @@
+resume_id: R-025
+profile_id: P-R025
+identity_id: I-R025
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Omar Silva
+  email: omar.s@example.com
+  phone: 080-200-0025
+skills_stated:
+- computer_vision
+- docker
+- keras
+- lightgbm
+- machine_learning
+- nlp
+- nltk
+- pandas
+- sql
+- xgboost
+skills_listed_only:
+- machine_learning
+- pandas
+- sql
+- xgboost
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Southgate Example University
+  end_year: 2021
+experience:
+- title: Machine Learning Engineer
+  employer: Orchid Health Example Co
+  start: 2025-03
+  end: null
+- title: Junior Data Scientist
+  employer: Kestrel Property Example Co
+  start: 2022-10
+  end: 2025-03
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: none
+personal_details: {}

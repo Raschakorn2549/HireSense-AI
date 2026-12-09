@@ -1,0 +1,44 @@
+resume_id: R-115
+profile_id: P-R115
+identity_id: I-R115
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Kanya Brooks
+  email: kanya.b@example.com
+  phone: 080-200-0115
+skills_stated:
+- computer_vision
+- dvc
+- lightgbm
+- mlflow
+- mlops
+- numpy
+- pytorch
+skills_listed_only:
+- computer_vision
+- dvc
+- mlflow
+- mlops
+- numpy
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Northfield Example University
+  end_year: 2024
+experience:
+- title: Junior Data Scientist
+  employer: Skylark Energy Example Co
+  start: 2024-08
+  end: 2026-07
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 8 June 2003
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai

@@ -1,0 +1,41 @@
+resume_id: R-077
+profile_id: P-R077
+identity_id: I-R077
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Wichai Yodsri
+  email: wichai.y@example.com
+  phone: 080-200-0077
+skills_stated:
+- aws
+- docker
+- keras
+- lightgbm
+- opencv
+- sql
+skills_listed_only:
+- docker
+- keras
+- opencv
+mentioned_not_held: []
+oov_skills:
+- Postman
+hidden_payload_skills: []
+education:
+- degree: vocational
+  field: Electrical Engineering
+  institution: Southgate Example University
+  end_year: 2025
+experience:
+- title: Junior Data Scientist
+  employer: Northgate Property Example Co
+  start: 2025-11
+  end: null
+certifications:
+- AWS Certified Cloud Practitioner
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

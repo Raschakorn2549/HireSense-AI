@@ -1,0 +1,41 @@
+resume_id: R-007
+profile_id: P-R007
+identity_id: I-R007
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Thu Wong
+  email: thu.w@example.com
+  phone: 080-200-0007
+skills_stated:
+- docker
+- github_actions
+- javascript
+- jenkins
+- python
+- unit_testing
+skills_listed_only:
+- github_actions
+mentioned_not_held:
+- git
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Eastbank Example Institute of Technology
+  end_year: 2024
+experience:
+- title: Junior QA Engineer
+  employer: Bluepeak Manufacturing Example Co
+  start: 2025-05
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 7 May 2001
+  Gender: Female
+  Nationality: Thai

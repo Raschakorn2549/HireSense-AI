@@ -1,0 +1,41 @@
+resume_id: R-105
+profile_id: P-R105
+identity_id: I-R105
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Grace Rossi
+  email: grace.r@example.com
+  phone: 080-200-0105
+skills_stated:
+- ab_testing
+- excel
+- looker
+- pandas
+- power_bi
+- python
+- seaborn
+skills_listed_only:
+- power_bi
+- python
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Mathematics
+  institution: Southgate Example University
+  end_year: 2020
+experience:
+- title: Data Analyst
+  employer: Orchid Finance Example Co
+  start: 2025-12
+  end: 2026-08
+- title: Junior Reporting Analyst
+  employer: Lotus Education Example Co
+  start: 2020-06
+  end: 2025-12
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

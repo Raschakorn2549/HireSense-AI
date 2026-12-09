@@ -1,0 +1,51 @@
+resume_id: R-054
+profile_id: P-R054
+identity_id: I-R054
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Busaba Brooks
+  email: busaba.b@example.com
+  phone: 080-200-0054
+skills_stated:
+- agile
+- angular
+- css
+- html
+- javascript
+- nextjs
+- nodejs
+- photoshop
+- redux
+- unit_testing
+skills_listed_only:
+- nodejs
+- photoshop
+- unit_testing
+mentioned_not_held:
+- jquery
+oov_skills:
+- Slack
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Science
+  institution: Southgate Example University
+  end_year: 2014
+experience:
+- title: Senior UI Engineer
+  employer: Harbor Insurance Example Co
+  start: 2025-11
+  end: null
+- title: Frontend Developer
+  employer: Kestrel Insurance Example Co
+  start: 2022-06
+  end: 2025-10
+- title: Junior Web Developer
+  employer: Summit Property Example Co
+  start: 2015-07
+  end: 2022-06
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,43 @@
+resume_id: R-096
+profile_id: P-R096
+identity_id: I-R096
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Ananya Kongsuk
+  email: ananya.k@example.com
+  phone: 080-200-0096
+skills_stated:
+- bash
+- docker
+- ec2
+- elasticsearch
+- github_actions
+- kubernetes
+- redis
+- s3
+skills_listed_only:
+- bash
+- github_actions
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills:
+- spacy
+- xgboost
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Eastbank Example Institute of Technology
+  end_year: 2024
+experience:
+- title: Junior Platform Engineer
+  employer: Sandstone Travel Example Co
+  start: 2024-09
+  end: 2026-09
+certifications:
+- Certified Kubernetes Administrator (CKA)
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: none
+personal_details: {}

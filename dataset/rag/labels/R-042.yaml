@@ -1,0 +1,46 @@
+resume_id: R-042
+profile_id: P-R042
+identity_id: I-R042
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Grace Nguyen
+  email: grace.n@example.com
+  phone: 080-200-0042
+skills_stated:
+- ab_testing
+- bigquery
+- data_visualization
+- matplotlib
+- plotly
+- python
+- r_lang
+- statistics
+- tableau
+skills_listed_only:
+- bigquery
+- python
+- statistics
+mentioned_not_held:
+- pandas
+oov_skills:
+- Jira
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Example University
+  end_year: 2022
+experience:
+- title: Business Intelligence Analyst
+  employer: Bluepeak Logistics Example Co
+  start: 2023-11
+  end: null
+- title: Junior Business Intelligence Analyst
+  employer: Summit Media Example Co
+  start: 2022-04
+  end: 2023-11
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

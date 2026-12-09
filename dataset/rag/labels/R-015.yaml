@@ -1,0 +1,50 @@
+resume_id: R-015
+profile_id: P-R015
+identity_id: I-R015
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Chaiwat Rossi
+  email: chaiwat.r@example.com
+  phone: 080-200-0015
+skills_stated:
+- aws
+- data_modeling
+- docker
+- etl
+- git
+- hadoop
+- kafka
+- postgresql
+- python
+- s3
+skills_listed_only:
+- docker
+- etl
+- kafka
+- postgresql
+- python
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Example University
+  end_year: 2022
+experience:
+- title: ETL Developer
+  employer: Orchid Games Example Co
+  start: 2023-03
+  end: 2026-11
+- title: Junior Analytics Engineer
+  employer: Harbor Media Example Co
+  start: 2022-06
+  end: 2023-03
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 3 May 1998
+  Gender: Male
+  Nationality: Indian

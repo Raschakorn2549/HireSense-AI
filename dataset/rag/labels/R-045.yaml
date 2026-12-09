@@ -1,0 +1,47 @@
+resume_id: R-045
+profile_id: P-R045
+identity_id: I-R045
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Vikram Saetang
+  email: vikram.s@example.com
+  phone: 080-200-0045
+skills_stated:
+- aws
+- django
+- dotnet
+- elasticsearch
+- express
+- fastapi
+- go
+- php
+- python
+- redis
+skills_listed_only:
+- aws
+- django
+- fastapi
+mentioned_not_held:
+- docker
+- sql_server
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Central Example College
+  end_year: 2016
+experience:
+- title: Senior API Developer
+  employer: Harbor Media Example Co
+  start: 2024-11
+  end: null
+- title: Junior Software Engineer
+  employer: Lotus Logistics Example Co
+  start: 2017-06
+  end: 2024-11
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

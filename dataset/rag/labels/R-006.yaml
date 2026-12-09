@@ -1,0 +1,51 @@
+resume_id: R-006
+profile_id: P-R006
+identity_id: I-R006
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Malee Panyadee
+  email: malee.p@example.com
+  phone: 080-200-0006
+skills_stated:
+- agile
+- git
+- graphql
+- jquery
+- nodejs
+- react
+- redux
+- sass
+- tailwind
+- unit_testing
+skills_listed_only:
+- agile
+- git
+- graphql
+- jquery
+- nodejs
+- redux
+- sass
+- tailwind
+mentioned_not_held:
+- photoshop
+- rest_api
+oov_skills:
+- Visio
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Eastbank Example Institute of Technology
+  end_year: 2025
+experience:
+- title: Junior UI Engineer
+  employer: Lotus Foods Example Co
+  start: 2026-06
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

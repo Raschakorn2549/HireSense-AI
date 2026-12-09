@@ -1,0 +1,46 @@
+resume_id: R-082
+profile_id: P-R082
+identity_id: I-R082
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Anan Iyer
+  email: anan.i@example.com
+  phone: 080-200-0082
+skills_stated:
+- ci_cd
+- docker
+- git
+- java
+- javascript
+- jenkins
+- python
+- technical_writing
+skills_listed_only:
+- docker
+- git
+mentioned_not_held:
+- sql
+oov_skills:
+- Figma
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Southgate Example University
+  end_year: 2020
+experience:
+- title: QA Engineer
+  employer: Summit Manufacturing Example Co
+  start: 2022-02
+  end: null
+- title: Junior Test Automation Engineer
+  employer: Riverside Payments Example Co
+  start: 2020-06
+  end: 2022-02
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

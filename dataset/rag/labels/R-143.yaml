@@ -1,0 +1,46 @@
+resume_id: R-143
+profile_id: P-R143
+identity_id: I-R143
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Anong Hughes
+  email: anong.h@example.com
+  phone: 080-200-0143
+skills_stated:
+- agile
+- excel
+- google_sheets
+- leadership
+- matlab
+- mentoring
+- presentation
+- sql
+- tally
+- technical_writing
+skills_listed_only:
+- excel
+- google_sheets
+- leadership
+- matlab
+- technical_writing
+mentioned_not_held:
+- ms_office
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Accounting
+  institution: Northfield Example University
+  end_year: 2024
+experience:
+- title: Junior Operations Coordinator
+  employer: Redwood Telecom Example Co
+  start: 2024-10
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,55 @@
+resume_id: R-111
+profile_id: P-R111
+identity_id: I-R111
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Waraporn Srisuk
+  email: waraporn.s@example.com
+  phone: 080-200-0111
+skills_stated:
+- aws
+- bash
+- bigquery
+- data_modeling
+- docker
+- etl
+- gcp
+- hadoop
+- postgresql
+- python
+- spark
+skills_listed_only:
+- data_modeling
+- docker
+- etl
+- gcp
+mentioned_not_held:
+- git
+- kafka
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Eastbank Example Institute of Technology
+  end_year: 2017
+experience:
+- title: Senior Data Engineer
+  employer: Ironwood Foods Example Co
+  start: 2025-08
+  end: null
+- title: Analytics Engineer
+  employer: Brightwave Travel Example Co
+  start: 2017-08
+  end: 2025-07
+- title: Junior Analytics Engineer
+  employer: Kestrel Telecom Example Co
+  start: 2017-01
+  end: 2017-08
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: none
+personal_details: {}

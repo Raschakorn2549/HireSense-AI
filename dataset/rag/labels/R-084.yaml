@@ -1,0 +1,39 @@
+resume_id: R-084
+profile_id: P-R084
+identity_id: I-R084
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ethan Wong
+  email: ethan.w@example.com
+  phone: 080-200-0084
+skills_stated:
+- excel
+- google_sheets
+- looker
+- matplotlib
+- plotly
+- presentation
+- seaborn
+- statistics
+skills_listed_only:
+- looker
+- presentation
+mentioned_not_held: []
+oov_skills:
+- Confluence
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Statistics
+  institution: Southgate Example University
+  end_year: 2023
+experience:
+- title: Junior Business Intelligence Analyst
+  employer: Summit Health Example Co
+  start: 2024-10
+  end: 2026-09
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

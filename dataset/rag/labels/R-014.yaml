@@ -1,0 +1,54 @@
+resume_id: R-014
+profile_id: P-R014
+identity_id: I-R014
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Yuki Wongsawat
+  email: yuki.w@example.com
+  phone: 080-200-0014
+skills_stated:
+- autocad
+- excel
+- google_sheets
+- leadership
+- mentoring
+- power_bi
+- presentation
+- tally
+- technical_writing
+skills_listed_only:
+- excel
+- tally
+- technical_writing
+mentioned_not_held:
+- matlab
+- ms_office
+oov_skills:
+- Visio
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Management
+  institution: Southgate Example University
+  end_year: 2023
+experience:
+- title: Engineering Assistant
+  employer: Riverside Insurance Example Co
+  start: 2025-11
+  end: 2026-09
+- title: Junior Project Coordinator
+  employer: Orchid Telecom Example Co
+  start: 2023-01
+  end: 2025-11
+certifications:
+- 'Microsoft Certified: Power BI Data Analyst Associate'
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 25 March 2000
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai

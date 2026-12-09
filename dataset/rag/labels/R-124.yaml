@@ -1,0 +1,46 @@
+resume_id: R-124
+profile_id: P-R124
+identity_id: I-R124
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Mei Wong
+  email: mei.w@example.com
+  phone: 080-200-0124
+skills_stated:
+- airflow
+- dbt
+- docker
+- etl
+- gcp
+- git
+- kafka
+- mongodb
+- python
+- sql
+skills_listed_only:
+- etl
+- mongodb
+mentioned_not_held: []
+oov_skills:
+- Jira
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Central Example College
+  end_year: 2017
+experience:
+- title: Senior Data Engineer
+  employer: Skylark Retail Example Co
+  start: 2026-03
+  end: null
+- title: Junior ETL Developer
+  employer: Tidewater Games Example Co
+  start: 2018-09
+  end: 2026-02
+certifications:
+- Google Cloud Associate Cloud Engineer
+languages: []
+personal_details_placement: none
+personal_details: {}

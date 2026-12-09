@@ -1,0 +1,45 @@
+resume_id: R-050
+profile_id: P-R050
+identity_id: I-R050
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mx. Alex Nair
+  email: alex.n@example.com
+  phone: 080-200-0050
+skills_stated:
+- airflow
+- aws
+- data_modeling
+- etl
+- gcp
+- git
+- hadoop
+- kafka
+- postgresql
+skills_listed_only:
+- data_modeling
+- git
+- postgresql
+mentioned_not_held:
+- mongodb
+- sql
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Riverside Example University
+  end_year: 2023
+experience:
+- title: Junior Analytics Engineer
+  employer: Skylark Health Example Co
+  start: 2024-01
+  end: 2026-07
+certifications:
+- AWS Certified Cloud Practitioner
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: none
+personal_details: {}

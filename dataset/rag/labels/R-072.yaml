@@ -1,0 +1,40 @@
+resume_id: R-072
+profile_id: P-R072
+identity_id: I-R072
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Malee Lim
+  email: malee.l@example.com
+  phone: 080-200-0072
+skills_stated:
+- agile
+- ci_cd
+- java
+- postgresql
+- sql
+- unit_testing
+skills_listed_only:
+- agile
+mentioned_not_held:
+- javascript
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Eastbank Example Institute of Technology
+  end_year: 2016
+experience:
+- title: Senior Software Tester
+  employer: Orchid Games Example Co
+  start: 2022-09
+  end: 2026-08
+- title: Junior Test Automation Engineer
+  employer: Meridian Education Example Co
+  start: 2017-10
+  end: 2022-09
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

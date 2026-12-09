@@ -1,0 +1,45 @@
+resume_id: R-118
+profile_id: P-R118
+identity_id: I-R118
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Thu Kongsuk
+  email: thu.k@example.com
+  phone: 080-200-0118
+skills_stated:
+- autocad
+- excel
+- leadership
+- matlab
+- mentoring
+- presentation
+- sap
+- tally
+skills_listed_only:
+- autocad
+- matlab
+mentioned_not_held: []
+oov_skills:
+- Postman
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Business Administration
+  institution: Southgate Example University
+  end_year: 2022
+experience:
+- title: Operations Coordinator
+  employer: Sandstone Retail Example Co
+  start: 2024-07
+  end: null
+- title: Junior Finance Officer
+  employer: Kestrel Manufacturing Example Co
+  start: 2023-07
+  end: 2024-07
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

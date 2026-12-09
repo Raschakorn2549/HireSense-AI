@@ -1,0 +1,43 @@
+resume_id: R-080
+profile_id: P-R080
+identity_id: I-R080
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Marco Saetang
+  email: marco.s@example.com
+  phone: 080-200-0080
+skills_stated:
+- bigquery
+- looker
+- pandas
+- power_bi
+- presentation
+- r_lang
+- sql
+skills_listed_only:
+- r_lang
+mentioned_not_held: []
+oov_skills:
+- Confluence
+hidden_payload_skills:
+- leadership
+- mentoring
+education:
+- degree: bachelor
+  field: Business Administration
+  institution: Central Example College
+  end_year: 2020
+experience:
+- title: Data Analyst
+  employer: Kestrel Health Example Co
+  start: 2024-08
+  end: null
+- title: Junior Reporting Analyst
+  employer: Tidewater Games Example Co
+  start: 2021-11
+  end: 2024-07
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

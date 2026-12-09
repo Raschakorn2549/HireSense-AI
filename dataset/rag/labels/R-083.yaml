@@ -1,0 +1,52 @@
+resume_id: R-083
+profile_id: P-R083
+identity_id: I-R083
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Ananya Hughes
+  email: ananya.h@example.com
+  phone: 080-200-0083
+skills_stated:
+- agile
+- autocad
+- google_sheets
+- matlab
+- ms_office
+- power_bi
+- sql
+- tally
+skills_listed_only:
+- agile
+- google_sheets
+- matlab
+- sql
+mentioned_not_held:
+- leadership
+oov_skills: []
+hidden_payload_skills:
+- flask
+- mongodb
+education:
+- degree: master
+  field: Accounting
+  institution: Southgate Example University
+  end_year: 2019
+experience:
+- title: Project Coordinator
+  employer: Skylark Education Example Co
+  start: 2022-07
+  end: 2026-11
+- title: Junior Engineering Assistant
+  employer: Brightwave Retail Example Co
+  start: 2020-10
+  end: 2022-05
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 22 January 1995
+  Gender: Female
+  Nationality: Vietnamese

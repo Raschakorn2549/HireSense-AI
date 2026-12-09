@@ -1,0 +1,44 @@
+resume_id: R-047
+profile_id: P-R047
+identity_id: I-R047
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Chanida Wong
+  email: chanida.w@example.com
+  phone: 080-200-0047
+skills_stated:
+- bigquery
+- data_visualization
+- excel
+- looker
+- pandas
+- power_bi
+- python
+- sql
+skills_listed_only:
+- data_visualization
+- excel
+- pandas
+- python
+mentioned_not_held: []
+oov_skills:
+- Figma
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Example University
+  end_year: 2025
+experience:
+- title: Junior Reporting Analyst
+  employer: Redwood Payments Example Co
+  start: 2025-12
+  end: null
+certifications:
+- 'Microsoft Certified: Power BI Data Analyst Associate'
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

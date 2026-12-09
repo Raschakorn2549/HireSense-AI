@@ -1,0 +1,50 @@
+resume_id: R-089
+profile_id: P-R089
+identity_id: I-R089
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mx. Kai Srisuk
+  email: kai.s@example.com
+  phone: 080-200-0089
+skills_stated:
+- docker
+- feature_engineering
+- machine_learning
+- nltk
+- numpy
+- python
+- pytorch
+- sentence_transformers
+- spacy
+- sql
+- tensorflow
+skills_listed_only:
+- docker
+- feature_engineering
+- machine_learning
+- numpy
+- python
+- pytorch
+- spacy
+- sql
+mentioned_not_held: []
+oov_skills:
+- Postman
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Northfield Example University
+  end_year: 2024
+experience:
+- title: Junior Machine Learning Engineer
+  employer: Harbor Telecom Example Co
+  start: 2024-12
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

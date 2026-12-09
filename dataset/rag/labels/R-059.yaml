@@ -1,0 +1,41 @@
+resume_id: R-059
+profile_id: P-R059
+identity_id: I-R059
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Wichai Mori
+  email: wichai.m@example.com
+  phone: 080-200-0059
+skills_stated:
+- git
+- java
+- javascript
+- jenkins
+- python
+- sql
+- typescript
+- unit_testing
+skills_listed_only:
+- git
+- javascript
+- sql
+- typescript
+- unit_testing
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Eastbank Example Institute of Technology
+  end_year: 2023
+experience:
+- title: Junior QA Engineer
+  employer: Riverside Finance Example Co
+  start: 2024-12
+  end: 2026-08
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

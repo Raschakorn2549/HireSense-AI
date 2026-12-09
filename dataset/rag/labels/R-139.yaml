@@ -1,0 +1,44 @@
+resume_id: R-139
+profile_id: P-R139
+identity_id: I-R139
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Wichai Kongsuk
+  email: wichai.k@example.com
+  phone: 080-200-0139
+skills_stated:
+- express
+- go
+- linux
+- microservices
+- nestjs
+- nodejs
+skills_listed_only:
+- nodejs
+mentioned_not_held: []
+oov_skills:
+- Jira
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Software Engineering
+  institution: Southgate Example University
+  end_year: 2017
+experience:
+- title: Senior Software Engineer
+  employer: Lotus Finance Example Co
+  start: 2021-12
+  end: null
+- title: Backend Developer
+  employer: Northgate Manufacturing Example Co
+  start: 2020-03
+  end: 2021-11
+- title: Junior API Developer
+  employer: Kestrel Telecom Example Co
+  start: 2017-04
+  end: 2020-03
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

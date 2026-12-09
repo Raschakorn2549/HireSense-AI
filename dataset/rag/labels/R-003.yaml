@@ -1,0 +1,49 @@
+resume_id: R-003
+profile_id: P-R003
+identity_id: I-R003
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Pongsak Brooks
+  email: pongsak.b@example.com
+  phone: 080-200-0003
+skills_stated:
+- elasticsearch
+- gcp
+- git
+- kubernetes
+- linux
+- python
+- terraform
+skills_listed_only:
+- elasticsearch
+- git
+mentioned_not_held:
+- github_actions
+- networking
+oov_skills:
+- Confluence
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Eastbank Example Institute of Technology
+  end_year: 2013
+experience:
+- title: Senior Platform Engineer
+  employer: Silverline Health Example Co
+  start: 2025-06
+  end: null
+- title: Platform Engineer
+  employer: Harbor Health Example Co
+  start: 2022-12
+  end: 2025-06
+- title: Junior DevOps Engineer
+  employer: Bluepeak Insurance Example Co
+  start: 2014-04
+  end: 2022-12
+certifications:
+- Google Cloud Associate Cloud Engineer
+languages: []
+personal_details_placement: none
+personal_details: {}

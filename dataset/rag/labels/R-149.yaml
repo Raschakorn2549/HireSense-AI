@@ -1,0 +1,56 @@
+resume_id: R-149
+profile_id: P-R149
+identity_id: I-R149
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Malee Rattanakul
+  email: malee.r@example.com
+  phone: 080-200-0149
+skills_stated:
+- docker
+- feature_engineering
+- huggingface_transformers
+- machine_learning
+- nlp
+- pandas
+- python
+- pytorch
+- spacy
+- tensorflow
+- xgboost
+skills_listed_only:
+- feature_engineering
+- machine_learning
+- spacy
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Electrical Engineering
+  institution: Central Example College
+  end_year: 2013
+experience:
+- title: Senior Machine Learning Engineer
+  employer: Ironwood Logistics Example Co
+  start: 2025-04
+  end: null
+- title: Machine Learning Engineer
+  employer: Tidewater Property Example Co
+  start: 2023-07
+  end: 2025-04
+- title: Junior AI Engineer
+  employer: Kestrel Manufacturing Example Co
+  start: 2014-12
+  end: 2023-06
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: header
+personal_details:
+  Date of Birth: 11 November 1992
+  Gender: Female
+  Marital Status: Single
+  Nationality: Thai

@@ -1,0 +1,38 @@
+resume_id: R-009
+profile_id: P-R009
+identity_id: I-R009
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Busaba Sato
+  email: busaba.s@example.com
+  phone: 080-200-0009
+skills_stated:
+- deep_learning
+- docker
+- lightgbm
+- mlops
+- pytorch
+- scikit_learn
+skills_listed_only:
+- docker
+- lightgbm
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Northfield Example University
+  end_year: 2025
+experience:
+- title: Junior Data Scientist
+  employer: Riverside Property Example Co
+  start: 2026-05
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

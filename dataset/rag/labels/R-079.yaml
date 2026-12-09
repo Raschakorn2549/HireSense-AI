@@ -1,0 +1,48 @@
+resume_id: R-079
+profile_id: P-R079
+identity_id: I-R079
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Deepa Silva
+  email: deepa.s@example.com
+  phone: 080-200-0079
+skills_stated:
+- deep_learning
+- feature_engineering
+- keras
+- lightgbm
+- machine_learning
+- nlp
+- python
+skills_listed_only:
+- deep_learning
+- machine_learning
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Electrical Engineering
+  institution: Eastbank Example Institute of Technology
+  end_year: 2014
+experience:
+- title: Senior AI Engineer
+  employer: Bluepeak Travel Example Co
+  start: 2021-04
+  end: null
+- title: Machine Learning Engineer
+  employer: Meridian Education Example Co
+  start: 2016-03
+  end: 2021-02
+- title: Junior AI Engineer
+  employer: Ironwood Logistics Example Co
+  start: 2014-03
+  end: 2016-02
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 14 July 1992
+  Gender: Female
+  Nationality: Thai

@@ -1,0 +1,40 @@
+resume_id: R-076
+profile_id: P-R076
+identity_id: I-R076
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Arjun Panyadee
+  email: arjun.p@example.com
+  phone: 080-200-0076
+skills_stated:
+- docker
+- github_actions
+- java
+- javascript
+- jenkins
+- postgresql
+- python
+- sql
+skills_listed_only:
+- jenkins
+- postgresql
+- sql
+mentioned_not_held: []
+oov_skills:
+- Slack
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Central Example College
+  end_year: 2024
+experience:
+- title: Junior Software Tester
+  employer: Amberfield Education Example Co
+  start: 2025-12
+  end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

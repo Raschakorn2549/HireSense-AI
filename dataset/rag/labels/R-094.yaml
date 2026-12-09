@@ -1,0 +1,43 @@
+resume_id: R-094
+profile_id: P-R094
+identity_id: I-R094
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ravi Srisuk
+  email: ravi.s@example.com
+  phone: 080-200-0094
+skills_stated:
+- elasticsearch
+- express
+- fastapi
+- kafka
+- kubernetes
+- linux
+- microservices
+- nestjs
+- postgresql
+skills_listed_only:
+- fastapi
+mentioned_not_held: []
+oov_skills:
+- Confluence
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Southgate Example University
+  end_year: 2024
+experience:
+- title: Junior Software Engineer
+  employer: Riverside Education Example Co
+  start: 2025-10
+  end: 2026-09
+certifications:
+- Certified Kubernetes Administrator (CKA)
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 8 February 2002
+  Gender: Male
+  Nationality: Thai

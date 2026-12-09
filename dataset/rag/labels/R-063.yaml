@@ -1,0 +1,48 @@
+resume_id: R-063
+profile_id: P-R063
+identity_id: I-R063
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ethan Lim
+  email: ethan.l@example.com
+  phone: 080-200-0063
+skills_stated:
+- excel
+- google_sheets
+- plotly
+- power_bi
+- python
+- r_lang
+- seaborn
+- tableau
+skills_listed_only:
+- excel
+- r_lang
+- seaborn
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Business Administration
+  institution: Riverside Example University
+  end_year: 2022
+experience:
+- title: Business Intelligence Analyst
+  employer: Tidewater Logistics Example Co
+  start: 2023-05
+  end: 2026-09
+- title: Junior Data Analyst
+  employer: Lotus Payments Example Co
+  start: 2022-12
+  end: 2023-04
+certifications:
+- 'Microsoft Certified: Power BI Data Analyst Associate'
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 6 May 1998
+  Gender: Male
+  Marital Status: Single
+  Nationality: Thai

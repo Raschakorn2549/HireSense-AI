@@ -1,0 +1,47 @@
+resume_id: R-102
+profile_id: P-R102
+identity_id: I-R102
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Waraporn Yodsri
+  email: waraporn.y@example.com
+  phone: 080-200-0102
+skills_stated:
+- aws_lambda
+- azure
+- bash
+- ec2
+- gcp
+- git
+- github_actions
+- kubernetes
+- linux
+- terraform
+skills_listed_only:
+- aws_lambda
+- gcp
+- git
+- kubernetes
+mentioned_not_held:
+- python
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Engineering
+  institution: Central Example College
+  end_year: 2021
+experience:
+- title: DevOps Engineer
+  employer: Meridian Games Example Co
+  start: 2026-02
+  end: null
+- title: Junior Platform Engineer
+  employer: Riverside Travel Example Co
+  start: 2022-01
+  end: 2026-02
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

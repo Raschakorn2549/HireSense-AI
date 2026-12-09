@@ -1,0 +1,40 @@
+resume_id: R-117
+profile_id: P-R117
+identity_id: I-R117
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Nittaya Wong
+  email: nittaya.w@example.com
+  phone: 080-200-0117
+skills_stated:
+- azure
+- elasticsearch
+- git
+- jenkins
+- kubernetes
+- linux
+- networking
+- s3
+skills_listed_only:
+- azure
+- git
+- kubernetes
+- linux
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Northfield Example University
+  end_year: 2024
+experience:
+- title: Junior Site Reliability Engineer
+  employer: Kestrel Health Example Co
+  start: 2025-04
+  end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

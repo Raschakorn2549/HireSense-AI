@@ -1,0 +1,39 @@
+resume_id: R-005
+profile_id: P-R005
+identity_id: I-R005
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Anong Lim
+  email: anong.l@example.com
+  phone: 080-200-0005
+skills_stated:
+- flask
+- kafka
+- kubernetes
+- mongodb
+- mysql
+- php
+- sql_server
+skills_listed_only:
+- flask
+- kubernetes
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Example University
+  end_year: 2024
+experience:
+- title: Junior API Developer
+  employer: Amberfield Property Example Co
+  start: 2025-01
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

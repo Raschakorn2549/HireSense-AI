@@ -1,0 +1,48 @@
+resume_id: R-067
+profile_id: P-R067
+identity_id: I-R067
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Yuki Nguyen
+  email: yuki.n@example.com
+  phone: 080-200-0067
+skills_stated:
+- aws
+- aws_lambda
+- azure
+- bash
+- docker
+- github_actions
+- go
+- jenkins
+- kubernetes
+skills_listed_only:
+- kubernetes
+mentioned_not_held:
+- elasticsearch
+- networking
+oov_skills:
+- Postman
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Eastbank Example Institute of Technology
+  end_year: 2021
+experience:
+- title: Platform Engineer
+  employer: Harbor Property Example Co
+  start: 2024-11
+  end: null
+- title: Junior DevOps Engineer
+  employer: Redwood Retail Example Co
+  start: 2022-12
+  end: 2024-09
+certifications:
+- 'Microsoft Certified: Azure Fundamentals'
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

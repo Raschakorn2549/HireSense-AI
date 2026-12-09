@@ -1,0 +1,49 @@
+resume_id: R-008
+profile_id: P-R008
+identity_id: I-R008
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Aiko Nguyen
+  email: aiko.n@example.com
+  phone: 080-200-0008
+skills_stated:
+- excel
+- matlab
+- mentoring
+- power_bi
+- presentation
+- sap
+- sql
+skills_listed_only:
+- mentoring
+mentioned_not_held: []
+oov_skills:
+- Jira
+hidden_payload_skills:
+- aws_lambda
+- web_scraping
+education:
+- degree: bachelor
+  field: Business Administration
+  institution: Northfield Example University
+  end_year: 2017
+experience:
+- title: Senior Operations Coordinator
+  employer: Northgate Retail Example Co
+  start: 2025-08
+  end: null
+- title: Junior Project Coordinator
+  employer: Riverside Games Example Co
+  start: 2017-01
+  end: 2025-08
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 4 May 1995
+  Gender: Female
+  Marital Status: Married
+  Nationality: Indian

@@ -1,0 +1,42 @@
+resume_id: R-053
+profile_id: P-R053
+identity_id: I-R053
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Wichai Brooks
+  email: wichai.b@example.com
+  phone: 080-200-0053
+skills_stated:
+- azure
+- data_modeling
+- etl
+- gcp
+- kafka
+- spark
+- sql
+skills_listed_only:
+- azure
+mentioned_not_held: []
+oov_skills:
+- Visio
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Engineering
+  institution: Northfield Example University
+  end_year: 2025
+experience:
+- title: Junior ETL Developer
+  employer: Summit Games Example Co
+  start: 2026-04
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: header
+personal_details:
+  Date of Birth: 2 September 2003
+  Gender: Male
+  Nationality: Thai

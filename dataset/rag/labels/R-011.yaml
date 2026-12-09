@@ -1,0 +1,47 @@
+resume_id: R-011
+profile_id: P-R011
+identity_id: I-R011
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Anong Boonmee
+  email: anong.b@example.com
+  phone: 080-200-0011
+skills_stated:
+- agile
+- angular
+- react
+- rest_api
+- sass
+- vue
+skills_listed_only:
+- rest_api
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills:
+- mentoring
+- sap
+education:
+- degree: bachelor
+  field: Multimedia Design
+  institution: Eastbank Example Institute of Technology
+  end_year: 2022
+experience:
+- title: Web Developer
+  employer: Meridian Payments Example Co
+  start: 2026-04
+  end: 2026-09
+- title: Junior UI Engineer
+  employer: Kestrel Education Example Co
+  start: 2022-12
+  end: 2026-02
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 25 May 1999
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai

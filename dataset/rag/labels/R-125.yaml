@@ -1,0 +1,42 @@
+resume_id: R-125
+profile_id: P-R125
+identity_id: I-R125
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ekkachai Kongsuk
+  email: ekkachai.k@example.com
+  phone: 080-200-0125
+skills_stated:
+- matlab
+- mentoring
+- ms_office
+- power_bi
+- presentation
+- sap
+skills_listed_only:
+- mentoring
+mentioned_not_held: []
+oov_skills:
+- Trello
+hidden_payload_skills:
+- nlp
+- tensorflow
+education:
+- degree: master
+  field: Accounting
+  institution: Example University
+  end_year: 2021
+experience:
+- title: Engineering Assistant
+  employer: Copperleaf Games Example Co
+  start: 2025-12
+  end: null
+- title: Junior Engineering Assistant
+  employer: Harbor Foods Example Co
+  start: 2021-02
+  end: 2025-10
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

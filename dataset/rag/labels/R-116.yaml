@@ -1,0 +1,49 @@
+resume_id: R-116
+profile_id: P-R116
+identity_id: I-R116
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Duc Meesuk
+  email: duc.m@example.com
+  phone: 080-200-0116
+skills_stated:
+- django
+- kubernetes
+- microservices
+- mongodb
+- nestjs
+- php
+- redis
+- rest_api
+- spring_boot
+skills_listed_only:
+- kubernetes
+- microservices
+- nestjs
+- php
+- redis
+- rest_api
+mentioned_not_held:
+- elasticsearch
+oov_skills:
+- Confluence
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Central Example College
+  end_year: 2021
+experience:
+- title: API Developer
+  employer: Skylark Manufacturing Example Co
+  start: 2025-12
+  end: null
+- title: Junior Software Engineer
+  employer: Lotus Insurance Example Co
+  start: 2022-05
+  end: 2025-12
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

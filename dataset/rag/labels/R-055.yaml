@@ -1,0 +1,47 @@
+resume_id: R-055
+profile_id: P-R055
+identity_id: I-R055
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mx. Alex Lim
+  email: alex.l@example.com
+  phone: 080-200-0055
+skills_stated:
+- airflow
+- bash
+- bigquery
+- data_modeling
+- dbt
+- etl
+- gcp
+- hadoop
+- kafka
+- spark
+skills_listed_only:
+- bigquery
+- etl
+- kafka
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Example University
+  end_year: 2023
+experience:
+- title: Analytics Engineer
+  employer: Greenfield Travel Example Co
+  start: 2024-12
+  end: null
+- title: Junior Analytics Engineer
+  employer: Amberfield Payments Example Co
+  start: 2023-10
+  end: 2024-11
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

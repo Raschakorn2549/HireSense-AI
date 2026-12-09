@@ -1,0 +1,39 @@
+resume_id: R-121
+profile_id: P-R121
+identity_id: I-R121
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Anan Hughes
+  email: anan.h@example.com
+  phone: 080-200-0121
+skills_stated:
+- agile
+- docker
+- git
+- javascript
+- postgresql
+- sql
+skills_listed_only:
+- docker
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Central Example College
+  end_year: 2023
+experience:
+- title: QA Engineer
+  employer: Skylark Payments Example Co
+  start: 2025-08
+  end: null
+- title: Junior QA Engineer
+  employer: Orchid Retail Example Co
+  start: 2023-12
+  end: 2025-08
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

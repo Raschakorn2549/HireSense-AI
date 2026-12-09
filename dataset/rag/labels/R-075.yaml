@@ -1,0 +1,54 @@
+resume_id: R-075
+profile_id: P-R075
+identity_id: I-R075
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Minh Jaidee
+  email: minh.j@example.com
+  phone: 080-200-0075
+skills_stated:
+- aws
+- azure
+- ci_cd
+- go
+- kubernetes
+- networking
+- python
+- redis
+- terraform
+skills_listed_only:
+- aws
+- networking
+- terraform
+mentioned_not_held:
+- gcp
+- github_actions
+oov_skills:
+- Jira
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Eastbank Example Institute of Technology
+  end_year: 2017
+experience:
+- title: Senior Site Reliability Engineer
+  employer: Silverline Logistics Example Co
+  start: 2021-08
+  end: null
+- title: DevOps Engineer
+  employer: Skylark Payments Example Co
+  start: 2020-06
+  end: 2021-06
+- title: Junior DevOps Engineer
+  employer: Bluepeak Payments Example Co
+  start: 2017-10
+  end: 2020-04
+certifications:
+- 'Microsoft Certified: Azure Fundamentals'
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: none
+personal_details: {}

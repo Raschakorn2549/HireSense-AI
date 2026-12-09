@@ -1,0 +1,39 @@
+resume_id: R-086
+profile_id: P-R086
+identity_id: I-R086
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Kenji Kongsuk
+  email: kenji.k@example.com
+  phone: 080-200-0086
+skills_stated:
+- bigquery
+- matplotlib
+- power_bi
+- seaborn
+- sql
+- tableau
+skills_listed_only:
+- seaborn
+mentioned_not_held: []
+oov_skills:
+- Notion
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Business Administration
+  institution: Example University
+  end_year: 2025
+experience:
+- title: Junior Reporting Analyst
+  employer: Kestrel Insurance Example Co
+  start: 2025-03
+  end: 2026-08
+certifications:
+- 'Microsoft Certified: Power BI Data Analyst Associate'
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,47 @@
+resume_id: R-126
+profile_id: P-R126
+identity_id: I-R126
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Duc Thongdee
+  email: duc.t@example.com
+  phone: 080-200-0126
+skills_stated:
+- agile
+- excel
+- matlab
+- mentoring
+- power_bi
+- presentation
+- sap
+- technical_writing
+skills_listed_only:
+- excel
+- matlab
+- power_bi
+mentioned_not_held:
+- autocad
+- ms_office
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Accounting
+  institution: Northfield Example University
+  end_year: 2020
+experience:
+- title: Engineering Assistant
+  employer: Palmview Property Example Co
+  start: 2023-05
+  end: null
+- title: Junior Project Coordinator
+  employer: Northgate Manufacturing Example Co
+  start: 2021-07
+  end: 2023-05
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

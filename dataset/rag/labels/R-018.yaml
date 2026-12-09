@@ -1,0 +1,47 @@
+resume_id: R-018
+profile_id: P-R018
+identity_id: I-R018
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Nittaya Srisuk
+  email: nittaya.s@example.com
+  phone: 080-200-0018
+skills_stated:
+- git
+- graphql
+- html
+- javascript
+- react
+- sass
+- unit_testing
+skills_listed_only:
+- graphql
+- javascript
+- react
+- unit_testing
+mentioned_not_held:
+- photoshop
+oov_skills:
+- Slack
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Multimedia Design
+  institution: Southgate Example University
+  end_year: 2025
+experience:
+- title: Junior UI Engineer
+  employer: Ironwood Finance Example Co
+  start: 2026-04
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: header
+personal_details:
+  Date of Birth: 9 August 2002
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai

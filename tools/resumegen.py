@@ -60,6 +60,7 @@ ALLOWED_TEMPLATES = {
     "smoke": {"T1", "T2", "T3"},
     "dev": {"T1", "T2", "T3"},
     "eval": {"T4", "T5"},
+    "rag": {"T1", "T2", "T3"},      # Phase 4 RAG corpus (dataset/rag/)
 }
 
 DEGREE_LEVELS = {"high_school", "vocational", "bachelor", "master", "phd"}

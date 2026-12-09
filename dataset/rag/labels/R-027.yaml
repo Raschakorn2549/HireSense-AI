@@ -1,0 +1,44 @@
+resume_id: R-027
+profile_id: P-R027
+identity_id: I-R027
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Deepa Panyadee
+  email: deepa.p@example.com
+  phone: 080-200-0027
+skills_stated:
+- autocad
+- excel
+- mentoring
+- presentation
+- sap
+- sql
+- tally
+- technical_writing
+skills_listed_only:
+- excel
+- mentoring
+- sap
+- technical_writing
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Management
+  institution: Riverside Example University
+  end_year: 2019
+experience:
+- title: Operations Coordinator
+  employer: Palmview Games Example Co
+  start: 2023-11
+  end: null
+- title: Junior Operations Coordinator
+  employer: Silverline Logistics Example Co
+  start: 2020-12
+  end: 2023-10
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

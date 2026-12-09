@@ -1,0 +1,51 @@
+resume_id: R-039
+profile_id: P-R039
+identity_id: I-R039
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Omar Sato
+  email: omar.s@example.com
+  phone: 080-200-0039
+skills_stated:
+- aws
+- azure
+- data_modeling
+- dbt
+- docker
+- etl
+- gcp
+- mongodb
+- s3
+- snowflake
+skills_listed_only:
+- aws
+- etl
+- mongodb
+mentioned_not_held:
+- sql
+oov_skills:
+- Confluence
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Central Example College
+  end_year: 2015
+experience:
+- title: Senior Analytics Engineer
+  employer: Lotus Retail Example Co
+  start: 2016-10
+  end: 2026-11
+- title: Junior Data Engineer
+  employer: Amberfield Telecom Example Co
+  start: 2015-01
+  end: 2016-10
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 23 August 1993
+  Gender: Male
+  Marital Status: Single
+  Nationality: Thai

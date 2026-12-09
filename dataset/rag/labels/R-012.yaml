@@ -1,0 +1,45 @@
+resume_id: R-012
+profile_id: P-R012
+identity_id: I-R012
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Lucas Sato
+  email: lucas.s@example.com
+  phone: 080-200-0012
+skills_stated:
+- fastapi
+- go
+- graphql
+- kubernetes
+- microservices
+- nestjs
+- nodejs
+- postgresql
+- unit_testing
+skills_listed_only:
+- microservices
+- postgresql
+mentioned_not_held: []
+oov_skills:
+- Trello
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Software Engineering
+  institution: Central Example College
+  end_year: 2022
+experience:
+- title: Software Engineer
+  employer: Lotus Travel Example Co
+  start: 2024-06
+  end: null
+- title: Junior API Developer
+  employer: Ironwood Health Example Co
+  start: 2022-09
+  end: 2024-04
+certifications:
+- Certified Kubernetes Administrator (CKA)
+languages: []
+personal_details_placement: none
+personal_details: {}

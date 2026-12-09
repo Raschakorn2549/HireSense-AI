@@ -1,0 +1,44 @@
+resume_id: R-122
+profile_id: P-R122
+identity_id: I-R122
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Sofia Mori
+  email: sofia.m@example.com
+  phone: 080-200-0122
+skills_stated:
+- agile
+- autocad
+- leadership
+- matlab
+- ms_office
+- power_bi
+- sap
+- sql
+- tally
+- technical_writing
+skills_listed_only:
+- autocad
+- power_bi
+- sap
+- sql
+- tally
+mentioned_not_held: []
+oov_skills:
+- Slack
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Business Administration
+  institution: Northfield Example University
+  end_year: 2024
+experience:
+- title: Junior Project Coordinator
+  employer: Greenfield Insurance Example Co
+  start: 2025-06
+  end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,44 @@
+resume_id: R-034
+profile_id: P-R034
+identity_id: I-R034
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Kenji Pham
+  email: kenji.p@example.com
+  phone: 080-200-0034
+skills_stated:
+- css
+- git
+- javascript
+- jquery
+- redux
+- rest_api
+skills_listed_only:
+- javascript
+mentioned_not_held:
+- nodejs
+- vue
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Example University
+  end_year: 2022
+experience:
+- title: Frontend Developer
+  employer: Silverline Finance Example Co
+  start: 2024-08
+  end: null
+- title: Junior Frontend Developer
+  employer: Harbor Retail Example Co
+  start: 2023-10
+  end: 2024-06
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 12 March 1998
+  Gender: Male
+  Nationality: Thai

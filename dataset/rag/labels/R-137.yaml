@@ -1,0 +1,44 @@
+resume_id: R-137
+profile_id: P-R137
+identity_id: I-R137
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Anong Rossi
+  email: anong.r@example.com
+  phone: 080-200-0137
+skills_stated:
+- agile
+- git
+- html
+- javascript
+- jquery
+- photoshop
+- typescript
+- unit_testing
+skills_listed_only:
+- jquery
+mentioned_not_held:
+- rest_api
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Science
+  institution: Riverside Example University
+  end_year: 2019
+experience:
+- title: UI Engineer
+  employer: Summit Finance Example Co
+  start: 2021-10
+  end: 2026-07
+- title: Junior Web Developer
+  employer: Meridian Finance Example Co
+  start: 2020-03
+  end: 2021-10
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

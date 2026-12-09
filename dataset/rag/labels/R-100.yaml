@@ -1,0 +1,47 @@
+resume_id: R-100
+profile_id: P-R100
+identity_id: I-R100
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Pranee Brooks
+  email: pranee.b@example.com
+  phone: 080-200-0100
+skills_stated:
+- docker
+- feature_engineering
+- huggingface_transformers
+- machine_learning
+- mlops
+- nltk
+- pytorch
+skills_listed_only:
+- docker
+- machine_learning
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Mathematics
+  institution: Riverside Example University
+  end_year: 2020
+experience:
+- title: AI Engineer
+  employer: Amberfield Education Example Co
+  start: 2026-08
+  end: null
+- title: Junior Machine Learning Engineer
+  employer: Sandstone Property Example Co
+  start: 2020-12
+  end: 2026-06
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 16 June 1999
+  Gender: Female
+  Marital Status: Single
+  Nationality: Japanese

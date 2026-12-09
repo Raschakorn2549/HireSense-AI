@@ -1,0 +1,48 @@
+resume_id: R-066
+profile_id: P-R066
+identity_id: I-R066
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Ananya Jaidee
+  email: ananya.j@example.com
+  phone: 080-200-0066
+skills_stated:
+- c_sharp
+- dotnet
+- express
+- git
+- go
+- graphql
+- mysql
+- python
+- rest_api
+skills_listed_only:
+- dotnet
+- express
+- git
+- graphql
+mentioned_not_held:
+- nodejs
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Example University
+  end_year: 2021
+experience:
+- title: API Developer
+  employer: Kestrel Insurance Example Co
+  start: 2023-08
+  end: null
+- title: Junior Backend Developer
+  employer: Kestrel Travel Example Co
+  start: 2021-07
+  end: 2023-07
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

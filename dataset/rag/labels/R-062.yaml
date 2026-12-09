@@ -1,0 +1,50 @@
+resume_id: R-062
+profile_id: P-R062
+identity_id: I-R062
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Waraporn Hughes
+  email: waraporn.h@example.com
+  phone: 080-200-0062
+skills_stated:
+- aws
+- huggingface_transformers
+- lightgbm
+- numpy
+- opencv
+- sentence_transformers
+- statistics
+- xgboost
+skills_listed_only:
+- numpy
+- sentence_transformers
+- xgboost
+mentioned_not_held: []
+oov_skills:
+- Slack
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Riverside Example University
+  end_year: 2022
+experience:
+- title: Data Scientist
+  employer: Skylark Travel Example Co
+  start: 2024-01
+  end: null
+- title: Junior AI Engineer
+  employer: Riverside Energy Example Co
+  start: 2023-07
+  end: 2024-01
+certifications:
+- AWS Certified Cloud Practitioner
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 15 April 1999
+  Gender: Female
+  Nationality: Thai

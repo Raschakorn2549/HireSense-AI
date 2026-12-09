@@ -1,0 +1,54 @@
+resume_id: R-033
+profile_id: P-R033
+identity_id: I-R033
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Aiko Panyadee
+  email: aiko.p@example.com
+  phone: 080-200-0033
+skills_stated:
+- autocad
+- excel
+- leadership
+- matlab
+- ms_office
+- power_bi
+- presentation
+- sap
+skills_listed_only:
+- matlab
+- power_bi
+- sap
+mentioned_not_held:
+- google_sheets
+- technical_writing
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Accounting
+  institution: Eastbank Example Institute of Technology
+  end_year: 2013
+experience:
+- title: Senior Operations Coordinator
+  employer: Brightwave Games Example Co
+  start: 2020-02
+  end: null
+- title: Operations Coordinator
+  employer: Greenfield Health Example Co
+  start: 2016-06
+  end: 2020-02
+- title: Junior Finance Officer
+  employer: Sandstone Foods Example Co
+  start: 2014-05
+  end: 2016-06
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 26 November 1990
+  Gender: Female
+  Nationality: Thai

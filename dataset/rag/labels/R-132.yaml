@@ -1,0 +1,44 @@
+resume_id: R-132
+profile_id: P-R132
+identity_id: I-R132
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Anan Rossi
+  email: anan.r@example.com
+  phone: 080-200-0132
+skills_stated:
+- aws
+- azure
+- bash
+- docker
+- jenkins
+- kubernetes
+- linux
+- redis
+- s3
+skills_listed_only:
+- aws
+- azure
+- redis
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Engineering
+  institution: Northfield Example University
+  end_year: 2020
+experience:
+- title: Site Reliability Engineer
+  employer: Greenfield Foods Example Co
+  start: 2024-04
+  end: null
+- title: Junior Site Reliability Engineer
+  employer: Harbor Games Example Co
+  start: 2021-10
+  end: 2024-04
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,53 @@
+resume_id: R-001
+profile_id: P-R001
+identity_id: I-R001
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Nittaya Yodsri
+  email: nittaya.y@example.com
+  phone: 080-200-0001
+skills_stated:
+- aws
+- computer_vision
+- deep_learning
+- machine_learning
+- nltk
+- numpy
+- opencv
+- pandas
+- sql
+- statistics
+- xgboost
+skills_listed_only:
+- machine_learning
+- nltk
+- sql
+- statistics
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills:
+- networking
+- spacy
+education:
+- degree: bachelor
+  field: Electrical Engineering
+  institution: Northfield Example University
+  end_year: 2020
+experience:
+- title: Machine Learning Engineer
+  employer: Palmview Manufacturing Example Co
+  start: 2022-01
+  end: null
+- title: Junior Data Scientist
+  employer: Bluepeak Education Example Co
+  start: 2021-01
+  end: 2022-01
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 3 March 1999
+  Gender: Female
+  Marital Status: Married
+  Nationality: Vietnamese

@@ -1,0 +1,57 @@
+resume_id: R-016
+profile_id: P-R016
+identity_id: I-R016
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Deepa Jaidee
+  email: deepa.j@example.com
+  phone: 080-200-0016
+skills_stated:
+- aws
+- azure
+- bigquery
+- dbt
+- docker
+- etl
+- gcp
+- hadoop
+- mongodb
+- python
+- spark
+skills_listed_only:
+- dbt
+- hadoop
+- spark
+mentioned_not_held: []
+oov_skills:
+- Figma
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Southgate Example University
+  end_year: 2014
+experience:
+- title: Senior ETL Developer
+  employer: Copperleaf Travel Example Co
+  start: 2025-03
+  end: null
+- title: Analytics Engineer
+  employer: Greenfield Telecom Example Co
+  start: 2024-06
+  end: 2025-01
+- title: Junior Data Engineer
+  employer: Summit Media Example Co
+  start: 2014-08
+  end: 2024-05
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 20 January 1992
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai

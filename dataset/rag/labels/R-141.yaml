@@ -1,0 +1,46 @@
+resume_id: R-141
+profile_id: P-R141
+identity_id: I-R141
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Yuki Saetang
+  email: yuki.s@example.com
+  phone: 080-200-0141
+skills_stated:
+- ci_cd
+- docker
+- javascript
+- jenkins
+- sql
+- technical_writing
+- typescript
+- unit_testing
+skills_listed_only:
+- docker
+- jenkins
+- typescript
+- unit_testing
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Northfield Example University
+  end_year: 2016
+experience:
+- title: Senior Software Tester
+  employer: Riverside Health Example Co
+  start: 2020-10
+  end: null
+- title: Junior Test Automation Engineer
+  employer: Copperleaf Telecom Example Co
+  start: 2016-12
+  end: 2020-10
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

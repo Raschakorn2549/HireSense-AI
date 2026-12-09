@@ -1,0 +1,50 @@
+resume_id: R-148
+profile_id: P-R148
+identity_id: I-R148
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mx. Sasha Lim
+  email: sasha.l@example.com
+  phone: 080-200-0148
+skills_stated:
+- azure
+- bash
+- ci_cd
+- ec2
+- elasticsearch
+- gcp
+- kubernetes
+- linux
+- networking
+- python
+- s3
+skills_listed_only:
+- kubernetes
+- networking
+- python
+- s3
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills:
+- git
+- javascript
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Eastbank Example Institute of Technology
+  end_year: 2024
+experience:
+- title: Junior DevOps Engineer
+  employer: Tidewater Telecom Example Co
+  start: 2025-09
+  end: 2026-09
+certifications:
+- Google Cloud Associate Cloud Engineer
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: header
+personal_details:
+  Date of Birth: 11 May 2003
+  Nationality: Thai

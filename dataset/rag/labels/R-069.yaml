@@ -1,0 +1,50 @@
+resume_id: R-069
+profile_id: P-R069
+identity_id: I-R069
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Kanya Meesuk
+  email: kanya.m@example.com
+  phone: 080-200-0069
+skills_stated:
+- airflow
+- azure
+- bash
+- docker
+- etl
+- snowflake
+- sql
+skills_listed_only:
+- azure
+- etl
+mentioned_not_held:
+- bigquery
+- data_modeling
+oov_skills:
+- Slack
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Riverside Example University
+  end_year: 2022
+experience:
+- title: ETL Developer
+  employer: Bluepeak Property Example Co
+  start: 2024-05
+  end: null
+- title: Junior ETL Developer
+  employer: Tidewater Education Example Co
+  start: 2022-06
+  end: 2024-03
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 3 June 2001
+  Gender: Female
+  Marital Status: Married
+  Nationality: Thai

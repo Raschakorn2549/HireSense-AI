@@ -1,0 +1,53 @@
+resume_id: R-129
+profile_id: P-R129
+identity_id: I-R129
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Somchai Boonmee
+  email: somchai.b@example.com
+  phone: 080-200-0129
+skills_stated:
+- docker
+- dotnet
+- express
+- kubernetes
+- nestjs
+- oop
+- postgresql
+- redis
+- sql_server
+- unit_testing
+skills_listed_only:
+- dotnet
+- kubernetes
+mentioned_not_held:
+- aws
+- graphql
+oov_skills:
+- Visio
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Software Engineering
+  institution: Eastbank Example Institute of Technology
+  end_year: 2016
+experience:
+- title: Senior API Developer
+  employer: Ironwood Education Example Co
+  start: 2025-06
+  end: 2026-07
+- title: API Developer
+  employer: Amberfield Property Example Co
+  start: 2024-03
+  end: 2025-04
+- title: Junior Software Engineer
+  employer: Northgate Energy Example Co
+  start: 2017-12
+  end: 2024-02
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: none
+personal_details: {}

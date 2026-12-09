@@ -1,0 +1,53 @@
+resume_id: R-128
+profile_id: P-R128
+identity_id: I-R128
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Ananya Saetang
+  email: ananya.s@example.com
+  phone: 080-200-0128
+skills_stated:
+- agile
+- docker
+- git
+- java
+- javascript
+- jenkins
+- postgresql
+- rest_api
+- sql
+- technical_writing
+- typescript
+skills_listed_only:
+- docker
+- git
+- java
+- javascript
+- jenkins
+- sql
+- technical_writing
+- typescript
+mentioned_not_held: []
+oov_skills:
+- Notion
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Eastbank Example Institute of Technology
+  end_year: 2024
+experience:
+- title: Junior Test Automation Engineer
+  employer: Copperleaf Travel Example Co
+  start: 2024-10
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: header
+personal_details:
+  Date of Birth: 26 November 2002
+  Gender: Female
+  Nationality: Thai

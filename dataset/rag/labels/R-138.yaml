@@ -1,0 +1,45 @@
+resume_id: R-138
+profile_id: P-R138
+identity_id: I-R138
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Supaporn Sato
+  email: supaporn.s@example.com
+  phone: 080-200-0138
+skills_stated:
+- aws
+- fastapi
+- flask
+- linux
+- mysql
+- nodejs
+- python
+- rest_api
+skills_listed_only:
+- aws
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Riverside Example University
+  end_year: 2013
+experience:
+- title: Senior Software Engineer
+  employer: Bluepeak Property Example Co
+  start: 2019-09
+  end: null
+- title: Junior API Developer
+  employer: Orchid Telecom Example Co
+  start: 2014-02
+  end: 2019-09
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 18 September 1989
+  Gender: Female
+  Marital Status: Single
+  Nationality: Thai

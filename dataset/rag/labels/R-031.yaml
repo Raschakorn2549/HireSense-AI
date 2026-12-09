@@ -1,0 +1,45 @@
+resume_id: R-031
+profile_id: P-R031
+identity_id: I-R031
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Duc Pham
+  email: duc.p@example.com
+  phone: 080-200-0031
+skills_stated:
+- docker
+- java
+- javascript
+- jenkins
+- python
+- rest_api
+- technical_writing
+- typescript
+- unit_testing
+skills_listed_only:
+- docker
+- jenkins
+- typescript
+mentioned_not_held: []
+oov_skills:
+- Postman
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Eastbank Example Institute of Technology
+  end_year: 2015
+experience:
+- title: Senior Software Tester
+  employer: Silverline Logistics Example Co
+  start: 2020-09
+  end: null
+- title: Junior Test Automation Engineer
+  employer: Riverside Travel Example Co
+  start: 2015-04
+  end: 2020-07
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

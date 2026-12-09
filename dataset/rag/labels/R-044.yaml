@@ -1,0 +1,50 @@
+resume_id: R-044
+profile_id: P-R044
+identity_id: I-R044
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Pongsak Sato
+  email: pongsak.s@example.com
+  phone: 080-200-0044
+skills_stated:
+- c_sharp
+- dotnet
+- elasticsearch
+- express
+- flask
+- java
+- linux
+- microservices
+- mysql
+- python
+- unit_testing
+skills_listed_only:
+- c_sharp
+- elasticsearch
+- express
+- flask
+- mysql
+- unit_testing
+mentioned_not_held: []
+oov_skills:
+- Slack
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Central Example College
+  end_year: 2022
+experience:
+- title: Software Engineer
+  employer: Bluepeak Games Example Co
+  start: 2024-05
+  end: null
+- title: Junior Software Engineer
+  employer: Lotus Games Example Co
+  start: 2022-08
+  end: 2024-05
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,46 @@
+resume_id: R-021
+profile_id: P-R021
+identity_id: I-R021
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Thu Nguyen
+  email: thu.n@example.com
+  phone: 080-200-0021
+skills_stated:
+- computer_vision
+- deep_learning
+- dvc
+- lightgbm
+- mlflow
+- numpy
+- pandas
+- sentence_transformers
+- tensorflow
+- xgboost
+skills_listed_only:
+- deep_learning
+- mlflow
+- xgboost
+mentioned_not_held:
+- opencv
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Southgate Example University
+  end_year: 2020
+experience:
+- title: AI Engineer
+  employer: Lotus Foods Example Co
+  start: 2023-10
+  end: 2026-11
+- title: Junior AI Engineer
+  employer: Lotus Manufacturing Example Co
+  start: 2021-04
+  end: 2023-09
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,42 @@
+resume_id: R-085
+profile_id: P-R085
+identity_id: I-R085
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Emma Wongsawat
+  email: emma.w@example.com
+  phone: 080-200-0085
+skills_stated:
+- computer_vision
+- docker
+- mlflow
+- numpy
+- scikit_learn
+- tensorflow
+skills_listed_only:
+- numpy
+mentioned_not_held: []
+oov_skills:
+- Confluence
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Electrical Engineering
+  institution: Northfield Example University
+  end_year: 2020
+experience:
+- title: AI Engineer
+  employer: Tidewater Finance Example Co
+  start: 2024-06
+  end: null
+- title: Junior AI Engineer
+  employer: Copperleaf Insurance Example Co
+  start: 2020-08
+  end: 2024-04
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

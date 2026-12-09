@@ -1,0 +1,48 @@
+resume_id: R-135
+profile_id: P-R135
+identity_id: I-R135
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Pongsak Haddad
+  email: pongsak.h@example.com
+  phone: 080-200-0135
+skills_stated:
+- computer_vision
+- huggingface_transformers
+- machine_learning
+- mlflow
+- numpy
+- opencv
+- pytorch
+- sql
+- statistics
+- xgboost
+skills_listed_only:
+- machine_learning
+- numpy
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Northfield Example University
+  end_year: 2018
+experience:
+- title: Senior AI Engineer
+  employer: Orchid Foods Example Co
+  start: 2024-02
+  end: 2026-09
+- title: Machine Learning Engineer
+  employer: Riverside Telecom Example Co
+  start: 2023-08
+  end: 2024-02
+- title: Junior Machine Learning Engineer
+  employer: Riverside Education Example Co
+  start: 2019-06
+  end: 2023-06
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

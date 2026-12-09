@@ -1,0 +1,40 @@
+resume_id: R-010
+profile_id: P-R010
+identity_id: I-R010
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Deepa Lim
+  email: deepa.l@example.com
+  phone: 080-200-0010
+skills_stated:
+- aws
+- aws_lambda
+- azure
+- ec2
+- jenkins
+- kubernetes
+- linux
+- s3
+skills_listed_only:
+- aws_lambda
+- ec2
+- kubernetes
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: phd
+  field: Computer Engineering
+  institution: Example University
+  end_year: 2024
+experience:
+- title: Junior Platform Engineer
+  employer: Palmview Insurance Example Co
+  start: 2025-06
+  end: null
+certifications:
+- AWS Certified Cloud Practitioner
+languages: []
+personal_details_placement: none
+personal_details: {}

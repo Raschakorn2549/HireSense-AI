@@ -1,0 +1,48 @@
+resume_id: R-061
+profile_id: P-R061
+identity_id: I-R061
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Leila Iyer
+  email: leila.i@example.com
+  phone: 080-200-0061
+skills_stated:
+- computer_vision
+- dvc
+- huggingface_transformers
+- machine_learning
+- nltk
+- python
+- scikit_learn
+- spacy
+- tensorflow
+skills_listed_only:
+- dvc
+- machine_learning
+- spacy
+- tensorflow
+mentioned_not_held:
+- mlflow
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Electrical Engineering
+  institution: Riverside Example University
+  end_year: 2022
+experience:
+- title: Machine Learning Engineer
+  employer: Silverline Insurance Example Co
+  start: 2023-11
+  end: 2026-11
+- title: Junior Data Scientist
+  employer: Skylark Telecom Example Co
+  start: 2022-11
+  end: 2023-10
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: none
+personal_details: {}

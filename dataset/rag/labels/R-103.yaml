@@ -1,0 +1,44 @@
+resume_id: R-103
+profile_id: P-R103
+identity_id: I-R103
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Busaba Nair
+  email: busaba.n@example.com
+  phone: 080-200-0103
+skills_stated:
+- data_visualization
+- excel
+- looker
+- plotly
+- presentation
+- seaborn
+- sql
+- tableau
+skills_listed_only:
+- data_visualization
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills:
+- django
+- spacy
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Northfield Example University
+  end_year: 2021
+experience:
+- title: Data Analyst
+  employer: Sandstone Payments Example Co
+  start: 2026-05
+  end: null
+- title: Junior Data Analyst
+  employer: Lotus Retail Example Co
+  start: 2022-04
+  end: 2026-05
+certifications:
+- Tableau Desktop Specialist
+languages: []
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,54 @@
+resume_id: R-032
+profile_id: P-R032
+identity_id: I-R032
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Nittaya Nguyen
+  email: nittaya.n@example.com
+  phone: 080-200-0032
+skills_stated:
+- agile
+- ci_cd
+- docker
+- github_actions
+- jenkins
+- python
+- rest_api
+- technical_writing
+- typescript
+- unit_testing
+skills_listed_only:
+- docker
+- github_actions
+- jenkins
+- rest_api
+- technical_writing
+- unit_testing
+mentioned_not_held:
+- javascript
+- postgresql
+oov_skills: []
+hidden_payload_skills:
+- bash
+- data_modeling
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Central Example College
+  end_year: 2022
+experience:
+- title: QA Engineer
+  employer: Kestrel Games Example Co
+  start: 2023-04
+  end: null
+- title: Junior Test Automation Engineer
+  employer: Orchid Media Example Co
+  start: 2022-06
+  end: 2023-03
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

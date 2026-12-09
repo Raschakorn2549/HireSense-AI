@@ -1,0 +1,47 @@
+resume_id: R-037
+profile_id: P-R037
+identity_id: I-R037
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Sofia Pham
+  email: sofia.p@example.com
+  phone: 080-200-0037
+skills_stated:
+- agile
+- ci_cd
+- docker
+- github_actions
+- jenkins
+- rest_api
+- sql
+- technical_writing
+- unit_testing
+skills_listed_only:
+- github_actions
+- jenkins
+- unit_testing
+mentioned_not_held: []
+oov_skills:
+- Visio
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Example University
+  end_year: 2021
+experience:
+- title: Software Tester
+  employer: Summit Insurance Example Co
+  start: 2026-02
+  end: null
+- title: Junior Software Tester
+  employer: Sandstone Retail Example Co
+  start: 2021-08
+  end: 2026-02
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: none
+personal_details: {}

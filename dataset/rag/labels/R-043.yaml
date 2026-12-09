@@ -1,0 +1,43 @@
+resume_id: R-043
+profile_id: P-R043
+identity_id: I-R043
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Malee Meesuk
+  email: malee.m@example.com
+  phone: 080-200-0043
+skills_stated:
+- django
+- elasticsearch
+- flask
+- git
+- mongodb
+- mysql
+- oop
+- redis
+skills_listed_only:
+- django
+- flask
+- mongodb
+- mysql
+mentioned_not_held: []
+oov_skills:
+- Jira
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Northfield Example University
+  end_year: 2024
+experience:
+- title: Junior Software Engineer
+  employer: Skylark Education Example Co
+  start: 2025-04
+  end: 2026-08
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: none
+personal_details: {}

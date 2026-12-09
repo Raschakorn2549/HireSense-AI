@@ -1,0 +1,51 @@
+resume_id: R-113
+profile_id: P-R113
+identity_id: I-R113
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Deepa Mori
+  email: deepa.m@example.com
+  phone: 080-200-0113
+skills_stated:
+- agile
+- autocad
+- excel
+- google_sheets
+- leadership
+- matlab
+- mentoring
+- ms_office
+- power_bi
+- sql
+- tally
+skills_listed_only:
+- agile
+- leadership
+- matlab
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: vocational
+  field: Civil Engineering
+  institution: Eastbank Example Institute of Technology
+  end_year: 2022
+experience:
+- title: Engineering Assistant
+  employer: Riverside Energy Example Co
+  start: 2025-11
+  end: null
+- title: Junior Operations Coordinator
+  employer: Skylark Insurance Example Co
+  start: 2023-07
+  end: 2025-10
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: header
+personal_details:
+  Date of Birth: 13 April 2000
+  Gender: Female
+  Nationality: Thai

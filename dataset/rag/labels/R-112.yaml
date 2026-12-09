@@ -1,0 +1,40 @@
+resume_id: R-112
+profile_id: P-R112
+identity_id: I-R112
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Minh Mori
+  email: minh.m@example.com
+  phone: 080-200-0112
+skills_stated:
+- feature_engineering
+- huggingface_transformers
+- lightgbm
+- mlops
+- opencv
+- python
+- pytorch
+skills_listed_only:
+- feature_engineering
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Mathematics
+  institution: Example University
+  end_year: 2022
+experience:
+- title: Data Scientist
+  employer: Kestrel Insurance Example Co
+  start: 2026-02
+  end: null
+- title: Junior AI Engineer
+  employer: Tidewater Finance Example Co
+  start: 2023-07
+  end: 2026-02
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,46 @@
+resume_id: R-048
+profile_id: P-R048
+identity_id: I-R048
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ravi Kongsuk
+  email: ravi.k@example.com
+  phone: 080-200-0048
+skills_stated:
+- c_sharp
+- django
+- elasticsearch
+- git
+- kafka
+- mysql
+- nestjs
+- nodejs
+skills_listed_only:
+- c_sharp
+- kafka
+- nestjs
+mentioned_not_held: []
+oov_skills:
+- Figma
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Eastbank Example Institute of Technology
+  end_year: 2023
+experience:
+- title: API Developer
+  employer: Kestrel Payments Example Co
+  start: 2025-11
+  end: null
+- title: Junior API Developer
+  employer: Amberfield Media Example Co
+  start: 2023-04
+  end: 2025-11
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

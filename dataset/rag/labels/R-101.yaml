@@ -1,0 +1,49 @@
+resume_id: R-101
+profile_id: P-R101
+identity_id: I-R101
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Kasem Rattanakul
+  email: kasem.r@example.com
+  phone: 080-200-0101
+skills_stated:
+- ab_testing
+- data_visualization
+- excel
+- matplotlib
+- pandas
+- plotly
+- presentation
+- r_lang
+- sql
+skills_listed_only:
+- ab_testing
+- excel
+- matplotlib
+- pandas
+- presentation
+- sql
+mentioned_not_held: []
+oov_skills:
+- Confluence
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Economics
+  institution: Riverside Example University
+  end_year: 2024
+experience:
+- title: Junior Reporting Analyst
+  employer: Redwood Education Example Co
+  start: 2025-06
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: header
+personal_details:
+  Date of Birth: 28 May 2001
+  Gender: Male
+  Nationality: Malaysian

@@ -1,0 +1,45 @@
+resume_id: R-131
+profile_id: P-R131
+identity_id: I-R131
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Duc Boonmee
+  email: duc.b@example.com
+  phone: 080-200-0131
+skills_stated:
+- azure
+- bash
+- bigquery
+- data_modeling
+- etl
+- kafka
+- postgresql
+- python
+- spark
+skills_listed_only:
+- azure
+- etl
+- kafka
+mentioned_not_held: []
+oov_skills:
+- Visio
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Northfield Example University
+  end_year: 2023
+experience:
+- title: Junior Data Engineer
+  employer: Bluepeak Retail Example Co
+  start: 2024-12
+  end: 2026-10
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 6 November 2000
+  Gender: Male
+  Marital Status: Single
+  Nationality: Thai

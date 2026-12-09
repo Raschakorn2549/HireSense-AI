@@ -1,0 +1,43 @@
+resume_id: R-095
+profile_id: P-R095
+identity_id: I-R095
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Hiroshi Panyadee
+  email: hiroshi.p@example.com
+  phone: 080-200-0095
+skills_stated:
+- agile
+- angular
+- git
+- graphql
+- nodejs
+- photoshop
+- react
+- rest_api
+- sass
+- tailwind
+skills_listed_only:
+- agile
+- git
+- sass
+- tailwind
+mentioned_not_held: []
+oov_skills:
+- Trello
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Northfield Example University
+  end_year: 2024
+experience:
+- title: Junior Frontend Developer
+  employer: Ironwood Travel Example Co
+  start: 2025-11
+  end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

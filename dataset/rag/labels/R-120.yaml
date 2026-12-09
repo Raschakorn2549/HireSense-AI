@@ -1,0 +1,41 @@
+resume_id: R-120
+profile_id: P-R120
+identity_id: I-R120
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mx. Alex Jaidee
+  email: alex.j@example.com
+  phone: 080-200-0120
+skills_stated:
+- matplotlib
+- plotly
+- presentation
+- r_lang
+- snowflake
+- sql
+- tableau
+skills_listed_only:
+- sql
+- tableau
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Economics
+  institution: Eastbank Example Institute of Technology
+  end_year: 2015
+experience:
+- title: Senior Data Analyst
+  employer: Amberfield Manufacturing Example Co
+  start: 2020-10
+  end: null
+- title: Junior Data Analyst
+  employer: Kestrel Telecom Example Co
+  start: 2015-11
+  end: 2020-09
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

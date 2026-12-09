@@ -1,0 +1,42 @@
+resume_id: R-057
+profile_id: P-R057
+identity_id: I-R057
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Grace Sato
+  email: grace.s@example.com
+  phone: 080-200-0057
+skills_stated:
+- aws
+- docker
+- huggingface_transformers
+- mlops
+- scikit_learn
+- statistics
+- xgboost
+skills_listed_only:
+- docker
+- scikit_learn
+- xgboost
+mentioned_not_held: []
+oov_skills:
+- Figma
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Electrical Engineering
+  institution: Central Example College
+  end_year: 2024
+experience:
+- title: Junior AI Engineer
+  employer: Summit Travel Example Co
+  start: 2025-08
+  end: null
+certifications:
+- AWS Certified Cloud Practitioner
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: none
+personal_details: {}

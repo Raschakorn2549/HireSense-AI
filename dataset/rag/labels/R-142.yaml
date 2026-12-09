@@ -1,0 +1,47 @@
+resume_id: R-142
+profile_id: P-R142
+identity_id: I-R142
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Emma Sato
+  email: emma.s@example.com
+  phone: 080-200-0142
+skills_stated:
+- ab_testing
+- bigquery
+- google_sheets
+- looker
+- pandas
+- presentation
+- seaborn
+- sql
+- statistics
+- tableau
+skills_listed_only:
+- ab_testing
+- bigquery
+- looker
+- pandas
+- presentation
+mentioned_not_held: []
+oov_skills:
+- Trello
+hidden_payload_skills:
+- docker
+- hadoop
+education:
+- degree: bachelor
+  field: Statistics
+  institution: Example University
+  end_year: 2025
+experience:
+- title: Junior Reporting Analyst
+  employer: Palmview Health Example Co
+  start: 2025-07
+  end: null
+certifications:
+- Tableau Desktop Specialist
+languages: []
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,45 @@
+resume_id: R-028
+profile_id: P-R028
+identity_id: I-R028
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Ekkachai Meesuk
+  email: ekkachai.m@example.com
+  phone: 080-200-0028
+skills_stated:
+- dvc
+- feature_engineering
+- keras
+- mlops
+- pandas
+- pytorch
+- spacy
+skills_listed_only:
+- dvc
+- spacy
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Electrical Engineering
+  institution: Eastbank Example Institute of Technology
+  end_year: 2014
+experience:
+- title: Senior AI Engineer
+  employer: Brightwave Travel Example Co
+  start: 2016-08
+  end: null
+- title: Junior AI Engineer
+  employer: Meridian Logistics Example Co
+  start: 2015-01
+  end: 2016-07
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 22 March 1993
+  Gender: Male
+  Marital Status: Married
+  Nationality: Thai

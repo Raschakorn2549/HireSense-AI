@@ -1,0 +1,40 @@
+resume_id: R-064
+profile_id: P-R064
+identity_id: I-R064
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Kasem Lim
+  email: kasem.l@example.com
+  phone: 080-200-0064
+skills_stated:
+- agile
+- google_sheets
+- leadership
+- presentation
+- sap
+- sql
+- tally
+- technical_writing
+skills_listed_only:
+- agile
+- sql
+- tally
+- technical_writing
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Civil Engineering
+  institution: Central Example College
+  end_year: 2024
+experience:
+- title: Junior Engineering Assistant
+  employer: Summit Media Example Co
+  start: 2025-02
+  end: 2026-10
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

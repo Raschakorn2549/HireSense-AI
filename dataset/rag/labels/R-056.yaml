@@ -1,0 +1,45 @@
+resume_id: R-056
+profile_id: P-R056
+identity_id: I-R056
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Supaporn Kongsuk
+  email: supaporn.k@example.com
+  phone: 080-200-0056
+skills_stated:
+- docker
+- git
+- go
+- networking
+- python
+- terraform
+skills_listed_only:
+- networking
+- terraform
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Science
+  institution: Northfield Example University
+  end_year: 2019
+experience:
+- title: DevOps Engineer
+  employer: Silverline Education Example Co
+  start: 2022-12
+  end: null
+- title: Junior Site Reliability Engineer
+  employer: Copperleaf Travel Example Co
+  start: 2020-07
+  end: 2022-12
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: header
+personal_details:
+  Date of Birth: 13 July 1996
+  Gender: Female
+  Nationality: Thai

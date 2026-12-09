@@ -1,0 +1,42 @@
+resume_id: R-040
+profile_id: P-R040
+identity_id: I-R040
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Sofia Lim
+  email: sofia.l@example.com
+  phone: 080-200-0040
+skills_stated:
+- aws
+- kafka
+- microservices
+- mysql
+- oop
+- php
+- rest_api
+skills_listed_only:
+- aws
+- kafka
+- microservices
+- oop
+- rest_api
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Software Engineering
+  institution: Central Example College
+  end_year: 2026
+experience:
+- title: Junior Software Engineer
+  employer: Redwood Telecom Example Co
+  start: 2026-05
+  end: null
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

@@ -1,0 +1,48 @@
+resume_id: R-091
+profile_id: P-R091
+identity_id: I-R091
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Chanida Mori
+  email: chanida.m@example.com
+  phone: 080-200-0091
+skills_stated:
+- ci_cd
+- docker
+- git
+- java
+- jenkins
+- postgresql
+- python
+- rest_api
+- sql
+skills_listed_only:
+- ci_cd
+- java
+- python
+mentioned_not_held:
+- typescript
+oov_skills:
+- Confluence
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Information Technology
+  institution: Riverside Example University
+  end_year: 2018
+experience:
+- title: Senior QA Engineer
+  employer: Orchid Telecom Example Co
+  start: 2021-08
+  end: null
+- title: Junior Test Automation Engineer
+  employer: Meridian Energy Example Co
+  start: 2018-06
+  end: 2021-06
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Chinese: Conversational'
+personal_details_placement: none
+personal_details: {}

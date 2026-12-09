@@ -1,0 +1,50 @@
+resume_id: R-146
+profile_id: P-R146
+identity_id: I-R146
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Deepa Iyer
+  email: deepa.i@example.com
+  phone: 080-200-0146
+skills_stated:
+- angular
+- css
+- git
+- graphql
+- html
+- react
+- redux
+- rest_api
+- sass
+- vue
+skills_listed_only:
+- angular
+- git
+- redux
+- rest_api
+- vue
+mentioned_not_held:
+- typescript
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Information Technology
+  institution: Northfield Example University
+  end_year: 2017
+experience:
+- title: Senior Frontend Developer
+  employer: Kestrel Education Example Co
+  start: 2020-06
+  end: null
+- title: Junior UI Engineer
+  employer: Greenfield Energy Example Co
+  start: 2018-05
+  end: 2020-04
+certifications: []
+languages:
+- 'Thai: Native'
+- 'Japanese: Basic'
+personal_details_placement: none
+personal_details: {}

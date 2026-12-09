@@ -1,0 +1,44 @@
+resume_id: R-104
+profile_id: P-R104
+identity_id: I-R104
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Ananya Boonmee
+  email: ananya.b@example.com
+  phone: 080-200-0104
+skills_stated:
+- express
+- graphql
+- mongodb
+- nestjs
+- nodejs
+- php
+- redis
+- spring_boot
+skills_listed_only:
+- express
+- php
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Riverside Example University
+  end_year: 2017
+experience:
+- title: Senior Backend Developer
+  employer: Tidewater Finance Example Co
+  start: 2026-04
+  end: null
+- title: Junior Software Engineer
+  employer: Kestrel Insurance Example Co
+  start: 2017-12
+  end: 2026-03
+certifications: []
+languages:
+- 'Thai: Native'
+- 'English: Fluent'
+personal_details_placement: none
+personal_details: {}

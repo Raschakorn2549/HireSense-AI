@@ -1,0 +1,40 @@
+resume_id: R-019
+profile_id: P-R019
+identity_id: I-R019
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Lucas Yodsri
+  email: lucas.y@example.com
+  phone: 080-200-0019
+skills_stated:
+- elasticsearch
+- go
+- linux
+- mongodb
+- nestjs
+- oop
+- spring_boot
+skills_listed_only:
+- nestjs
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Science
+  institution: Example University
+  end_year: 2016
+experience:
+- title: Senior Software Engineer
+  employer: Northgate Education Example Co
+  start: 2020-08
+  end: null
+- title: Junior API Developer
+  employer: Harbor Travel Example Co
+  start: 2017-08
+  end: 2020-08
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

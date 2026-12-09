@@ -1,0 +1,43 @@
+resume_id: R-109
+profile_id: P-R109
+identity_id: I-R109
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Marco Rossi
+  email: marco.r@example.com
+  phone: 080-200-0109
+skills_stated:
+- azure
+- data_modeling
+- dbt
+- etl
+- hadoop
+- postgresql
+- s3
+- spark
+skills_listed_only:
+- data_modeling
+- dbt
+- s3
+- spark
+mentioned_not_held: []
+oov_skills:
+- Confluence
+hidden_payload_skills:
+- css
+- lightgbm
+education:
+- degree: vocational
+  field: Computer Science
+  institution: Example University
+  end_year: 2024
+experience:
+- title: Junior Analytics Engineer
+  employer: Sandstone Insurance Example Co
+  start: 2025-11
+  end: 2026-11
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

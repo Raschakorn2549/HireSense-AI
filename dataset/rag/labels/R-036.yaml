@@ -1,0 +1,49 @@
+resume_id: R-036
+profile_id: P-R036
+identity_id: I-R036
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Nittaya Boonmee
+  email: nittaya.b@example.com
+  phone: 080-200-0036
+skills_stated:
+- docker
+- etl
+- gcp
+- hadoop
+- kafka
+- mongodb
+- python
+- s3
+- spark
+- sql
+skills_listed_only:
+- hadoop
+- kafka
+- s3
+- spark
+- sql
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Riverside Example University
+  end_year: 2024
+experience:
+- title: Junior ETL Developer
+  employer: Riverside Retail Example Co
+  start: 2025-02
+  end: 2026-08
+certifications:
+- Google Cloud Associate Cloud Engineer
+languages:
+- 'Thai: Native'
+- 'English: Professional working'
+personal_details_placement: section
+personal_details:
+  Date of Birth: 15 August 2000
+  Gender: Female
+  Nationality: Thai
