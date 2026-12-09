@@ -506,3 +506,13 @@ def build_entry(n: int, skeleton: Skeleton, identity: dict, placement: str, seed
     return {"resume_id": f"R-{n:03d}", "profile": skeleton.profile["profile_id"], "identity": identity["identity_id"],
             "template": rng.choice(("T1", "T2", "T3")), "personal_details": placement,
             "family": skeleton.family, "level": skeleton.level}
+
+
+def fallback_count(profile: dict, taxonomy: dict[str, dict]) -> int:
+    """How many bullets of a written profile are the plain fallback sentence (not the LLM's)."""
+    n = 0
+    for job in profile.get("experience", []):
+        for b in job["bullets"]:
+            if b["text"] in {fallback_bullet(job["title"], b["skills"], taxonomy, i) for i in range(3)}:
+                n += 1
+    return n
