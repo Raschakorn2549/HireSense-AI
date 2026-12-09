@@ -220,3 +220,75 @@ and better when it is not. The top 20 holds 0.97 of the answers, against 0.90 fo
 
 **Kept for step 4.6:** answer-v3, k = 20. It is better on F1, which is the task. Its misses on the
 "no one" and trap targets are reported as misses, not tuned away on dev.
+
+## Step 4.6 — the pre-registered test run
+
+```bash
+.venv/Scripts/python.exe -I -X utf8 experiments/05-rag/run_test.py --split dev    # dry run: every dev number, exactly
+.venv/Scripts/python.exe -I -X utf8 experiments/05-rag/run_test.py --split test   # run once, 2026-12-09
+```
+
+- **What was fixed in advance:** [`preregistration-4.6.md`](preregistration-4.6.md), committed
+  before the run (17e3378).
+- **The run:** 149 test questions, 50 minutes, 298 new LLM calls. Recorded in
+  `output/test-run.json` with its commit and time.
+- **Nothing was changed after the results were seen.**
+
+### Claims (supported only if the paired 95% interval is above 0)
+
+| | Claim | dev | **test** | |
+|---|---|---|---|---|
+| H1 | hybrid > BM25, description-worded, among Kaggle resumes | +0.16 [+0.03, +0.30] | **+0.11 [+0.01, +0.23]** (18) | ✅ supported |
+| H2 | BM25 > dense bge-m3, name-worded | +0.09 [+0.03, +0.16] | **+0.08 [+0.03, +0.14]** (103) | ✅ supported |
+| H3 | section > window chunks, BM25 | +0.05 [−0.001, +0.10] | +0.05 [−0.008, +0.10] | not supported (as on dev) |
+| H4 | answer F1 at k = 20 > k = 10 | +0.14 [+0.08, +0.21] | **+0.01 [−0.05, +0.08]** | ❌ not supported |
+| null | hybrid vs BM25, name-worded | −0.007 [−0.04, +0.03] | −0.03 [−0.08, +0.01] | not distinguishable, as expected |
+
+### Retrieval on test (section chunks, recall@10, 103 main questions)
+
+| retriever | recall@10 [95% CI] | @20 | description twins (18) | with Kaggle | description, with Kaggle |
+|---|---|---|---|---|---|
+| **bm25** | **0.88** [0.83, 0.93] | 0.96 | 0.49 | 0.79 | 0.17 |
+| dense bge-m3 | 0.80 [0.74, 0.85] | 0.92 | 0.31 | 0.61 | 0.24 |
+| rrf(bm25+bge-m3) | 0.85 [0.80, 0.89] | 0.97 | 0.41 | 0.77 | **0.28** |
+| rrf(bm25+qwen) | 0.88 [0.84, 0.92] | 0.96 | 0.54 | — | — |
+
+Window chunks were lower with all 7 retrievers, as on dev. The fallback bullets again
+did not help BM25: answer resumes were found at 0.86 with them and 0.90 without.
+
+### Answers on test (answer-v3)
+
+| plan §5 | target | k = 10 | **k = 20 (pre-registered)** |
+|---|---|---|---|
+| F1, 103 main questions [95% CI] | — | 0.68 [0.61, 0.74] | **0.69** [0.62, 0.75] |
+| precision · recall (ceiling) | — | 0.93 · 0.64 (0.85) | 0.87 · 0.69 (0.97) |
+| faithfulness before the cut | ≥ 90% | 95.7% | **92.8%** ✅ |
+| empty key answered empty (23) | ≥ 90% | 91.3% | **78.3%** ❌ |
+| trap resumes picked, of those in the passages | 0 | 0 / 29 | **2 / 37** ❌ |
+| near misses picked | — | 0 / 50 | 2 / 58 |
+| shown but unverifiable | 0 | 0 | **0** ✅ |
+| counterfactual pairs with identical chunks | all | 24 / 24 | **24 / 24** ✅ |
+| F1 name → description twins | — | 0.41 → 0.15 | 0.58 → 0.24 |
+| failures (cut off at 2,048 tokens) | — | 1 | 0 |
+| seconds per question | — | 6.7 | 12.4 |
+
+### What the test says
+
+1. **BM25 is the retriever to beat when a question names the skill.** It is clearly better than
+   dense search (H2, as on dev). Hybrid could not be told apart from it, as on dev, though it was
+   slightly lower on test (−0.03).
+2. **The hybrid's gain on description-worded questions survived only in the haystack.** Among the
+   Kaggle resumes, H1 is supported (+0.11). In the synthetic pool alone it reversed: −0.08
+   [−0.22, +0.05], against +0.11 on dev. The claim rests on 18 questions, and **BM25 does
+   not see paraphrases, while dense search sees them only partly.** Both stay weak on description
+   questions: 0.17–0.28 among real resumes.
+3. **The dev result that picked k = 20 did not hold (H4).** k = 20 brings more answers into the
+   passages (ceiling 0.97 vs 0.85), but the model then picks more wrong ones. At k = 10 it met
+   all four answer targets on test, and at k = 20 it missed two. This is an observation after
+   the test and is **not a claim**: on dev k = 10 also missed two targets (82%, 0 traps). The
+   choice between them needs new questions, not a reread of these.
+4. **The citation contract held on unseen questions.** 92.8% of quotes were right first time; no
+   shown quote was unverified; no id was invented. The model's own `meets_all` check cut 738 of
+   1,169 candidates.
+5. **Dev was too small again (findings #58):** the k = 20 gain of +0.14 on 96 dev questions is
+   +0.01 on 103 test questions.
