@@ -30,3 +30,11 @@ ollama==0.6.4             # MIT  — client for the local Ollama server
 sqlite-vec==0.1.9         # MIT / Apache-2.0 — vector search inside SQLite (0.29 MB wheel, no dependencies).
                           #        Pre-v1. Exact search: top-20 equal to brute force in 50 of 50 checks.
 numpy==2.5.5              # BSD-3-Clause (+ 0BSD, MIT, Zlib, CC0 parts) — already installed; the exact reference store (hiresense/vectorstore.py)
+
+# Phase 5 — agent (pip list, 2026-12-11)
+langgraph==1.3.0             # MIT — agent graph; approval is an interrupt() in the graph, not a prompt rule
+langgraph-checkpoint==4.3.2  # MIT — saves graph state so a paused run can resume after approval
+langgraph-prebuilt==1.1.3    # MIT — pulled in by langgraph (we do not use its ready-made agent)
+langgraph-sdk==0.4.14        # MIT — pulled in by langgraph. PINNED: 0.4.16 swaps orjson for
+                             #        "meteorjson" (native binary, unverified publisher) — not allowed
+ormsgpack==1.13.1            # Apache-2.0 OR MIT — pulled in by langgraph-checkpoint

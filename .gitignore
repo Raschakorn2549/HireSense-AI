@@ -8,6 +8,9 @@ backend/uploads/
 # LLM answer cache (Phase 2.5) — may hold answers about real resumes (Kaggle)
 cache/
 
+# Agent "sent" emails (Phase 5) — a send is a file write here, never a real email
+outbox/
+
 # ── Secrets ──
 .env
 .env.*

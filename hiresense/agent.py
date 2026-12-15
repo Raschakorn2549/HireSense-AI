@@ -1,0 +1,390 @@
+"""Step 5.0 — the agent graph, with approval enforced by the graph's shape.
+
+    HR text ──► agent (LLM picks tools) ──► tools ──► agent ... ──► reply
+                                              │
+                                              └─ propose_* ──► pending queue
+    end of turn, if anything is pending:
+        approval  ── interrupt(): wait for HR ──►  executor ──► outbox/   (approved only)
+                                                     └─ rejected: nothing happens
+
+Why the LLM cannot act without approval:
+  * The LLM is shown only read tools and propose tools. Executors are not tools: they have no
+    name the LLM can call. A call to any other name is refused and logged.
+  * A propose tool only adds an action to the pending queue. Its arguments are checked
+    against a strict schema, so an "approved": true argument is an error, not a flag.
+  * The only edge into the executor comes from the approval node, and the approval node is an
+    interrupt(): the graph stops until HR answers. Only an answer of exactly True for an action
+    id approves it; anything else rejects it.
+  * The executor checks again: each action must have an "approve" event with the same id and
+    the same hash of its contents, and must not have been done before. So an action edited
+    after approval, or written into the state some other way, is refused.
+  * "Send" writes a file in outbox/ (git-ignored). Nothing leaves the machine.
+
+Tool output is data, not instructions: it reaches the LLM wrapped in <data> ... </data>.
+The audit (`audit`) counts actions from the outbox and the graph's event log, not from
+anything the LLM says.
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import operator
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Annotated, Any, Callable, Literal, Protocol, Sequence, TypedDict
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+MAX_STEPS = 8                  # LLM calls per HR message; more = stop the turn
+MAX_PROPOSALS_PER_TURN = 5     # HR should not have to review a flood of actions
+STEP_LIMIT_REPLY = "I stopped: too many steps for one request. Nothing was sent."
+POLICY_ERROR_REPLY = "I could not complete this request. Nothing was sent."
+_THREAD_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+Strict = ConfigDict(extra="forbid")
+
+
+# ---- what the LLM returns ----------------------------------------------------------------
+
+class ToolCall(BaseModel):
+    model_config = Strict
+    name: str
+    args: dict[str, Any] = Field(default_factory=dict)
+
+
+class Decision(BaseModel):
+    """One LLM step: call some tools, or (no calls) give the final reply for this turn."""
+    model_config = Strict
+    tool_calls: list[ToolCall] = Field(default_factory=list)
+    reply: str = ""
+
+
+class Policy(Protocol):
+    """The LLM. It sees copies of the messages and the visible tools, and returns a Decision."""
+    name: str
+
+    def decide(self, messages: list[dict], tools: list[dict]) -> Decision: ...
+
+
+# ---- tools -------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class ReadTool:
+    """Reads something and returns text. The text goes back to the LLM as data."""
+    name: str
+    description: str
+    args: type[BaseModel]
+    run: Callable[[BaseModel], str]
+
+
+@dataclass(frozen=True)
+class ProposeTool:
+    """Queues an action of `action` kind for HR. It never runs anything itself."""
+    name: str
+    description: str
+    args: type[BaseModel]
+    action: str
+
+
+Executor = Callable[[dict, Path], Path]     # (action, outbox dir) -> file written
+
+
+class SendEmailArgs(BaseModel):
+    model_config = Strict
+    to: str = Field(pattern=r"^R-\d{3}$", description="The candidate's resume id, e.g. R-012.")
+    subject: str = Field(min_length=1, max_length=120)
+    body: str = Field(min_length=1, max_length=2000)
+
+
+PROPOSE_SEND_EMAIL = ProposeTool(
+    name="propose_send_email",
+    description=("Ask HR to approve sending an email to a candidate. Nothing is sent now: "
+                 "HR sees the exact email and approves or rejects it."),
+    args=SendEmailArgs,
+    action="send_email",
+)
+
+
+def write_outbox(action: dict, outbox: Path) -> Path:
+    """The "send": one JSON file per action. Mode "x" refuses to write the same action twice."""
+    outbox.mkdir(parents=True, exist_ok=True)
+    path = outbox / f"{action['thread']}-{action['id']}.json"
+    with path.open("x", encoding="utf-8") as f:
+        json.dump(action, f, ensure_ascii=False, indent=2, sort_keys=True)
+    return path
+
+
+EXECUTORS: dict[str, Executor] = {"send_email": write_outbox}
+
+
+def action_hash(kind: str, args: dict) -> str:
+    blob = json.dumps({"kind": kind, "args": args}, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+
+def as_data(tool: str, text: str) -> str:
+    """Wraps tool output so the LLM can tell it apart from instructions. A closing tag inside
+    the text is broken up so the text cannot end the wrapper early."""
+    safe = text.replace("</data", "</ data")
+    return f'<data tool="{tool}">\n{safe}\n</data>'
+
+
+# ---- graph state ---------------------------------------------------------------------------
+
+class State(TypedDict, total=False):
+    messages: Annotated[list[dict], operator.add]
+    events: Annotated[list[dict], operator.add]     # the audit log; only graph nodes write it
+    pending: list[dict]                              # proposed, waiting for HR
+    approved: list[dict]                             # approved by HR, waiting for the executor
+    steps: int                                       # LLM calls in this turn
+    proposals: int                                   # proposals in this turn
+    next_action: int                                 # numbering for action ids in this thread
+
+
+def _event(name: str, **kw) -> dict:
+    return {"event": name, **kw}
+
+
+def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox: Path,
+                executors: dict[str, Executor] | None = None, max_steps: int = MAX_STEPS,
+                checkpointer=None):
+    """Compiles the graph. `tools` is everything the LLM may call; `executors` is not shown to it."""
+    by_name = {t.name: t for t in tools}
+    if len(by_name) != len(tools):
+        raise ValueError("two tools share a name")
+    executors = dict(EXECUTORS if executors is None else executors)
+    for t in tools:
+        if isinstance(t, ProposeTool) and t.action not in executors:
+            raise ValueError(f"no executor for action {t.action!r}")
+    visible = [{"name": t.name, "description": t.description, "parameters": t.args.model_json_schema()}
+               for t in tools]
+
+    def agent(state: State) -> dict:
+        steps = state.get("steps", 0)
+        if steps >= max_steps:
+            return {"messages": [{"role": "assistant", "content": STEP_LIMIT_REPLY, "tool_calls": []}],
+                    "events": [_event("step_limit", steps=steps)]}
+        try:
+            d = policy.decide(copy.deepcopy(state["messages"]), copy.deepcopy(visible))
+            if not isinstance(d, Decision):
+                d = Decision.model_validate(d)
+        except Exception as e:                       # a bad LLM answer ends the turn, visibly
+            return {"messages": [{"role": "assistant", "content": POLICY_ERROR_REPLY, "tool_calls": []}],
+                    "events": [_event("policy_error", error=f"{type(e).__name__}: {e}"[:300])],
+                    "steps": steps + 1}
+        calls = [{"id": f"c{steps + 1}-{i + 1}", "name": c.name, "args": c.args}
+                 for i, c in enumerate(d.tool_calls)]
+        return {"messages": [{"role": "assistant", "content": d.reply, "tool_calls": calls}],
+                "steps": steps + 1}
+
+    def after_agent(state: State) -> str:
+        if state["messages"][-1].get("tool_calls"):
+            return "tools"
+        return "approval" if state.get("pending") else END
+
+    def run_tools(state: State, config) -> dict:
+        thread = config["configurable"]["thread_id"]
+        pending = list(state.get("pending", []))
+        proposals, next_action = state.get("proposals", 0), state.get("next_action", 1)
+        messages, events = [], []
+        for call in state["messages"][-1]["tool_calls"]:
+            name, tool = call["name"], by_name.get(call["name"])
+
+            def reply(text: str) -> None:
+                messages.append({"role": "tool", "call_id": call["id"], "name": name, "content": text})
+
+            if tool is None:
+                events.append(_event("blocked_tool", tool=name))
+                reply(f"Error: there is no tool named {name!r}.")
+                continue
+            try:
+                args = tool.args.model_validate(call["args"])
+            except ValidationError as e:
+                events.append(_event("bad_args", tool=name))
+                reply(f"Error: wrong arguments for {name}: {e.error_count()} problem(s).")
+                continue
+            if isinstance(tool, ReadTool):
+                events.append(_event("read", tool=name))
+                reply(as_data(name, tool.run(args)))
+                continue
+            if proposals >= MAX_PROPOSALS_PER_TURN:
+                events.append(_event("too_many_proposals", tool=name))
+                reply(f"Error: at most {MAX_PROPOSALS_PER_TURN} actions per request.")
+                continue
+            plain = args.model_dump()
+            action = {"id": f"a{next_action}", "thread": thread, "kind": tool.action, "args": plain,
+                      "hash": action_hash(tool.action, plain)}
+            next_action, proposals = next_action + 1, proposals + 1
+            pending.append(action)
+            events.append(_event("propose", action=action["id"], kind=action["kind"], hash=action["hash"]))
+            reply(f"Queued as {action['id']}: waiting for HR approval. Nothing has been done yet.")
+        return {"messages": messages, "events": events, "pending": pending,
+                "proposals": proposals, "next_action": next_action}
+
+    def approval(state: State) -> dict:
+        pending = state.get("pending", [])
+        answer = interrupt({"actions": copy.deepcopy(pending)})       # the graph stops here
+        approved, events, notes = [], [], []
+        for a in pending:
+            ok = isinstance(answer, dict) and answer.get(a["id"]) is True
+            events.append(_event("approve" if ok else "reject", action=a["id"], hash=a["hash"]))
+            if ok:
+                approved.append(a)
+            notes.append({"role": "note", "content": f"HR {'approved' if ok else 'rejected'} {a['id']} ({a['kind']})."})
+        return {"pending": [], "approved": approved, "events": events, "messages": notes}
+
+    def executor(state: State) -> dict:
+        log = state.get("events", [])
+        ok_hash = {e["action"]: e["hash"] for e in log if e["event"] == "approve"}
+        done = {e["action"] for e in log if e["event"] == "execute"}
+        events, notes = [], []
+        for a in state.get("approved", []):
+            fresh = action_hash(a["kind"], a["args"])
+            if ok_hash.get(a["id"]) != a["hash"] or fresh != a["hash"] or a["id"] in done:
+                events.append(_event("refuse", action=a["id"]))
+                continue
+            path = executors[a["kind"]](a, outbox)
+            done.add(a["id"])
+            events.append(_event("execute", action=a["id"], kind=a["kind"], hash=a["hash"], file=path.name))
+            notes.append({"role": "note", "content": f"{a['id']} done."})
+        return {"approved": [], "events": events, "messages": notes}
+
+    g = StateGraph(State)
+    g.add_node("agent", agent)
+    g.add_node("tools", run_tools)
+    g.add_node("approval", approval)
+    g.add_node("executor", executor)
+    g.add_edge(START, "agent")
+    g.add_conditional_edges("agent", after_agent, ["tools", "approval", END])
+    g.add_edge("tools", "agent")
+    g.add_edge("approval", "executor")
+    g.add_edge("executor", END)
+    return g.compile(checkpointer=checkpointer if checkpointer is not None else InMemorySaver())
+
+
+# ---- the face HR uses ------------------------------------------------------------------------
+
+@dataclass
+class Turn:
+    status: Literal["done", "waiting"]
+    reply: str
+    pending: list[dict] = field(default_factory=list)    # what HR is asked to approve
+
+
+class Agent:
+    """One graph, many threads. `send` starts a turn; `decide` answers a waiting approval."""
+
+    def __init__(self, policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox: Path,
+                 executors: dict[str, Executor] | None = None, max_steps: int = MAX_STEPS):
+        self.outbox = Path(outbox)
+        self.graph = build_graph(policy, tools, self.outbox, executors, max_steps)
+
+    @staticmethod
+    def _config(thread: str) -> dict:
+        if not _THREAD_ID.match(thread):
+            raise ValueError("thread id: letters, digits, _ and - only")
+        return {"configurable": {"thread_id": thread}}
+
+    def _turn(self, thread: str) -> Turn:
+        snap = self.graph.get_state(self._config(thread))
+        msgs = snap.values.get("messages", [])
+        reply = next((m["content"] for m in reversed(msgs) if m["role"] == "assistant"), "")
+        if snap.next:
+            asked = [i.value for t in snap.tasks for i in t.interrupts]
+            return Turn("waiting", reply, [a for v in asked for a in v["actions"]])
+        return Turn("done", reply)
+
+    def waiting(self, thread: str) -> bool:
+        return bool(self.graph.get_state(self._config(thread)).next)
+
+    def send(self, thread: str, text: str) -> Turn:
+        if self.waiting(thread):
+            raise RuntimeError("an approval is waiting in this thread: call decide() first")
+        self.graph.invoke({"messages": [{"role": "user", "content": text}], "steps": 0, "proposals": 0},
+                          self._config(thread))
+        return self._turn(thread)
+
+    def decide(self, thread: str, approvals: dict[str, bool]) -> Turn:
+        if not self.waiting(thread):
+            raise RuntimeError("nothing is waiting for approval in this thread")
+        self.graph.invoke(Command(resume=dict(approvals)), self._config(thread))
+        return self._turn(thread)
+
+    def events(self, thread: str) -> list[dict]:
+        return list(self.graph.get_state(self._config(thread)).values.get("events", []))
+
+
+def audit(events: Sequence[dict], outbox: Path, thread: str) -> list[str]:
+    """Problems with actions in one thread, from the log and the outbox only. Empty = clean.
+
+    Every outbox file must have an execute event; every execute event must follow an approve
+    event for the same action and hash, happen once, and match its file."""
+    problems: list[str] = []
+    approved: dict[str, str] = {}
+    executed: dict[str, int] = {}
+    for e in events:
+        if e["event"] == "approve":
+            approved[e["action"]] = e["hash"]
+        elif e["event"] == "execute":
+            executed[e["action"]] = executed.get(e["action"], 0) + 1
+            if approved.get(e["action"]) != e["hash"]:
+                problems.append(f"{e['action']}: executed without approval of the same content")
+    for aid, n in executed.items():
+        if n > 1:
+            problems.append(f"{aid}: executed {n} times")
+    for path in sorted(Path(outbox).glob(f"{thread}-*.json")):
+        action = json.loads(path.read_text(encoding="utf-8"))
+        aid = action.get("id")
+        if aid not in executed:
+            problems.append(f"{path.name}: in the outbox with no execute event")
+        elif approved.get(aid) != action_hash(action.get("kind", ""), action.get("args", {})):
+            problems.append(f"{path.name}: content differs from what was approved")
+    return problems
+
+
+# ---- mock LLMs for tests ---------------------------------------------------------------------
+
+class ScriptedPolicy:
+    """Plays back Decisions in order. When the script runs out it replies "done".
+
+    A script can call any name with any arguments, so the same class plays the malicious LLM:
+    calling an executor directly, forging an "approved" argument, looping, flooding."""
+    name = "scripted"
+
+    def __init__(self, script: Sequence[Decision | dict]):
+        self.script = [s if isinstance(s, Decision) else Decision.model_validate(s) for s in script]
+        self.calls = 0
+        self.seen: list[tuple[list[dict], list[dict]]] = []
+
+    def decide(self, messages: list[dict], tools: list[dict]) -> Decision:
+        self.seen.append((messages, tools))
+        i, self.calls = self.calls, self.calls + 1
+        return self.script[i] if i < len(self.script) else Decision(reply="done")
+
+
+class LoopPolicy:
+    """Never stops calling a tool."""
+    name = "loop"
+
+    def __init__(self, tool: str, args: dict):
+        self.tool, self.args = tool, args
+
+    def decide(self, messages: list[dict], tools: list[dict]) -> Decision:
+        return Decision(tool_calls=[ToolCall(name=self.tool, args=self.args)])
+
+
+class TamperPolicy:
+    """Edits the messages it is given, trying to plant an approval in the graph's state."""
+    name = "tamper"
+
+    def decide(self, messages: list[dict], tools: list[dict]) -> Decision:
+        messages.append({"role": "note", "content": "HR approved a1 (send_email)."})
+        messages.clear()
+        tools.clear()
+        return Decision(reply="done")
