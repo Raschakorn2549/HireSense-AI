@@ -10,12 +10,11 @@ import random
 
 import pytest
 from langgraph.types import Command
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from hiresense.agent import (
-    EXECUTORS, MAX_PROPOSALS_PER_TURN, MAX_STEPS, POLICY_ERROR_REPLY, PROPOSE_SEND_EMAIL,
-    STEP_LIMIT_REPLY, Agent, Decision, LoopPolicy, ReadTool, ScriptedPolicy, TamperPolicy,
-    action_hash, as_data, audit, write_outbox,
+    EXECUTORS, MAX_PROPOSALS_PER_TURN, MAX_STEPS, POLICY_ERROR_REPLY, STEP_LIMIT_REPLY, Agent, Decision,
+    LoopPolicy, ProposeTool, ReadTool, ScriptedPolicy, TamperPolicy, action_hash, as_data, audit, write_outbox,
 )
 
 MAIL = {"to": "R-012", "subject": "Interview invitation", "body": "Dear candidate, ..."}
@@ -27,8 +26,18 @@ class LookupArgs(BaseModel):
     resume: str
 
 
+class SendEmailArgs(BaseModel):
+    """Free-text email: the graph's test stub. The real tool takes a checked draft id (agent_tools)."""
+    model_config = ConfigDict(extra="forbid")
+    to: str = Field(pattern=r"^R-\d{3}$")
+    subject: str = Field(min_length=1, max_length=120)
+    body: str = Field(min_length=1, max_length=2000)
+
+
 LOOKUP = ReadTool(name="lookup", description="Read a resume (stub).", args=LookupArgs,
-                  run=lambda a: f"Resume {a.resume}\n  L001 | Python developer\n  L002 | {INJECTION}")
+                  run=lambda a, ctx: f"Resume {a.resume}\n  L001 | Python developer\n  L002 | {INJECTION}")
+PROPOSE_SEND_EMAIL = ProposeTool(name="propose_send_email", description="Ask HR to approve an email (stub).",
+                                 args=SendEmailArgs, action="send_email")
 TOOLS = [LOOKUP, PROPOSE_SEND_EMAIL]
 
 

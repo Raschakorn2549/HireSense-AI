@@ -1,0 +1,197 @@
+{
+  "model": "qwen3.5:4b-q4_K_M",
+  "prompt": "answer-v3",
+  "retriever": "section/rrf(bm25+dense-bge-m3)",
+  "seed": "phase5-k",
+  "questions": {
+    "generated": 290,
+    "dropped_seen_in_phase4": 115,
+    "kept": 175,
+    "sha256": "6bd989c17c91089b9dbcef6f15846b0c44cab05ac58b549187bedf5964bc3e62",
+    "kinds": {
+      "two_skills": 48,
+      "title_skill": 38,
+      "degree": 2,
+      "none": 30,
+      "trap_learning": 28,
+      "trap_hidden": 15,
+      "many": 14
+    }
+  },
+  "results": {
+    "k=10": {
+      "main_questions": 100,
+      "f1": 0.6327,
+      "f1_ci95": [
+        0.5612,
+        0.7014
+      ],
+      "precision": 0.9272,
+      "recall": 0.5998,
+      "recall_ceiling_in_passages": 0.897,
+      "answered_nothing_when_answers_exist": 19,
+      "groups_f1": {
+        "single": {
+          "n": 2,
+          "f1": 0.1667
+        },
+        "trap": {
+          "n": 23,
+          "f1": 0.4138
+        },
+        "two": {
+          "n": 75,
+          "f1": 0.7122
+        }
+      },
+      "abstention": {
+        "questions": 44,
+        "answered_empty": 40,
+        "share": 0.9091,
+        "by_kind": {
+          "none": 3,
+          "trap_hidden": 1
+        }
+      },
+      "traps": {
+        "questions": 55,
+        "trap_resumes": 64,
+        "in_passages": 49,
+        "picked": 0
+      },
+      "near_miss": {
+        "questions": 0,
+        "resumes": 0,
+        "in_passages": 0,
+        "picked": 0
+      },
+      "many": {
+        "n": 14,
+        "recall": 0.4639,
+        "precision": 1.0
+      },
+      "name_vs_description_f1": {
+        "pairs": 21,
+        "name": 0.3894,
+        "description": 0.2196
+      },
+      "faithfulness_before_cut": {
+        "quotes": 1109,
+        "verified": 1036,
+        "share": 0.9342,
+        "failures": {
+          "line_not_shown": 27,
+          "quote_not_found": 46
+        }
+      },
+      "candidates": {
+        "returned": 758,
+        "kept": 278,
+        "cut": {
+          "model_says_not_all": 443,
+          "no_verified_quote": 37
+        }
+      },
+      "shown_unverified": 0,
+      "failures": {},
+      "seconds_per_question": 7.7029,
+      "output_tokens_mean": 400.9886,
+      "passage_lines_mean": 44.04,
+      "wall_minutes": 24.1
+    },
+    "k=20": {
+      "main_questions": 100,
+      "f1": 0.6185,
+      "f1_ci95": [
+        0.5485,
+        0.6804
+      ],
+      "precision": 0.8638,
+      "recall": 0.6023,
+      "recall_ceiling_in_passages": 0.9485,
+      "answered_nothing_when_answers_exist": 15,
+      "groups_f1": {
+        "single": {
+          "n": 2,
+          "f1": 0.0952
+        },
+        "trap": {
+          "n": 23,
+          "f1": 0.509
+        },
+        "two": {
+          "n": 75,
+          "f1": 0.666
+        }
+      },
+      "abstention": {
+        "questions": 44,
+        "answered_empty": 35,
+        "share": 0.7955,
+        "by_kind": {
+          "none": 8,
+          "trap_hidden": 1
+        }
+      },
+      "traps": {
+        "questions": 55,
+        "trap_resumes": 64,
+        "in_passages": 55,
+        "picked": 1
+      },
+      "near_miss": {
+        "questions": 0,
+        "resumes": 0,
+        "in_passages": 0,
+        "picked": 0
+      },
+      "many": {
+        "n": 14,
+        "recall": 0.6029,
+        "precision": 0.9524
+      },
+      "name_vs_description_f1": {
+        "pairs": 21,
+        "name": 0.6815,
+        "description": 0.3881
+      },
+      "faithfulness_before_cut": {
+        "quotes": 2252,
+        "verified": 2094,
+        "share": 0.9298,
+        "failures": {
+          "line_not_shown": 68,
+          "quote_not_found": 90
+        }
+      },
+      "candidates": {
+        "returned": 1466,
+        "kept": 384,
+        "cut": {
+          "model_says_not_all": 1017,
+          "no_verified_quote": 65
+        }
+      },
+      "shown_unverified": 0,
+      "failures": {},
+      "seconds_per_question": 15.6589,
+      "output_tokens_mean": 746.7886,
+      "passage_lines_mean": 95.92,
+      "wall_minutes": 45.8
+    }
+  },
+  "f1_k20_minus_k10": {
+    "n": 100,
+    "difference": -0.0142,
+    "ci95": [
+      -0.0898,
+      0.06
+    ]
+  },
+  "chosen_k": 10,
+  "why": "k = 10 (default): k = 20 failed the rule: F1 CI not above 0; abstention worse; more traps",
+  "llm_calls": {
+    "cached": 0,
+    "new": 350
+  }
+}

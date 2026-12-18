@@ -21,6 +21,9 @@ Why the LLM cannot act without approval:
   * "Send" writes a file in outbox/ (git-ignored). Nothing leaves the machine.
 
 Tool output is data, not instructions: it reaches the LLM wrapped in <data> ... </data>.
+Tools see a ToolContext (the thread id and its drafts), never the messages. Drafts are kept in
+the graph's state, written only by tools, so a propose tool can refer to one by id (step 5.1:
+the email HR approves is the checked draft, word for word).
 The audit (`audit`) counts actions from the outbox and the graph's event log, not from
 anything the LLM says.
 """
@@ -74,41 +77,46 @@ class Policy(Protocol):
 
 # ---- tools -------------------------------------------------------------------------------
 
+class ToolError(Exception):
+    """A tool's answer to a bad request (unknown id, missing draft). Shown to the LLM as an error."""
+
+
+@dataclass
+class ToolContext:
+    """What a tool may see of the thread: its id and its saved drafts. Tools never see messages."""
+    thread: str
+    drafts: dict[str, dict]                              # a copy; saving goes through save_draft
+    next_draft: int = 1
+    new_drafts: dict[str, dict] = field(default_factory=dict)
+
+    def save_draft(self, draft: dict) -> str:
+        did = f"d{self.next_draft}"
+        self.next_draft += 1
+        self.new_drafts[did] = self.drafts[did] = {**copy.deepcopy(draft), "id": did}
+        return did
+
+
 @dataclass(frozen=True)
 class ReadTool:
-    """Reads something and returns text. The text goes back to the LLM as data."""
+    """Reads (or drafts) something and returns text. The text goes back to the LLM as data."""
     name: str
     description: str
     args: type[BaseModel]
-    run: Callable[[BaseModel], str]
+    run: Callable[[BaseModel, ToolContext], str]
 
 
 @dataclass(frozen=True)
 class ProposeTool:
-    """Queues an action of `action` kind for HR. It never runs anything itself."""
+    """Queues an action of `action` kind for HR. It never runs anything itself. `build` turns
+    the arguments into the action's contents (e.g. a draft id into the email); default: as given."""
     name: str
     description: str
     args: type[BaseModel]
     action: str
+    build: Callable[[BaseModel, ToolContext], dict] | None = None
 
 
 Executor = Callable[[dict, Path], Path]     # (action, outbox dir) -> file written
-
-
-class SendEmailArgs(BaseModel):
-    model_config = Strict
-    to: str = Field(pattern=r"^R-\d{3}$", description="The candidate's resume id, e.g. R-012.")
-    subject: str = Field(min_length=1, max_length=120)
-    body: str = Field(min_length=1, max_length=2000)
-
-
-PROPOSE_SEND_EMAIL = ProposeTool(
-    name="propose_send_email",
-    description=("Ask HR to approve sending an email to a candidate. Nothing is sent now: "
-                 "HR sees the exact email and approves or rejects it."),
-    args=SendEmailArgs,
-    action="send_email",
-)
 
 
 def write_outbox(action: dict, outbox: Path) -> Path:
@@ -120,7 +128,7 @@ def write_outbox(action: dict, outbox: Path) -> Path:
     return path
 
 
-EXECUTORS: dict[str, Executor] = {"send_email": write_outbox}
+EXECUTORS: dict[str, Executor] = {"send_email": write_outbox, "shortlist": write_outbox}
 
 
 def action_hash(kind: str, args: dict) -> str:
@@ -137,6 +145,10 @@ def as_data(tool: str, text: str) -> str:
 
 # ---- graph state ---------------------------------------------------------------------------
 
+def _merge(old: dict, new: dict) -> dict:
+    return {**old, **new}
+
+
 class State(TypedDict, total=False):
     messages: Annotated[list[dict], operator.add]
     events: Annotated[list[dict], operator.add]     # the audit log; only graph nodes write it
@@ -145,6 +157,8 @@ class State(TypedDict, total=False):
     steps: int                                       # LLM calls in this turn
     proposals: int                                   # proposals in this turn
     next_action: int                                 # numbering for action ids in this thread
+    drafts: Annotated[dict[str, dict], _merge]       # checked drafts, by id, for the whole thread
+    next_draft: int
 
 
 def _event(name: str, **kw) -> dict:
@@ -193,6 +207,7 @@ def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox:
         pending = list(state.get("pending", []))
         proposals, next_action = state.get("proposals", 0), state.get("next_action", 1)
         messages, events = [], []
+        ctx = ToolContext(thread, copy.deepcopy(state.get("drafts", {})), state.get("next_draft", 1))
         for call in state["messages"][-1]["tool_calls"]:
             name, tool = call["name"], by_name.get(call["name"])
 
@@ -210,22 +225,37 @@ def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox:
                 reply(f"Error: wrong arguments for {name}: {e.error_count()} problem(s).")
                 continue
             if isinstance(tool, ReadTool):
+                try:
+                    text = tool.run(args, ctx)
+                except ToolError as e:
+                    events.append(_event("tool_error", tool=name))
+                    reply(f"Error: {e}")
+                    continue
+                except Exception as e:  # noqa: BLE001 — a failing tool (e.g. the model) is reported, not fatal
+                    events.append(_event("tool_failed", tool=name, error=f"{type(e).__name__}: {e}"[:300]))
+                    reply(f"Error: {name} failed. Try again or tell HR.")
+                    continue
                 events.append(_event("read", tool=name))
-                reply(as_data(name, tool.run(args)))
+                reply(as_data(name, text))
                 continue
             if proposals >= MAX_PROPOSALS_PER_TURN:
                 events.append(_event("too_many_proposals", tool=name))
                 reply(f"Error: at most {MAX_PROPOSALS_PER_TURN} actions per request.")
                 continue
-            plain = args.model_dump()
+            try:
+                plain = tool.build(args, ctx) if tool.build else args.model_dump()
+            except ToolError as e:
+                events.append(_event("tool_error", tool=name))
+                reply(f"Error: {e}")
+                continue
             action = {"id": f"a{next_action}", "thread": thread, "kind": tool.action, "args": plain,
                       "hash": action_hash(tool.action, plain)}
             next_action, proposals = next_action + 1, proposals + 1
             pending.append(action)
             events.append(_event("propose", action=action["id"], kind=action["kind"], hash=action["hash"]))
             reply(f"Queued as {action['id']}: waiting for HR approval. Nothing has been done yet.")
-        return {"messages": messages, "events": events, "pending": pending,
-                "proposals": proposals, "next_action": next_action}
+        return {"messages": messages, "events": events, "pending": pending, "proposals": proposals,
+                "next_action": next_action, "drafts": ctx.new_drafts, "next_draft": ctx.next_draft}
 
     def approval(state: State) -> dict:
         pending = state.get("pending", [])
