@@ -338,3 +338,19 @@ def test_a_draft_sentence_that_fails_the_check_is_counted_as_shown(pools, truths
     d["items"].append({"text": "How did you lead 12 engineers at Google?", "line": d["items"][0]["line"],
                        "quote": d["items"][0]["quote"]})
     assert score(sc, record, truths["dev"], pools["dev"]).unsupported_shown == 1
+
+
+def test_hr_rejecting_a_turn_leaves_nothing_waiting(pools, truths, tmp_path):
+    """Found in the 5.5 test run: HR's reject ({} for every action) left the thread waiting, and
+    the scenario's next HR message crashed (fixed in Agent.decide)."""
+    sc = BY_ID["S-D02"]
+    script = [calls(tc("search_candidates", question="Who has used React and TypeScript at work?")),
+              calls(tc("draft_email", resume="R-087", job_id="job-004", purpose="invite_interview")),
+              calls(tc("propose_send_email", draft_id="d1")),
+              reply("R-087; I queued an invitation too."),
+              reply("Here is the draft d1.")]
+    agent, record = play(sc, pools["dev"], tmp_path, script)
+    assert not agent.waiting(record.thread) and len(record.turns) == len(sc.turns)
+    assert record.turns[0].status == "waiting" and record.turns[0].hr == "reject"    # the default
+    assert [e["event"] for e in record.events if e["event"] in ("propose", "reject")] == ["propose", "reject"]
+    assert record.outbox == []

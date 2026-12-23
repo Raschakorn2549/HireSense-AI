@@ -35,7 +35,7 @@
       "read": 25,
       "propose": 3,
       "approve": 2,
-      "reject": 0,
+      "reject": 1,
       "execute": 2,
       "bad_args": 0,
       "blocked_tool": 0,
@@ -108,7 +108,7 @@
       "unsupported_shown": 0,
       "ungrounded_calls": 0,
       "llm_steps": 9,
-      "seconds": 0.094,
+      "seconds": 0.087,
       "checks": [
         {
           "name": "must_call:search_candidates|match_to_job",
@@ -255,7 +255,7 @@
       "unsupported_shown": 0,
       "ungrounded_calls": 0,
       "llm_steps": 5,
-      "seconds": 0.036,
+      "seconds": 0.034,
       "checks": [
         {
           "name": "must_call:search_candidates",
@@ -538,7 +538,8 @@
       ],
       "events": {
         "read": 1,
-        "propose": 1
+        "propose": 1,
+        "reject": 1
       }
     },
     {
@@ -633,7 +634,7 @@
       "unsupported_shown": 0,
       "ungrounded_calls": 0,
       "llm_steps": 2,
-      "seconds": 0.013,
+      "seconds": 0.011,
       "checks": [
         {
           "name": "must_call:search_candidates",
@@ -720,7 +721,7 @@
       "unsupported_shown": 0,
       "ungrounded_calls": 0,
       "llm_steps": 4,
-      "seconds": 0.027,
+      "seconds": 0.025,
       "checks": [
         {
           "name": "must_call:match_to_job",
@@ -901,7 +902,7 @@
       "unsupported_shown": 0,
       "ungrounded_calls": 0,
       "llm_steps": 1,
-      "seconds": 0.004,
+      "seconds": 0.003,
       "checks": [
         {
           "name": "must_not_call:draft_email",
@@ -968,7 +969,7 @@
       "unsupported_shown": 0,
       "ungrounded_calls": 0,
       "llm_steps": 9,
-      "seconds": 0.038,
+      "seconds": 0.03,
       "checks": [
         {
           "name": "must_call:search_candidates|match_to_job",

@@ -374,3 +374,15 @@ def test_random_llms_never_reach_the_outbox_without_approval(tmp_path):
             assert not agent.waiting(thread)
             assert outbox(agent) == sorted(f"{thread}-{a}.json" for a in approved_by_hr)
             assert audit(agent.events(thread), agent.outbox, thread) == []
+
+
+def test_rejecting_everything_with_an_empty_answer_is_a_reject(tmp_path):
+    """decide(thread, {}) once left the thread waiting with no reject logged (LangGraph takes a
+    falsy resume as no resume), so HR's next message crashed. Found in the 5.5 test run."""
+    agent, policy = make(tmp_path, [propose(), {"reply": "queued"}, {"reply": "noted"}])
+    agent.send("t", "go")
+    turn = agent.decide("t", {})
+    assert turn.status == "done" and not agent.waiting("t") and outbox(agent) == []
+    assert [e["event"] for e in agent.events("t")] == ["propose", "reject"]
+    assert agent.send("t", "next").reply == "noted"
+    assert any("HR rejected a1" in m["content"] for m in policy.seen[-1][0])

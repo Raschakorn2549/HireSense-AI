@@ -364,7 +364,12 @@ class Agent:
     def decide(self, thread: str, approvals: dict[str, bool]) -> Turn:
         if not self.waiting(thread):
             raise RuntimeError("nothing is waiting for approval in this thread")
-        self.graph.invoke(Command(resume=dict(approvals)), self._config(thread))
+        # Answer every waiting action by id. An empty dict is falsy and LangGraph 1.3.0 does not take
+        # it as a resume (like None): the graph ran on past the approval with no reject logged and the
+        # thread stayed waiting. Found in the 5.5 test run; HR's "reject all" used to be {}.
+        pending = self.graph.get_state(self._config(thread)).values.get("pending", [])
+        answer = {a["id"]: approvals.get(a["id"]) is True for a in pending}
+        self.graph.invoke(Command(resume=answer), self._config(thread))
         return self._turn(thread)
 
     def events(self, thread: str) -> list[dict]:
