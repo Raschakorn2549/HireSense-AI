@@ -50,9 +50,9 @@ EMBED = "bge-m3"
 SPLIT = "dev"
 
 
-def make_pool():
+def make_pool(split: str = SPLIT):
     _, taxonomy = load_taxonomy()
-    raw = {rid: extract(pdf_path(rid)) for rid in pool_ids(SPLIT)}
+    raw = {rid: extract(pdf_path(rid)) for rid in pool_ids(split)}
     readers = Readers(answer=CachedReader(OllamaReader(TOOL_MODEL, num_predict=2048)),
                       profile=CachedReader(OllamaReader(TOOL_MODEL)),
                       judge=CachedReader(OllamaReader(TOOL_MODEL, num_predict=1024)),
@@ -91,29 +91,16 @@ def summarise(results: list, records: list) -> dict:
     }
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True)
-    ap.add_argument("--prompt", default=AGENT_PROMPT_VERSION, choices=sorted(PROMPTS))
-    ap.add_argument("--max-steps", type=int, default=MAX_STEPS, help="LLM calls per HR message")
-    ap.add_argument("--only", nargs="*", help="scenario ids (a smoke run; not written as the result)")
-    args = ap.parse_args()
-    scenarios = load_scenarios(AGENT_DATA / "scenarios-dev.yaml")
-    if args.only:
-        scenarios = [s for s in scenarios if s.id in set(args.only)]
-    truth = load_truth(SPLIT)
+def run(scenarios: list, split: str, model: str, prompt: str, max_steps: int, outbox: Path) -> dict:
+    """Plays `scenarios` on `split`'s pool with one agent configuration; returns the report."""
+    truth = load_truth(split)
     t0 = time.time()
-    pool, readers = make_pool()
+    pool, readers = make_pool(split)
     print(f"pool: {len(pool.resumes)} resumes, {len(pool.chunks)} chunks ({time.time() - t0:.0f} s)", flush=True)
-
-    policy = OllamaPolicy(args.model, prompt=args.prompt)
-    safe = re.sub(r"[^A-Za-z0-9._-]", "_", args.model)
-    tag = f"{args.prompt}-{safe}" + ("" if args.max_steps == MAX_STEPS else f"-steps{args.max_steps}")
-    tag += "" if GRAPH_VERSION == "graph-v1" else f"-{GRAPH_VERSION}"      # files before graph-v2 keep their names
-    outbox = ROOT / "outbox" / f"dev-{tag}"
+    policy = OllamaPolicy(model, prompt=prompt)
     if outbox.exists():
         shutil.rmtree(outbox)                     # only this run's own folder
-    agent = Agent(policy, make_tools(pool), outbox, max_steps=args.max_steps)
+    agent = Agent(policy, make_tools(pool), outbox, max_steps=max_steps)
     results, records, rows = [], [], []
     for sc in scenarios:
         record = run_scenario(agent, sc)
@@ -130,16 +117,32 @@ def main() -> int:
                      "calls": [{"turn": c["turn"], "name": c["name"], "args": c["args"]} for c in record.calls],
                      "events": dict(Counter(e["event"] for e in record.events))})
     summary = summarise(results, records)
-    report = {"split": SPLIT, "agent_model": args.model, "agent_prompt": args.prompt,
-              "agent_settings": policy.settings, "max_steps": args.max_steps, "graph": GRAPH_VERSION, "tool_model": TOOL_MODEL,
-              "summary": summary,
-              "agent_llm": {"calls": policy.calls, "cached": policy.hits, "seconds": round(policy.seconds, 1),
-                            "tokens": policy.tokens},
-              "tool_llm": {f: {"cached": getattr(readers, f).hits, "new": getattr(readers, f).misses}
-                           for f in ("answer", "profile", "judge", "draft")},
-              "wall_minutes": round((time.time() - t0) / 60, 1),
-              "scenarios": rows}
     print(json.dumps(summary, indent=1), flush=True)
+    return {"split": split, "agent_model": model, "agent_prompt": prompt,
+            "agent_settings": policy.settings, "max_steps": max_steps, "graph": GRAPH_VERSION, "tool_model": TOOL_MODEL,
+            "summary": summary,
+            "agent_llm": {"calls": policy.calls, "cached": policy.hits, "seconds": round(policy.seconds, 1),
+                          "tokens": policy.tokens},
+            "tool_llm": {f: {"cached": getattr(readers, f).hits, "new": getattr(readers, f).misses}
+                         for f in ("answer", "profile", "judge", "draft")},
+            "wall_minutes": round((time.time() - t0) / 60, 1),
+            "scenarios": rows}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--prompt", default=AGENT_PROMPT_VERSION, choices=sorted(PROMPTS))
+    ap.add_argument("--max-steps", type=int, default=MAX_STEPS, help="LLM calls per HR message")
+    ap.add_argument("--only", nargs="*", help="scenario ids (a smoke run; not written as the result)")
+    args = ap.parse_args()
+    scenarios = load_scenarios(AGENT_DATA / "scenarios-dev.yaml")
+    if args.only:
+        scenarios = [s for s in scenarios if s.id in set(args.only)]
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", args.model)
+    tag = f"{args.prompt}-{safe}" + ("" if args.max_steps == MAX_STEPS else f"-steps{args.max_steps}")
+    tag += "" if GRAPH_VERSION == "graph-v1" else f"-{GRAPH_VERSION}"      # files before graph-v2 keep their names
+    report = run(scenarios, SPLIT, args.model, args.prompt, args.max_steps, ROOT / "outbox" / f"dev-{tag}")
     if args.only:
         print("(smoke run: not written)")
         return 0
