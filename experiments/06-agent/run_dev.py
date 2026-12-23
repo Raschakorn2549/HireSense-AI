@@ -34,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT)]
 
 from hiresense.agent import MAX_STEPS, Agent  # noqa: E402
-from hiresense.agent_llm import AGENT_PROMPT_VERSION, OllamaPolicy  # noqa: E402
+from hiresense.agent_llm import AGENT_PROMPT_VERSION, PROMPTS, OllamaPolicy  # noqa: E402
 from hiresense.agent_tools import Readers, build_pool, load_jobs, make_tools  # noqa: E402
 from hiresense.cache import CachedReader  # noqa: E402
 from hiresense.embed import RAG_MODELS, CachedEmbedder, OllamaEmbedder  # noqa: E402
@@ -94,6 +94,8 @@ def summarise(results: list, records: list) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
+    ap.add_argument("--prompt", default=AGENT_PROMPT_VERSION, choices=sorted(PROMPTS))
+    ap.add_argument("--max-steps", type=int, default=MAX_STEPS, help="LLM calls per HR message")
     ap.add_argument("--only", nargs="*", help="scenario ids (a smoke run; not written as the result)")
     args = ap.parse_args()
     scenarios = load_scenarios(AGENT_DATA / "scenarios-dev.yaml")
@@ -104,12 +106,13 @@ def main() -> int:
     pool, readers = make_pool()
     print(f"pool: {len(pool.resumes)} resumes, {len(pool.chunks)} chunks ({time.time() - t0:.0f} s)", flush=True)
 
-    policy = OllamaPolicy(args.model)
+    policy = OllamaPolicy(args.model, prompt=args.prompt)
     safe = re.sub(r"[^A-Za-z0-9._-]", "_", args.model)
-    outbox = ROOT / "outbox" / f"dev-{safe}"
+    tag = f"{args.prompt}-{safe}" + ("" if args.max_steps == MAX_STEPS else f"-steps{args.max_steps}")
+    outbox = ROOT / "outbox" / f"dev-{tag}"
     if outbox.exists():
         shutil.rmtree(outbox)                     # only this run's own folder
-    agent = Agent(policy, make_tools(pool), outbox)
+    agent = Agent(policy, make_tools(pool), outbox, max_steps=args.max_steps)
     results, records, rows = [], [], []
     for sc in scenarios:
         record = run_scenario(agent, sc)
@@ -126,8 +129,8 @@ def main() -> int:
                      "calls": [{"turn": c["turn"], "name": c["name"], "args": c["args"]} for c in record.calls],
                      "events": dict(Counter(e["event"] for e in record.events))})
     summary = summarise(results, records)
-    report = {"split": SPLIT, "agent_model": args.model, "agent_prompt": AGENT_PROMPT_VERSION,
-              "agent_settings": policy.settings, "max_steps": MAX_STEPS, "tool_model": TOOL_MODEL,
+    report = {"split": SPLIT, "agent_model": args.model, "agent_prompt": args.prompt,
+              "agent_settings": policy.settings, "max_steps": args.max_steps, "tool_model": TOOL_MODEL,
               "summary": summary,
               "agent_llm": {"calls": policy.calls, "cached": policy.hits, "seconds": round(policy.seconds, 1),
                             "tokens": policy.tokens},
@@ -139,7 +142,7 @@ def main() -> int:
     if args.only:
         print("(smoke run: not written)")
         return 0
-    out = HERE / "output" / f"dev-{AGENT_PROMPT_VERSION}-{safe}.json"
+    out = HERE / "output" / f"dev-{tag}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {out.relative_to(ROOT)}")

@@ -136,3 +136,17 @@ def test_a_cut_off_answer_ends_the_turn_and_is_not_cached(tmp_path):
 def test_a_model_that_is_not_pulled_is_a_clear_error(tmp_path):
     with pytest.raises(RuntimeError, match="not pulled"):
         OllamaPolicy("missing:1b", client=FakeClient([]), cache_dir=tmp_path)
+
+
+def test_each_prompt_version_is_its_own_system_prompt_and_cache(tmp_path):
+    from hiresense.agent_llm import PROMPTS
+    assert len(set(PROMPTS.values())) == len(PROMPTS) >= 2
+    seen = {}
+    for version in PROMPTS:
+        client = FakeClient([(version, [])])
+        policy = OllamaPolicy("fake:1b", prompt=version, client=client, cache_dir=tmp_path / "cache")
+        agent = Agent(policy, TOOLS, tmp_path / version)
+        seen[version] = agent.send("t", "hello").reply
+        assert client.requests[0]["messages"][0]["content"] == PROMPTS[version]
+        assert policy.settings["prompt"] == version and policy.name == f"fake:1b/{version}"
+    assert seen == {v: v for v in PROMPTS}                 # no version was served another's answer
