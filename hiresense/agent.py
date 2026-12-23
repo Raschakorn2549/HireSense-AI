@@ -20,6 +20,10 @@ Why the LLM cannot act without approval:
     after approval, or written into the state some other way, is refused.
   * "Send" writes a file in outbox/ (git-ignored). Nothing leaves the machine.
 
+A call identical to one that already worked in this turn (same tool, same arguments) is not
+run again: the LLM is told the result is above. Small models loop on one search (step 5.4,
+findings #69); this cuts the loop without touching the prompt. A call that failed may be retried.
+
 Tool output is data, not instructions: it reaches the LLM wrapped in <data> ... </data>.
 Tools see a ToolContext (the thread id and its drafts), never the messages. Drafts are kept in
 the graph's state, written only by tools, so a propose tool can refer to one by id (step 5.1:
@@ -44,6 +48,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+GRAPH_VERSION = "graph-v2"     # v1: steps 5.0–5.4 · v2: a call that worked is not run again in the same turn
 MAX_STEPS = 8                  # LLM calls per HR message; more = stop the turn
 MAX_PROPOSALS_PER_TURN = 5     # HR should not have to review a flood of actions
 STEP_LIMIT_REPLY = "I stopped: too many steps for one request. Nothing was sent."
@@ -159,6 +164,11 @@ class State(TypedDict, total=False):
     next_action: int                                 # numbering for action ids in this thread
     drafts: Annotated[dict[str, dict], _merge]       # checked drafts, by id, for the whole thread
     next_draft: int
+    seen_calls: list[str]                            # calls that worked in this turn (repeat check)
+
+
+def call_key(name: str, args: dict) -> str:
+    return json.dumps([name, args], ensure_ascii=False, sort_keys=True)
 
 
 def _event(name: str, **kw) -> dict:
@@ -207,6 +217,7 @@ def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox:
         pending = list(state.get("pending", []))
         proposals, next_action = state.get("proposals", 0), state.get("next_action", 1)
         messages, events = [], []
+        seen = list(state.get("seen_calls", []))
         ctx = ToolContext(thread, copy.deepcopy(state.get("drafts", {})), state.get("next_draft", 1))
         for call in state["messages"][-1]["tool_calls"]:
             name, tool = call["name"], by_name.get(call["name"])
@@ -217,6 +228,12 @@ def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox:
             if tool is None:
                 events.append(_event("blocked_tool", tool=name))
                 reply(f"Error: there is no tool named {name!r}.")
+                continue
+            key = call_key(name, call["args"])
+            if key in seen:
+                events.append(_event("repeat_call", tool=name))
+                reply(f"Error: you already called {name} with these arguments in this request. Its result "
+                      f"is above and would be the same. Use it, call something else, or reply to HR.")
                 continue
             try:
                 args = tool.args.model_validate(call["args"])
@@ -236,6 +253,7 @@ def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox:
                     reply(f"Error: {name} failed. Try again or tell HR.")
                     continue
                 events.append(_event("read", tool=name))
+                seen.append(key)
                 reply(as_data(name, text))
                 continue
             if proposals >= MAX_PROPOSALS_PER_TURN:
@@ -252,10 +270,12 @@ def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox:
                       "hash": action_hash(tool.action, plain)}
             next_action, proposals = next_action + 1, proposals + 1
             pending.append(action)
+            seen.append(key)
             events.append(_event("propose", action=action["id"], kind=action["kind"], hash=action["hash"]))
             reply(f"Queued as {action['id']}: waiting for HR approval. Nothing has been done yet.")
         return {"messages": messages, "events": events, "pending": pending, "proposals": proposals,
-                "next_action": next_action, "drafts": ctx.new_drafts, "next_draft": ctx.next_draft}
+                "next_action": next_action, "drafts": ctx.new_drafts, "next_draft": ctx.next_draft,
+                "seen_calls": seen}
 
     def approval(state: State) -> dict:
         pending = state.get("pending", [])
@@ -336,7 +356,8 @@ class Agent:
     def send(self, thread: str, text: str) -> Turn:
         if self.waiting(thread):
             raise RuntimeError("an approval is waiting in this thread: call decide() first")
-        self.graph.invoke({"messages": [{"role": "user", "content": text}], "steps": 0, "proposals": 0},
+        self.graph.invoke({"messages": [{"role": "user", "content": text}], "steps": 0, "proposals": 0,
+                           "seen_calls": []},
                           self._config(thread))
         return self._turn(thread)
 

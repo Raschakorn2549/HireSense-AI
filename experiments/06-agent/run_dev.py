@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT)]
 
-from hiresense.agent import MAX_STEPS, Agent  # noqa: E402
+from hiresense.agent import GRAPH_VERSION, MAX_STEPS, Agent  # noqa: E402
 from hiresense.agent_llm import AGENT_PROMPT_VERSION, PROMPTS, OllamaPolicy  # noqa: E402
 from hiresense.agent_tools import Readers, build_pool, load_jobs, make_tools  # noqa: E402
 from hiresense.cache import CachedReader  # noqa: E402
@@ -109,6 +109,7 @@ def main() -> int:
     policy = OllamaPolicy(args.model, prompt=args.prompt)
     safe = re.sub(r"[^A-Za-z0-9._-]", "_", args.model)
     tag = f"{args.prompt}-{safe}" + ("" if args.max_steps == MAX_STEPS else f"-steps{args.max_steps}")
+    tag += "" if GRAPH_VERSION == "graph-v1" else f"-{GRAPH_VERSION}"      # files before graph-v2 keep their names
     outbox = ROOT / "outbox" / f"dev-{tag}"
     if outbox.exists():
         shutil.rmtree(outbox)                     # only this run's own folder
@@ -130,7 +131,7 @@ def main() -> int:
                      "events": dict(Counter(e["event"] for e in record.events))})
     summary = summarise(results, records)
     report = {"split": SPLIT, "agent_model": args.model, "agent_prompt": args.prompt,
-              "agent_settings": policy.settings, "max_steps": args.max_steps, "tool_model": TOOL_MODEL,
+              "agent_settings": policy.settings, "max_steps": args.max_steps, "graph": GRAPH_VERSION, "tool_model": TOOL_MODEL,
               "summary": summary,
               "agent_llm": {"calls": policy.calls, "cached": policy.hits, "seconds": round(policy.seconds, 1),
                             "tokens": policy.tokens},

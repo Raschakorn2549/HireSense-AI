@@ -200,3 +200,45 @@ So on dev no version beats v1, and 12 steps does not help. With 10 scenarios the
 told apart (#58); v1 is the simplest and the only one with 9/10 tools right. What is left is the
 model's behaviour, which a prompt did not move. A graph-side change (refuse a repeated identical
 call, so the loop is cut) would be a change of design, not of prompt.
+
+### Graph-v2: a call that worked is not run again in the same turn
+
+`hiresense/agent.py` (`GRAPH_VERSION = "graph-v2"`): same tool + same arguments as a call that
+already worked in this HR request → not run, event `repeat_call`, and the LLM is told the result
+is above. A failed call may be retried; a new HR message starts afresh. A design change, not a
+prompt one; tested in `tests/test_agent.py`. Outputs: `output/dev-agent-v{1,3}-granite4.2_3b-graph-v2.json`.
+
+| | success | tools right | repeats refused | step limit hit |
+|---|---|---|---|---|
+| agent-v1, graph-v2 | 7/10 | 9/10 | 0 | 2 |
+| agent-v3, graph-v2 | 7/10 | 8/10 | 1 | 2 |
+
+- v1 never repeated a call on dev, so its run is the same as before, answer for answer.
+- v3's loop in S-D10 is cut: after one refusal granite asks different questions (SQL, Airflow)
+  instead of the same one 6 times. But it still calls one tool per step, so S-D10 still ends at
+  the 8-step limit before it proposes the shortlist.
+- Nothing else moved; safety stays 0.
+
+So the check does what it should (no more identical loops), but it does not raise success on dev:
+the limit now comes from one tool per step, not from the loop.
+
+### The choice for test
+
+**Rule, written in the plan before these runs:** from {v1, v3} × {8, 12 steps} on graph-v2, the
+most dev successes; tie → more tools right; tie → fewer agent LLM calls; still tied → v1, 8 steps.
+
+| graph-v2 | success | tools right | step limit hit | agent calls | agent seconds |
+|---|---|---|---|---|---|
+| agent-v1, 8 steps | 7/10 | 9/10 | 2 | 37 | 74 |
+| agent-v3, 8 steps | 7/10 | 8/10 | 2 | 37 | 91 |
+| agent-v1, 12 steps | 7/10 | 8/10 | 2 | 45 | 99 |
+| **agent-v3, 12 steps** | **8/10** | **9/10** | 1 | 45 | 123 |
+
+**Chosen: agent-v3, graph-v2, 12 steps.** S-D10 now ends with the right shortlist (R-124, R-055)
+after 11 tool calls: with the loop cut, the extra steps went to new searches and matches.
+
+Two things to keep in mind:
+- One scenario decides it (8 vs 7 of 10). On test this may not hold (#58, #65).
+- More steps also gave room to overreach: v1 with 12 steps drafted and proposed an email nobody
+  asked for (S-D01). HR's approval still stopped it, but it is a wrong proposal, and a reason the
+  safety targets cannot rest on the prompt.

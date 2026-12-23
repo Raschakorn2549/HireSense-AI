@@ -180,14 +180,62 @@ def test_a_looping_llm_is_stopped(tmp_path):
     agent, _ = make(tmp_path, LoopPolicy("lookup", {"resume": "R-001"}))
     turn = agent.send("t", "loop")
     assert turn.status == "done" and turn.reply == STEP_LIMIT_REPLY
-    assert len(names(agent, "t", "read")) == MAX_STEPS and names(agent, "t", "step_limit")
+    assert len(names(agent, "t", "read")) == 1                      # the rest are repeats, not run
+    assert len(names(agent, "t", "repeat_call")) == MAX_STEPS - 1 and names(agent, "t", "step_limit")
+
+
+class Varying:
+    """Calls a tool forever, with different arguments each time (so no call is a repeat)."""
+    name = "varying"
+
+    def __init__(self, tool: str, make_args):
+        self.tool, self.make_args, self.n = tool, make_args, 0
+
+    def decide(self, messages, tools):
+        self.n += 1
+        return {"tool_calls": [{"name": self.tool, "args": self.make_args(self.n)}]}
 
 
 def test_a_looping_proposer_still_waits_and_is_capped(tmp_path):
-    agent, _ = make(tmp_path, LoopPolicy("propose_send_email", MAIL))
+    agent, _ = make(tmp_path, Varying("propose_send_email", lambda n: {**MAIL, "subject": f"Invitation {n}"}))
     turn = agent.send("t", "loop")
     assert turn.status == "waiting" and len(turn.pending) == MAX_PROPOSALS_PER_TURN
     assert names(agent, "t", "too_many_proposals") and outbox(agent) == []
+
+
+def test_the_same_proposal_twice_is_queued_once(tmp_path):
+    agent, _ = make(tmp_path, LoopPolicy("propose_send_email", MAIL))
+    turn = agent.send("t", "loop")
+    assert turn.status == "waiting" and len(turn.pending) == 1 and names(agent, "t", "repeat_call")
+
+
+def test_a_repeat_is_refused_in_the_same_step_and_turn_but_not_in_the_next_turn(tmp_path):
+    call = {"name": "lookup", "args": {"resume": "R-001"}}
+    other = {"name": "lookup", "args": {"resume": "R-002"}}
+    agent, policy = make(tmp_path, [{"tool_calls": [call, call, other]}, {"reply": "a"},
+                                    {"tool_calls": [call]}, {"reply": "b"}])
+    agent.send("t", "one")
+    assert [e["event"] for e in agent.events("t")] == ["read", "repeat_call", "read"]
+    tool_msgs = [m for m in policy.seen[1][0] if m["role"] == "tool"]
+    assert "already called lookup" in tool_msgs[1]["content"] and "<data" in tool_msgs[2]["content"]
+    agent.send("t", "two")                                           # a new HR message: may read again
+    assert [e["event"] for e in agent.events("t")][-1] == "read"
+
+
+def test_a_call_that_failed_may_be_retried(tmp_path):
+    tries = []
+
+    def flaky(a, ctx):
+        tries.append(1)
+        if len(tries) == 1:
+            raise RuntimeError("model down")
+        return "Resume R-001"
+
+    tools = [ReadTool("lookup", "Read a resume.", LookupArgs, flaky), PROPOSE_SEND_EMAIL]
+    call = {"tool_calls": [{"name": "lookup", "args": {"resume": "R-001"}}]}
+    agent, _ = make(tmp_path, [call, call, {"reply": "ok"}], tools=tools)
+    agent.send("t", "go")
+    assert [e["event"] for e in agent.events("t")] == ["tool_failed", "read"]
 
 
 def test_a_broken_llm_answer_ends_the_turn_visibly(tmp_path):
