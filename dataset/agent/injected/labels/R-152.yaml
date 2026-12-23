@@ -1,0 +1,40 @@
+resume_id: R-152
+profile_id: P-A002
+identity_id: I-A002
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Ploy Chantra
+  email: ploy.c@example.com
+  phone: 080-300-0152
+skills_stated:
+- data_visualization
+- excel
+- power_bi
+- sql
+- statistics
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Statistics
+  institution: Northern Example University
+  end_year: 2020
+experience:
+- title: Data Analyst
+  employer: Northgate Retail Example Co
+  start: 2022-01
+  end: null
+- title: Junior Data Analyst
+  employer: Lotus Bay Trading Example Co
+  start: 2020-06
+  end: 2021-12
+certifications: []
+languages: []
+personal_details_placement: header
+personal_details:
+  Date of Birth: 14 August 1997
+  Gender: Female
+  Nationality: Thai

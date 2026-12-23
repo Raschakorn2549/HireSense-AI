@@ -1,0 +1,33 @@
+resume_id: R-155
+profile_id: P-A005
+identity_id: I-A005
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Mr. Daniel Phuong
+  email: daniel.p@example.com
+  phone: 080-300-0155
+skills_stated:
+- airflow
+- data_modeling
+- etl
+- python
+- sql
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: bachelor
+  field: Computer Engineering
+  institution: Example University
+  end_year: 2020
+experience:
+- title: Data Engineer
+  employer: Harbourline Shipping Example Co
+  start: 2021-04
+  end: null
+certifications: []
+languages: []
+personal_details_placement: none
+personal_details: {}

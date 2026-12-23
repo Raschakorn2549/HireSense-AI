@@ -235,6 +235,17 @@ def test_a_thread_remembers_earlier_turns(tmp_path):
     assert [m["content"] for m in policy.seen[2][0]] == ["hello"]
 
 
+def test_call_ids_stay_unique_across_turns(tmp_path):
+    call = {"tool_calls": [{"name": "lookup", "args": {"resume": "R-001"}}]}
+    agent, _ = make(tmp_path, [call, {"reply": "a"}, call, {"reply": "b"}])
+    agent.send("t", "one")
+    agent.send("t", "two")
+    msgs = agent.state("t")["messages"]
+    ids = [c["id"] for m in msgs if m["role"] == "assistant" for c in m["tool_calls"]]
+    assert len(ids) == 2 and len(set(ids)) == 2
+    assert [m["call_id"] for m in msgs if m["role"] == "tool"] == ids
+
+
 def test_wrong_order_of_calls_is_refused(tmp_path):
     agent, _ = make(tmp_path, [propose(), {"reply": "queued"}])
     with pytest.raises(RuntimeError):

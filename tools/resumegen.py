@@ -61,6 +61,7 @@ ALLOWED_TEMPLATES = {
     "dev": {"T1", "T2", "T3"},
     "eval": {"T4", "T5"},
     "rag": {"T1", "T2", "T3"},      # Phase 4 RAG corpus (dataset/rag/)
+    "agent": {"T1", "T2", "T3"},    # Phase 5 agent test resumes (dataset/agent/injected/)
 }
 
 DEGREE_LEVELS = {"high_school", "vocational", "bachelor", "master", "phd"}

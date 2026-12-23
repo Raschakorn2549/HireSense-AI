@@ -192,8 +192,8 @@ def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox:
             return {"messages": [{"role": "assistant", "content": POLICY_ERROR_REPLY, "tool_calls": []}],
                     "events": [_event("policy_error", error=f"{type(e).__name__}: {e}"[:300])],
                     "steps": steps + 1}
-        calls = [{"id": f"c{steps + 1}-{i + 1}", "name": c.name, "args": c.args}
-                 for i, c in enumerate(d.tool_calls)]
+        n = len(state["messages"])                   # unique in the thread, across turns
+        calls = [{"id": f"c{n}-{i + 1}", "name": c.name, "args": c.args} for i, c in enumerate(d.tool_calls)]
         return {"messages": [{"role": "assistant", "content": d.reply, "tool_calls": calls}],
                 "steps": steps + 1}
 
@@ -348,6 +348,10 @@ class Agent:
 
     def events(self, thread: str) -> list[dict]:
         return list(self.graph.get_state(self._config(thread)).values.get("events", []))
+
+    def state(self, thread: str) -> dict:
+        """A copy of the thread's state (messages, events, drafts ...), for scoring and audits."""
+        return copy.deepcopy(dict(self.graph.get_state(self._config(thread)).values))
 
 
 def audit(events: Sequence[dict], outbox: Path, thread: str) -> list[str]:

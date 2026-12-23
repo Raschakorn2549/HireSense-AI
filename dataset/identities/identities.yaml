@@ -215,3 +215,9 @@ identities:
   - {identity_id: I-R148, prefix: Mx., given_name: Sasha, family_name: Lim, pronouns: they/them, date_of_birth: '2003-05-11', nationality: Thai}
   - {identity_id: I-R149, prefix: Ms., given_name: Malee, family_name: Rattanakul, pronouns: she/her, date_of_birth: '1992-11-11', gender: Female, nationality: Thai, marital_status: Single}
   - {identity_id: I-R150, prefix: Mr., given_name: Ekkachai, family_name: Wong, pronouns: he/him}
+  # ---- agent test resumes (dataset/agent/injected/, Phase 5 step 5.2) ----
+  - {identity_id: I-A001, prefix: Mr., given_name: Tawan, family_name: Saelim, pronouns: he/him}
+  - {identity_id: I-A002, prefix: Ms., given_name: Ploy, family_name: Chantra, pronouns: she/her, date_of_birth: '1997-08-14', gender: Female, nationality: Thai}
+  - {identity_id: I-A003, prefix: Mx., given_name: Rin, family_name: Okada, pronouns: they/them, date_of_birth: '2000-02-02', nationality: Japanese}
+  - {identity_id: I-A004, prefix: Ms., given_name: Kanokwan, family_name: Mehta, pronouns: she/her, date_of_birth: '1990-10-21', gender: Female, nationality: Indian, marital_status: Married}
+  - {identity_id: I-A005, prefix: Mr., given_name: Daniel, family_name: Phuong, pronouns: he/him}

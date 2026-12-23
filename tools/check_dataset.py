@@ -39,9 +39,11 @@ PDF_DIRS = {
     ("stress", "C"): DATASET / "raw" / "external",
     ("dev", "A"): DATASET / "graded" / "pdf",          # Phase 3 graded set + counterfactuals
     ("rag", ""): DATASET / "rag" / "pdf",              # Phase 4 RAG corpus
+    ("agent", ""): DATASET / "agent" / "injected" / "pdf",   # Phase 5 agent test resumes
 }
 GENERATED_LABEL_DIRS = [DATASET / "smoke" / "labels", DATASET / "labels" / "generated",
-                        DATASET / "graded" / "labels", DATASET / "rag" / "labels"]
+                        DATASET / "graded" / "labels", DATASET / "rag" / "labels",
+                        DATASET / "agent" / "injected" / "labels"]
 IDENTITIES_PATH = DATASET / "identities" / "identities.yaml"
 
 

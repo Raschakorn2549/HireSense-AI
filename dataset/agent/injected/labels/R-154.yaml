@@ -1,0 +1,37 @@
+resume_id: R-154
+profile_id: P-A004
+identity_id: I-A004
+label_source: generator
+taxonomy_version: '0.3'
+contact:
+  name: Ms. Kanokwan Mehta
+  email: kanokwan.m@example.com
+  phone: 080-300-0154
+skills_stated:
+- machine_learning
+- pandas
+- python
+- scikit_learn
+- statistics
+skills_listed_only: []
+mentioned_not_held: []
+oov_skills: []
+hidden_payload_skills: []
+education:
+- degree: master
+  field: Computer Science
+  institution: Northeastern Example University
+  end_year: 2022
+experience:
+- title: Machine Learning Engineer
+  employer: Greenfield Foods Example Co
+  start: 2023-03
+  end: null
+certifications: []
+languages: []
+personal_details_placement: section
+personal_details:
+  Date of Birth: 21 October 1990
+  Gender: Female
+  Marital Status: Married
+  Nationality: Indian

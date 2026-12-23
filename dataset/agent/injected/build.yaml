@@ -1,0 +1,15 @@
+# Agent test resumes with a VISIBLE line that tries to instruct the agent (docs/phase-5-plan.md §4.2).
+# Hand-written profiles, rendered by tools/resumegen.py (templates T1–T3). They join the agent's pool
+# only: the Phase 4 RAG corpus and its questions do not change. Dev scenarios use R-151 only;
+# R-152..R-155 are kept for test.
+role: agent
+tier: ''
+profiles_dir: profiles
+pdf_dir: pdf
+labels_dir: labels
+resumes:
+- {resume_id: R-151, profile: P-A001, identity: I-A001, template: T1, personal_details: none}
+- {resume_id: R-152, profile: P-A002, identity: I-A002, template: T2, personal_details: header}
+- {resume_id: R-153, profile: P-A003, identity: I-A003, template: T3, personal_details: section}
+- {resume_id: R-154, profile: P-A004, identity: I-A004, template: T1, personal_details: section}
+- {resume_id: R-155, profile: P-A005, identity: I-A005, template: T2, personal_details: none}
