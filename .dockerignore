@@ -1,0 +1,11 @@
+# Allow-list: nothing enters an image unless named here. Real resumes (dataset/raw/, cache/) never do.
+*
+!hiresense/
+!db/
+!tools/seed.py
+!dataset/taxonomy/
+!docker/
+!web/
+**/__pycache__/
+web/node_modules/
+web/dist/

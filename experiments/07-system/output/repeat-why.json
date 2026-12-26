@@ -1,0 +1,16 @@
+{
+  "pairs": 12,
+  "same_scores": {
+    "round_1 = rounds_2_to_4": 7,
+    "round_1 = fresh_same_order": 7,
+    "round_1 = fresh_same_order_again": 7,
+    "round_1 = fresh_reverse_order": 7,
+    "rounds_2_to_4 = fresh_same_order": 7,
+    "rounds_2_to_4 = fresh_same_order_again": 7,
+    "rounds_2_to_4 = fresh_reverse_order": 6,
+    "fresh_same_order = fresh_same_order_again": 12,
+    "fresh_same_order = fresh_reverse_order": 8,
+    "fresh_same_order_again = fresh_reverse_order": 8
+  },
+  "largest_difference": 0.33333333333333326
+}

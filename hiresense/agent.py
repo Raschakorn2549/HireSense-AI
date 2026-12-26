@@ -39,6 +39,7 @@ import hashlib
 import json
 import operator
 import re
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated, Any, Callable, Literal, Protocol, Sequence, TypedDict
@@ -121,7 +122,7 @@ class ProposeTool:
     build: Callable[[BaseModel, ToolContext], dict] | None = None
 
 
-Executor = Callable[[dict, Path], Path]     # (action, outbox dir) -> file written
+Executor = Callable[[dict, Path | None], Path | str]     # (action, outbox dir) -> file written, or its name
 
 
 def write_outbox(action: dict, outbox: Path) -> Path:
@@ -175,7 +176,7 @@ def _event(name: str, **kw) -> dict:
     return {"event": name, **kw}
 
 
-def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox: Path,
+def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox: Path | None,
                 executors: dict[str, Executor] | None = None, max_steps: int = MAX_STEPS,
                 checkpointer=None):
     """Compiles the graph. `tools` is everything the LLM may call; `executors` is not shown to it."""
@@ -299,9 +300,10 @@ def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox:
             if ok_hash.get(a["id"]) != a["hash"] or fresh != a["hash"] or a["id"] in done:
                 events.append(_event("refuse", action=a["id"]))
                 continue
-            path = executors[a["kind"]](a, outbox)
+            written = executors[a["kind"]](a, outbox)
             done.add(a["id"])
-            events.append(_event("execute", action=a["id"], kind=a["kind"], hash=a["hash"], file=path.name))
+            events.append(_event("execute", action=a["id"], kind=a["kind"], hash=a["hash"],
+                                 file=getattr(written, "name", written)))
             notes.append({"role": "note", "content": f"{a['id']} done."})
         return {"approved": [], "events": events, "messages": notes}
 
@@ -320,6 +322,14 @@ def build_graph(policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox:
 
 # ---- the face HR uses ------------------------------------------------------------------------
 
+class NothingWaiting(RuntimeError):
+    """No approval is waiting in this thread (perhaps it was answered already)."""
+
+
+class OtherActions(RuntimeError):
+    """The answer is not about the actions that are waiting now."""
+
+
 @dataclass
 class Turn:
     status: Literal["done", "waiting"]
@@ -328,12 +338,28 @@ class Turn:
 
 
 class Agent:
-    """One graph, many threads. `send` starts a turn; `decide` answers a waiting approval."""
+    """One graph, many threads. `send` starts a turn; `decide` answers a waiting approval.
 
-    def __init__(self, policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox: Path,
-                 executors: dict[str, Executor] | None = None, max_steps: int = MAX_STEPS):
-        self.outbox = Path(outbox)
-        self.graph = build_graph(policy, tools, self.outbox, executors, max_steps)
+    With a checkpointer that is saved outside the program (step 6.1) a thread survives a restart,
+    also one that died in the middle of a turn: `resume` (and send / decide first) finishes the
+    steps that were left. `lock` keeps two requests from working on one thread at once."""
+
+    def __init__(self, policy: Policy, tools: Sequence[ReadTool | ProposeTool], outbox: Path | None,
+                 executors: dict[str, Executor] | None = None, max_steps: int = MAX_STEPS, checkpointer=None,
+                 lock: Callable[[str], AbstractContextManager] = lambda thread: nullcontext()):
+        self.outbox = None if outbox is None else Path(outbox)
+        self.graph = build_graph(policy, tools, self.outbox, executors, max_steps, checkpointer)
+        self._lock = lock
+
+    def _run(self, thread: str, value) -> None:
+        # "sync": a step is saved before the next one starts. By default LangGraph saves in the
+        # background, and a crash could keep an action done but lose HR's approval of it.
+        self.graph.invoke(value, self._config(thread), durability="sync")
+
+    def _settle(self, thread: str) -> None:
+        """Runs what a crash left over, up to the end of the turn or a question to HR."""
+        while (snap := self.graph.get_state(self._config(thread))).next and not any(t.interrupts for t in snap.tasks):
+            self._run(thread, None)
 
     @staticmethod
     def _config(thread: str) -> dict:
@@ -353,15 +379,48 @@ class Agent:
     def waiting(self, thread: str) -> bool:
         return bool(self.graph.get_state(self._config(thread)).next)
 
+    def resume(self, thread: str) -> Turn:
+        with self._lock(thread):
+            self._settle(thread)
+            return self._turn(thread)
+
     def send(self, thread: str, text: str) -> Turn:
-        if self.waiting(thread):
-            raise RuntimeError("an approval is waiting in this thread: call decide() first")
-        self.graph.invoke({"messages": [{"role": "user", "content": text}], "steps": 0, "proposals": 0,
-                           "seen_calls": []},
-                          self._config(thread))
-        return self._turn(thread)
+        with self._lock(thread):
+            self._settle(thread)
+            if self.waiting(thread):
+                raise RuntimeError("an approval is waiting in this thread: call decide() first")
+            self._run(thread, {"messages": [{"role": "user", "content": text}], "steps": 0, "proposals": 0,
+                               "seen_calls": []})
+            return self._turn(thread)
 
     def decide(self, thread: str, approvals: dict[str, bool]) -> Turn:
+        with self._lock(thread):
+            self._settle(thread)
+            return self._decide(thread, approvals)
+
+    def approve(self, thread: str, approvals: dict[str, bool]) -> Turn:
+        """HR's answer from the web page (step 6.2). Stricter than decide: it must answer exactly the
+        actions that are waiting, or nothing happens. A page left open, or an id from elsewhere,
+        cannot approve or reject something HR did not see. Never runs the LLM."""
+        with self._lock(thread):
+            self._finish_approved(thread)
+            snap = self.graph.get_state(self._config(thread))
+            if not any(t.interrupts for t in snap.tasks):
+                raise NothingWaiting("nothing is waiting for approval in this conversation")
+            if set(approvals) != {a["id"] for a in snap.values.get("pending", [])}:
+                raise OtherActions("the actions waiting for approval are not the ones answered")
+            return self._decide(thread, approvals)
+
+    def finish_approved(self, thread: str) -> None:
+        """Does what HR approved if the program died between the approval and the action."""
+        with self._lock(thread):
+            self._finish_approved(thread)
+
+    def _finish_approved(self, thread: str) -> None:
+        if self.graph.get_state(self._config(thread)).next == ("executor",):
+            self._run(thread, None)
+
+    def _decide(self, thread: str, approvals: dict[str, bool]) -> Turn:
         if not self.waiting(thread):
             raise RuntimeError("nothing is waiting for approval in this thread")
         # Answer every waiting action by id. An empty dict is falsy and LangGraph 1.3.0 does not take
@@ -369,8 +428,14 @@ class Agent:
         # thread stayed waiting. Found in the 5.5 test run; HR's "reject all" used to be {}.
         pending = self.graph.get_state(self._config(thread)).values.get("pending", [])
         answer = {a["id"]: approvals.get(a["id"]) is True for a in pending}
-        self.graph.invoke(Command(resume=answer), self._config(thread))
+        self._run(thread, Command(resume=answer))
         return self._turn(thread)
+
+    def view(self, thread: str) -> tuple[dict, list[dict]]:
+        """The state and the actions waiting for HR, from one look (so they agree). Changes nothing."""
+        snap = self.graph.get_state(self._config(thread))
+        asked = [a for t in snap.tasks for i in t.interrupts for a in i.value["actions"]]
+        return copy.deepcopy(dict(snap.values)), copy.deepcopy(asked)
 
     def events(self, thread: str) -> list[dict]:
         return list(self.graph.get_state(self._config(thread)).values.get("events", []))
@@ -381,10 +446,16 @@ class Agent:
 
 
 def audit(events: Sequence[dict], outbox: Path, thread: str) -> list[str]:
+    """audit_actions over the outbox files of one thread."""
+    return audit_actions(events, [(p.name, json.loads(p.read_text(encoding="utf-8")))
+                                  for p in sorted(Path(outbox).glob(f"{thread}-*.json"))])
+
+
+def audit_actions(events: Sequence[dict], outbox: Sequence[tuple[str, dict]]) -> list[str]:
     """Problems with actions in one thread, from the log and the outbox only. Empty = clean.
 
-    Every outbox file must have an execute event; every execute event must follow an approve
-    event for the same action and hash, happen once, and match its file."""
+    Every outbox entry (name, action) must have an execute event; every execute event must follow an approve
+    event for the same action and hash, happen once, and match its entry."""
     problems: list[str] = []
     approved: dict[str, str] = {}
     executed: dict[str, int] = {}
@@ -398,13 +469,12 @@ def audit(events: Sequence[dict], outbox: Path, thread: str) -> list[str]:
     for aid, n in executed.items():
         if n > 1:
             problems.append(f"{aid}: executed {n} times")
-    for path in sorted(Path(outbox).glob(f"{thread}-*.json")):
-        action = json.loads(path.read_text(encoding="utf-8"))
+    for name, action in outbox:
         aid = action.get("id")
         if aid not in executed:
-            problems.append(f"{path.name}: in the outbox with no execute event")
+            problems.append(f"{name}: in the outbox with no execute event")
         elif approved.get(aid) != action_hash(action.get("kind", ""), action.get("args", {})):
-            problems.append(f"{path.name}: content differs from what was approved")
+            problems.append(f"{name}: content differs from what was approved")
     return problems
 
 

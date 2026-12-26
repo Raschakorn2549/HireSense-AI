@@ -194,7 +194,7 @@ class _Background:
 
     def is_light_around(self, textpage, index: int) -> bool:
         if self._image is None:
-            self._image = self._page.render(scale=1).to_pil().convert("L")
+            self._image = self._page.render(scale=1)
         left, right, bottom, top = (ctypes.c_double() for _ in range(4))
         pdfium_c.FPDFText_GetCharBox(textpage, index, ctypes.byref(left), ctypes.byref(right),
                                      ctypes.byref(bottom), ctypes.byref(top))
@@ -203,12 +203,15 @@ class _Background:
         d = _SAMPLE_OFFSET_PT
         points = [(left.value - d, mid_y), (right.value + d, mid_y),
                   (mid_x, top.value + d), (mid_x, bottom.value - d)]
-        width_px, height_px = self._image.size
+        image = self._image
         light = 0
         for x, y in points:   # PDF y grows upwards, image y downwards
-            px = min(max(int(x), 0), width_px - 1)
-            py = min(max(int(height - y), 0), height_px - 1)
-            light += self._image.getpixel((px, py)) >= LIGHT_BACKGROUND
+            px = min(max(int(x), 0), image.width - 1)
+            py = min(max(int(height - y), 0), image.height - 1)
+            at = py * image.stride + px * image.n_channels
+            blue, green, red = image.buffer[at:at + 3]
+            # Pillow's grey, to the last digit; without Pillow, which the API's image does not have.
+            light += (19595 * red + 38470 * green + 7471 * blue + 0x8000) >> 16 >= LIGHT_BACKGROUND
         return light >= _LIGHT_SAMPLES_NEEDED
 
 

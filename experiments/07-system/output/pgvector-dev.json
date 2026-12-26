@@ -1,0 +1,19 @@
+{
+  "split": "dev",
+  "questions": 144,
+  "resumes": 150,
+  "chunks": 876,
+  "same_text": true,
+  "same_chunks": true,
+  "same_jobs": true,
+  "same_vector_top20": 144,
+  "same_vector_top100": 139,
+  "first_rank_that_differs": 54,
+  "largest_gap_between_swapped": 5.066394805908203e-07,
+  "same_search_top10": 144,
+  "largest_similarity_gap": 1.322060744102238e-06,
+  "ms_per_vector_search": {
+    "files": 4.8,
+    "db": 19.3
+  }
+}

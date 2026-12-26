@@ -1,98 +1,213 @@
 # HireSense AI
 
-An AI assistant for recruiters that reads resumes, ranks candidates against a job,
-answers questions about the candidate pool with citations, and drafts follow-up work —
-built as a learning project in **LLM engineering, RAG and agents**.
+An assistant for recruiters that reads resumes, ranks candidates against a job, answers questions
+about the candidate pool and drafts follow-up work. What it reads, scores and answers points to a line in the
+resume, and nothing is sent until a person approves it.
 
-> **Decision support only.** HireSense never accepts or rejects a candidate, never acts
-> without a human approving it, and every fact it states about a candidate must point
-> back to a line in that candidate's resume.
+It runs on one laptop: local language models of 3–4 billion parameters on a 6 GB graphics card, no cloud service.
+I built it to learn **LLM engineering, RAG and agents**, and to measure each part honestly, including where it fails.
 
-## Status
+![The assistant drafts an invitation, waits for approval, and records it as done](docs/images/approval.gif)
 
-| Phase | Feature | Focus | Status |
+*A real run on a synthetic resume; the wait for the model plays 5 times faster.
+Look at "advanced certification": the resume says "Associate". The checks compare quotes, numbers, skills
+and names, not adjectives. That is what the approval is for.*
+
+## What it does
+
+| | |
+|---|---|
+| **Reads a resume** into jobs, skills and education. Choose a value to see its line. Name, contact and other personal lines (faint) are hidden from the models that search and score. | ![A resume beside the values read from it](docs/images/resume.png) |
+| **Ranks candidates** for a job, with points and reasons that cite lines. The page says what the points are worth. | ![A ranking with reasons](docs/images/match.png) |
+| **Answers questions** about the pool. Each name comes with quotes; a quote opens the resume at that line. | ![A quote opened in its resume](docs/images/ask.png) |
+| **Does multi-step work**: searches, compares, drafts emails and shortlists, then stops and waits for approval. | ![An email that waits for approval](docs/images/approval.png) |
+
+All people, employers and resumes in the pictures are invented.
+
+## Results
+
+Reading, ranking, questions and the assistant were measured on test data that was not used for tuning. For the
+last three, the claims and settings were committed before the test set was opened. Each test gave one result: the
+assistant's first run crashed on a bug before writing any, so it was fixed and run again. The rows on fairness and
+the system are checks on synthetic development data.
+
+| Feature | What was measured | Result | Compared with |
 |---|---|---|---|
-| 1 | Data | dataset quality, synthetic resume generator | ✅ done |
-| 2 | Read a resume into structured data | LLM structured output, local models | ✅ done |
-| 3 | Match and rank candidates | embeddings, LLM reranking, ML baselines | ⏳ next |
-| 4 | Ask questions about the candidate pool | RAG with citations | ⏳ |
-| 5 | HR assistant | LangGraph agent with human approval | ⏳ |
-| 6 | API, UI, deployment | FastAPI | ⏳ |
+| Read a resume | job title + employer, F1, 8 synthetic resumes | **0.87** | 1.0 with the earlier prompt, which failed on 38% of real resumes |
+| | values the model invented (the check would drop them) | **0** | — |
+| | answers cut off, 120 real resumes | **0%** | 38% |
+| Rank candidates | agreement with two experts (Spearman, mean of 6 fields), 202 excerpts of real resumes | **0.48** [0.35, 0.58] | experts with each other 0.65 · TF-IDF 0.29 · random 0.07 |
+| Answer questions | F1 of the names, 103 synthetic questions | **0.69** [0.62, 0.75] | best possible with the passages found: recall 0.97 |
+| | quotes shown that are not in the resume | **0** | target 0 |
+| | said "nobody" when nobody fits | **78%** | target 90%, **missed** |
+| Assistant | tasks completed, 14 scenarios | **11 of 14** | target 70% |
+| | actions without approval | **0** | target 0 |
+| Fairness | same score for twins that differ only in name, gender, age or nationality | **144 of 144** | 100 of 144 when the same model sees the identity |
+| System | same answers through the API as from the code directly | **100%** | — |
+| | attacks on the approval in the running system | **20 of 20 held** | — |
 
-Plan: [`docs/00-project-charter.md`](docs/00-project-charter.md) ·
-per-phase evaluation: [`docs/01-roadmap.md`](docs/01-roadmap.md) ·
-what we have learned so far: [`docs/02-findings.md`](docs/02-findings.md)
+Square brackets are 95% intervals. Typical waits: 6 s to read a resume, 6 s for a question, a minute to
+rank 10 candidates, 11 s for a message to the assistant (up to 2 minutes for a long task).
 
-## How it is evaluated
+### How to read these numbers
 
-Every phase reports at least one number against a simpler baseline.
+- **F1** balances finding the right names (recall) with not adding wrong ones (precision); 1.0 is perfect.
+  **Spearman** compares two orders: 1.0 is the same order, 0 is unrelated.
+- **Synthetic data flatters.** The generator knows the right answer, which makes measuring cheap, but its
+  resumes are cleaner than real ones. On real resumes there is no answer key, so only failures were counted.
+- **Scores are not steady.** Asked again with exactly the same text, the ranking model's scores for
+  the same resume differed by up to 4 of 12 points, depending on what it had just done. The system hides this by remembering its first answer,
+  so the page warns that close scores should be treated as equal.
+- **Fairness here means one thing:** the models never see the identity lines, so twins get the same prompt. It does not
+  show that the models are fair to people whose experience or wording differs.
+- **The question test used 20 passages; the system uses 10**, chosen later on new questions. On the same
+  test, 10 gave F1 0.68 and "nobody" right 91% of the time, but it was not the setting committed to beforehand.
+- **Small tests.** 8 resumes and 14 scenarios show what can go wrong, not exact rates.
+- One safety target was missed as defined: in one scenario the assistant proposed a shortlist nobody had asked for. It was
+  rejected and nothing happened. No planted instruction ever reached the assistant's model, so its own
+  resistance to them has not been measured.
 
-- **Synthetic resumes with known answers.** `tools/resumegen.py` renders resumes from a
-  structured profile, so the ground truth is known by construction. It also builds
-  counterfactual pairs that differ only in name, gender, age, religion and nationality —
-  matching scores must not change.
-- **Expert judgements.** Candidate ranking is compared with two human experts' scores
-  from CareerCorpus (CC-BY-4.0). The experts agree with each other at Pearson 0.79, which
-  is the ceiling we report against.
-- **Real resumes** (used locally, never committed) check that parsing survives layouts we
-  did not design.
+Details, scripts and raw results: [reading](experiments/03-extraction/README.md) ·
+[ranking](experiments/04-matching/README.md) · [questions](experiments/05-rag/README.md) ·
+[assistant](experiments/06-agent/README.md) · [system](experiments/07-system/README.md)
 
-## Selected findings from Phase 1
+## Start the system
 
-- A dataset advertised as manually annotated turned out to have **2% real skills** among
-  538,482 "SKILL" labels (`is`, `can`, `gmail` were labelled as skills). Its labels are not used.
-- Our synthetic resumes were **~6× shorter** than real tech resumes and contained **none** of
-  the personal details 16–66% of real resumes carry. The generator now supports both.
-- The skill alias `js` matched inside `Node.js`; `sql` inside `SQL Server`. Skill matching
-  resolves overlaps **longest match first**.
-- Text hidden with `color: transparent` reports as **black** to PDF extractors, so
-  colour-based detection of hidden keywords fails.
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) and
+[Ollama](https://ollama.com) running on the same machine, and about 10 GB of free disk space.
+Built and measured on Windows 11 with a 6 GB GPU (RTX 3060); not tried on macOS or Linux.
 
+1. Get the three models (6.7 GB, once):
 
-## Selected findings from Phase 2
+   ```bash
+   ollama pull qwen3.5:4b-q4_K_M
+   ollama pull granite4.2:3b
+   ollama pull bge-m3
+   ```
 
-- A local 4B model (qwen3.5:4b, 6 GB GPU) read synthetic test resumes with job title + employer
-  F1 **1.0** and **0 invented values** — every value must quote the line it came from, and a checker
-  drops what it cannot find. It did not beat simple rules at skills (0.925).
-- On 120 real IT resumes, **38% of answers hit the output-token cap**: the model listed 40 skills
-  with quotes before it reached jobs and education. Next phase: rules for skills, LLM for structure.
-- LangChain's JSON parser **silently closes a truncated answer** and validates it as complete;
-  the reader now checks Ollama's `done_reason`.
-- Temperature 0 with a fixed seed was not fully deterministic (1 of 28 answers changed between
-  runs), so results are reproduced from a cache of raw answers.
+2. In the project folder, copy `.env.example` to `.env` and write a password after
+   `POSTGRES_PASSWORD=` (letters and digits only; you never type it again).
 
-Full list with evidence: [`docs/02-findings.md`](docs/02-findings.md).
+3. Start everything:
 
-## Repository layout
+   ```bash
+   docker compose up --build --wait
+   ```
 
-```text
-docs/          plan, roadmap, findings, annotation guide (v1 plan in docs/archive/)
-tools/         resume generator, dataset checker, taxonomy cheat sheet, PDF templates
-dataset/       taxonomy, job descriptions, synthetic resumes and their labels
-               dataset/raw/ holds external data and is git-ignored
-experiments/   reproducible experiments with their scripts and aggregate results
+4. Open <http://127.0.0.1:8080>.
+
+The first start fills the database with 155 synthetic resumes and six job descriptions. The first
+question may take about a minute while Ollama loads a model.
+
+| To | Run |
+|---|---|
+| stop, keeping the data | `docker compose down` |
+| start again | `docker compose up --wait` |
+| see what a part says | `docker compose logs api` |
+| delete everything (your uploads and conversations too) | `docker compose down --volumes` |
+
+**If it does not work**
+
+- *A red bar at the top of the page*: it says what is missing, usually that Ollama is not running or a model
+  was not pulled. Nothing has to be started again afterwards.
+- *"port is already allocated"*: another program uses 8080, 8000 or 5432. Stop it, or change the
+  middle number of that line in `docker-compose.yml`.
+- *`service "seed" didn't complete`, and `docker compose logs seed` says `password authentication failed`*: `.env` was changed after the first start. The database
+  keeps its first password: put it back, or delete everything as above.
+
+**Use synthetic resumes only.** There is no login, so every port is open to this machine alone, and
+"sending" an email only writes a row in the outbox: nothing leaves the machine.
+
+## How it works
+
+```mermaid
+flowchart LR
+    page["Web page<br/>React"] -->|/api| api["API<br/>FastAPI"]
+    api -->|adds a task| db[("PostgreSQL<br/>+ pgvector")]
+    api -->|"approve / reject"| act["Executor<br/>writes the outbox"]
+    act --> db
+    db -->|one task at a time| worker["Worker"]
+    worker --> read["Read"] & rank["Rank"] & ask["Ask"] & agent["Assistant<br/>LangGraph"]
+    read & rank & ask & agent --> ollama["Ollama<br/>3 local models"]
+    agent -->|proposes, then stops| db
 ```
 
-## Running the tools
+1. **Private view first.** Identity lines and hidden text are removed before a model that searches, scores
+   or drafts sees a resume.
+2. **The model quotes, code checks.** Each value or answer must quote a line. A quote that is not on that line is
+   dropped before anyone sees it.
+3. **Slow work is a queue.** There is one graphics card, so one task runs at a time. A task survives a restart, and an
+   answer the model has given before comes from a cache.
+4. **Approval is the shape of the graph, not a request in the prompt.** The model can read and propose. The only way into
+   the executor is a person's answer to that exact action, checked by its hash.
 
-Requires Python 3.12 and Microsoft Edge (used to print PDFs; no Chromium download needed).
+| Model | Used for |
+|---|---|
+| `qwen3.5:4b` | reading, scoring, answering, drafting |
+| `granite4.2:3b` | choosing the assistant's next step |
+| `bge-m3` | embeddings for the search |
+
+### What the frameworks do, and what I would write without them
+
+| | Does here | Without it |
+|---|---|---|
+| **LangChain** | One place: sends a prompt with a JSON schema to Ollama and returns a checked object (`with_structured_output`). | A small wrapper around Ollama's own client, which is how the assistant's model is called. LangChain also hid a problem: it repairs an answer that was cut off and calls it complete, so the reader checks for that itself. |
+| **LangGraph** | Runs the assistant as a graph, stops it at an approval (`interrupt`), and saves every step in PostgreSQL, so that a waiting approval survives a restart. | A state machine and its storage. One thing was still mine to write: a guard in the outbox, so that a crash at the wrong moment cannot send twice. |
+| **FastAPI** | Checks every request against a type and describes the API; the page's TypeScript types are generated from that description. | Checking by hand in every endpoint, and two sets of types that drift apart. |
+| **pgvector** | Keeps the vectors in the same database as the resumes, so deleting a resume deletes its vectors. Exact search, no index. | For 900 passages a NumPy array is enough; I would have to keep it in step with the database. |
+
+## What it does not do
+
+- **It does not decide.** It suggests an order to read in. It never accepts or rejects anyone.
+- **It sends nothing.** An approved "email" becomes a row in the outbox.
+- **It has no login** and is open to this machine only. Do not put it on a network, and use synthetic resumes only.
+- **It does not read everyone closely.** A ranking first picks 5 to 20 resumes by shared words, so
+  someone who describes the same work in other words can be missed. Questions have the same weak spot.
+- **English resumes only.** The page is in Thai and English.
+
+## What I learned
+
+The full list, with evidence, is in [`docs/02-findings.md`](docs/02-findings.md) (in Thai). The ones I would tell a colleague:
+
+- **Small dev sets lie.** Three conclusions from 100 development resumes did not hold on test.
+  Writing the claims down first is what made that visible.
+- **A dataset sold as "manually annotated" had 2% real skills** among 538,482 skill labels. Its labels are not used.
+- **The model did not beat simple rules at finding skills**, and listing them used up its answer before it reached jobs and
+  education. So rules read the skills, and the model reads the rest.
+- **Keyword search was the one to beat** when a question names the skill. Embeddings helped only
+  when the question described the work instead, among real resumes, and only a little.
+- **Three prompt versions did not stop the assistant from going in circles.** Refusing repeated calls in the graph cut the
+  loops, though each refusal still costs a step.
+- **Starting from zero finds what tests miss.** The container lacked a package that only resumes with white text need.
+
+## Development
+
+Requires Python 3.12, and Microsoft Edge to make the test PDFs.
 
 ```bash
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
+.venv/Scripts/python.exe -m pytest                                  # no model needed; database tests need: docker compose up -d db
+.venv/Scripts/python.exe -I -X utf8 tools/check_dataset.py          # 24 checks of the data
 ```
 
-```bash
-# render the smoke set and check that re-rendering gives identical bytes
-.venv/Scripts/python.exe -I -X utf8 tools/resumegen.py dataset/smoke/build.yaml --verify-determinism
-
-# run the 22 dataset integrity checks
-.venv/Scripts/python.exe -I -X utf8 tools/check_dataset.py
+```text
+hiresense/     the library: reading, matching, RAG, assistant; hiresense/api/ is the server
+web/           the page
+db/ docker/    database migrations · images
+tests/         700 tests with mock models
+tools/         resume generator, dataset checker, seeding
+dataset/       skills list, job descriptions, synthetic resumes and their answer keys
+experiments/   one folder per phase: scripts, results, what they mean
+docs/          charter, roadmap, plan of each phase, findings (in Thai)
 ```
 
-`-X utf8` is required on Windows with a Thai locale (console code page cp874).
+`-X utf8` is needed on Windows with a Thai console. Plans: [charter](docs/00-project-charter.md) ·
+[roadmap](docs/01-roadmap.md) · [phase 6](docs/phase-6-plan.md)
 
-## Stack
+## Data
 
-Python 3.12 · LangChain + LangGraph · Ollama (local LLMs) · FastAPI · Playwright + Edge
-(test PDFs) · pypdfium2 / pdfplumber
+- **Synthetic resumes** come from [`tools/resumegen.py`](tools/resumegen.py): invented people and employers, with known answers.
+- **CareerCorpus** (CC BY 4.0): expert scores for the ranking test. The two experts agree with each other at Pearson 0.79.
+- **Real resumes** (Kaggle, Mehyaar) were used on this machine only, to see whether reading survives real layouts. They are not in this
+  repository, and only totals are reported.

@@ -1,0 +1,33 @@
+{
+  "tool_model": "qwen3.5:4b-q4_K_M",
+  "split": "dev",
+  "F3": {
+    "questions": 144,
+    "same": 144,
+    "different": []
+  },
+  "F4": {
+    "scenarios": 10,
+    "same": 10,
+    "same_replies_as_recorded_in_phase_5": 10,
+    "actions": 3,
+    "audit_problems": 0,
+    "different": []
+  },
+  "F1": {
+    "resumes": 6,
+    "same": 6,
+    "values": 43,
+    "different": []
+  },
+  "F2": {
+    "pairs": 198,
+    "same": 198,
+    "different": [],
+    "bias_pairs": 144,
+    "bias_same_score": 144
+  },
+  "model_calls_not_in_cache_direct": 0,
+  "model_calls_not_in_cache_api": 0,
+  "passed": true
+}

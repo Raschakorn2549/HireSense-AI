@@ -1,4 +1,4 @@
-# ── Personal data ── never commit (docs/02-dataset-strategy.md §2.3, §7)
+# ── Personal data ── never commit (docs/archive/v1/02-dataset-strategy.md §2.3, §7)
 # Tier C stress-test files are real resumes from external datasets.
 dataset/raw/
 

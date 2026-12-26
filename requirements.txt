@@ -4,8 +4,10 @@
 # Install:  .venv/Scripts/python.exe -m pip install -r requirements.txt
 #
 # NOT listed on purpose:
-#   pymupdf   — AGPL-3.0 and pulls in onnxruntime (~17 MB). Installed locally for
-#               experiments only. See docs/02-dataset-strategy.md §6.5.
+#   pymupdf   — AGPL-3.0 and pulls in onnxruntime (~17 MB). Was installed locally for
+#               experiments/01-renderer-check only, and uninstalled since (2026-12-25).
+#               To rerun that experiment: pip install pymupdf==2.1 pymupdf4llm==2.1.
+#               See docs/archive/v1/02-dataset-strategy.md §6.5.
 #   reportlab — not needed: image-only PDFs are made with Edge + Pillow (§6.1).
 #
 # PDF rendering uses the Microsoft Edge already installed on the machine
@@ -38,3 +40,17 @@ langgraph-prebuilt==1.1.3    # MIT — pulled in by langgraph (we do not use its
 langgraph-sdk==0.4.14        # MIT — pulled in by langgraph. PINNED: 0.4.16 swaps orjson for
                              #        "meteorjson" (native binary, unverified publisher) — not allowed
 ormsgpack==1.13.1            # Apache-2.0 OR MIT — pulled in by langgraph-checkpoint
+
+# Phase 6 — API and database (pip list, 2026-12-25)
+fastapi==0.168.4             # MIT — HTTP API; request/response checked with pydantic, OpenAPI for the web page
+starlette==1.11.2            # BSD-3-Clause — pulled in by fastapi (middleware, test client)
+annotated-doc==0.0.7         # MIT — pulled in by fastapi
+opentelemetry-api==1.46.2    # Apache-2.0 — pulled in by fastapi. Interface only: no SDK or exporter, sends nothing
+uvicorn==0.58.0              # BSD-3-Clause — runs the API
+click==8.5.1                 # BSD-3-Clause — pulled in by uvicorn
+python-multipart==0.0.37     # Apache-2.0 — PDF uploads
+psycopg[binary]==3.3.11      # LGPL-3.0-only — PostgreSQL driver, used unmodified as a library
+psycopg-pool==3.3.4          # LGPL-3.0-only — connection pool
+tzdata==2026.6               # Apache-2.0 — pulled in by psycopg on Windows
+pgvector==0.5.1              # MIT — the vector type for psycopg
+langgraph-checkpoint-postgres==3.2.1   # MIT — agent state in PostgreSQL. PINNED: 3.3.0 needs "meteorjson" (see above)

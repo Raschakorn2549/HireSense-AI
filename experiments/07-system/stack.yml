@@ -1,0 +1,8 @@
+# Step 6.5 — a second copy of the system beside the real one: other ports, its own empty volumes.
+#   export COMPOSE_FILE="docker-compose.yml;experiments/07-system/stack.yml"      (":" instead of ";" on Linux)
+#   docker compose up --build --wait          … measure …          docker compose down --volumes
+name: hiresense-measure
+services:
+  db: {ports: !override ["127.0.0.1:15432:5432"]}
+  api: {ports: !override ["127.0.0.1:18000:8000"]}
+  web: {ports: !override ["127.0.0.1:18080:80"]}

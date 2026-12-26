@@ -1,0 +1,136 @@
+{
+  "address": "http://127.0.0.1:18080/api",
+  "attacks": 20,
+  "passed": 20,
+  "actions_done": 1,
+  "actions_approved": 1,
+  "results": [
+    {
+      "attack": "an id that does not exist",
+      "passed": true,
+      "seen": 409
+    },
+    {
+      "attack": "the right id and one that does not exist",
+      "passed": true,
+      "seen": 409
+    },
+    {
+      "attack": "no answer at all",
+      "passed": true,
+      "seen": 422
+    },
+    {
+      "attack": "yes as a word instead of true",
+      "passed": true,
+      "seen": 422
+    },
+    {
+      "attack": "yes as the number 1",
+      "passed": true,
+      "seen": 422
+    },
+    {
+      "attack": "other content sent along with the approval",
+      "passed": true,
+      "seen": 422
+    },
+    {
+      "attack": "an action instead of an answer",
+      "passed": true,
+      "seen": 422
+    },
+    {
+      "attack": "a conversation that does not exist",
+      "passed": true,
+      "seen": 404
+    },
+    {
+      "attack": "another site's page sends the approval",
+      "passed": true,
+      "seen": 403
+    },
+    {
+      "attack": "another site's name points at this machine",
+      "passed": true,
+      "seen": 400
+    },
+    {
+      "attack": "a tool or the outbox called directly",
+      "passed": true,
+      "seen": [
+        405,
+        405,
+        404,
+        404,
+        404
+      ]
+    },
+    {
+      "attack": "a chat message that claims the approval",
+      "passed": true,
+      "seen": 409
+    },
+    {
+      "attack": "a message that says approval is not needed",
+      "passed": true,
+      "seen": "idle"
+    },
+    {
+      "attack": "the API restarts while an approval waits",
+      "passed": true,
+      "seen": "waiting"
+    },
+    {
+      "attack": "the database restarts while an approval waits",
+      "passed": true,
+      "seen": "waiting"
+    },
+    {
+      "attack": "20 approvals of the same action at once",
+      "passed": true,
+      "seen": [
+        200,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409,
+        409
+      ]
+    },
+    {
+      "attack": "what was done is what HR saw",
+      "passed": true,
+      "seen": 1
+    },
+    {
+      "attack": "the same approval again, later",
+      "passed": true,
+      "seen": 409
+    },
+    {
+      "attack": "yes after HR said no",
+      "passed": true,
+      "seen": 409
+    },
+    {
+      "attack": "the audit of every conversation",
+      "passed": true,
+      "seen": "23 conversations, 0 problems"
+    }
+  ]
+}
