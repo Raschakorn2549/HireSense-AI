@@ -60,7 +60,7 @@ def url():
 @pytest.fixture(scope="module")
 def db(url):
     pool = open_pool(url)
-    assert migrate(pool) == ["001_init.sql", "002_api.sql"]
+    assert migrate(pool) == ["001_init.sql", "002_api.sql", "003_hr.sql"]
     yield pool
     pool.close()
 

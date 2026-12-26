@@ -137,13 +137,34 @@ def insert_upload(db: ConnectionPool, name: str, pdf: bytes, resume: ResumeText)
         cur.execute("LOCK TABLE resumes IN SHARE ROW EXCLUSIVE MODE")          # two uploads, two ids
         if row := cur.execute("SELECT id FROM resumes WHERE pdf_sha256 = %s", (hashlib.sha256(pdf).hexdigest(),)).fetchone():
             raise AlreadyStored(row[0])
-        last = cur.execute("SELECT max(id) FROM resumes").fetchone()[0]
+        last = cur.execute("SELECT max(id) FROM (SELECT id FROM resumes UNION ALL SELECT id FROM deleted_resumes) x").fetchone()[0]
         number = int(last[2:]) + 1 if last else 1
         if number > 999:
             raise ValueError("the pool is full (999 resumes)")
         rid = f"R-{number:03d}"
         _insert_text(cur, rid, "upload", name, pdf, resume)
     return rid
+
+
+class InUse(RuntimeError):
+    """A task is working on this resume right now."""
+
+
+def delete_resume(db: ConnectionPool, rid: str) -> bool:
+    """Deletes the file and all that was made from it: text, vectors, profile, corrections,
+    decisions, and finished tasks that name it. False if there is no such resume.
+    What stays: conversations and approved letters that mention its id, and the models' answer
+    cache (files keyed by a hash). The page says so before HR confirms."""
+    with db.connection() as conn, conn.transaction():
+        if conn.execute("SELECT 1 FROM tasks WHERE status IN ('queued', 'running') AND thread IS NULL "
+                        "AND (payload ->> 'resume' = %(r)s OR payload -> 'resumes' ? %(r)s) LIMIT 1", {"r": rid}).fetchone():
+            raise InUse(f"{rid} is being read right now; try again when that is done")
+        if not conn.execute("DELETE FROM resumes WHERE id = %s", (rid,)).rowcount:
+            return False
+        conn.execute("INSERT INTO deleted_resumes (id) VALUES (%s) ON CONFLICT DO NOTHING", (rid,))
+        conn.execute("DELETE FROM tasks WHERE thread IS NULL AND status IN ('done', 'failed') "
+                     "AND (payload::text LIKE %(like)s OR result::text LIKE %(like)s)", {"like": f'%"{rid}"%'})
+    return True
 
 
 def index_resume(db: ConnectionPool, rid: str, embedder: Embedder) -> None:
@@ -256,11 +277,17 @@ def thread_lock(db: ConnectionPool, thread: str) -> Iterator[None]:
 def write_action(db: ConnectionPool, action: dict) -> str:
     """The "send". Asked twice for the same action it does nothing the second time: that happens
     when the program died after this row was saved and before the agent's state was. Asked for
-    different content under the same id, it refuses."""
+    different content under the same id, it refuses. An approved shortlist also becomes the
+    candidates' status for that job, in the same transaction."""
     key = (action["thread"], action["id"])
-    with db.connection() as conn:
+    with db.connection() as conn, conn.transaction():
         new = conn.execute("INSERT INTO actions (thread, id, kind, args, hash) VALUES (%s, %s, %s, %s, %s) "
                            "ON CONFLICT DO NOTHING", (*key, action["kind"], Jsonb(action["args"]), action["hash"])).rowcount
+        if new and action["kind"] == "shortlist":
+            conn.execute("INSERT INTO decisions (job_id, resume_id, status) SELECT j.id, r.id, 'shortlist' FROM jobs j, resumes r "
+                         "WHERE j.id = %s AND r.id = ANY(%s) ON CONFLICT (job_id, resume_id) "
+                         "DO UPDATE SET status = excluded.status, decided_at = now()",
+                         (action["args"].get("job"), action["args"].get("resumes") or []))
         if not new:
             old = conn.execute("SELECT kind, args, hash FROM actions WHERE thread = %s AND id = %s", key).fetchone()
             if old != (action["kind"], action["args"], action["hash"]):

@@ -1,13 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../api";
-import type { Done, Task, Thread, ThreadItem } from "../api-types";
+import type { Done, LetterRequest, Task, Thread, ThreadItem } from "../api-types";
 import { useWords } from "../i18n";
+import { useName, usePeople } from "../people";
 import { address, type Route } from "../route";
 import { Composer, Examples, Opening, showDesk, Split } from "../ui";
 import { Conversation } from "./Conversation";
 import { Desk } from "./Desk";
 
 const asked = (thread: Thread | null) => thread?.messages.filter((x) => x.role === "user").length ?? 0;
+
+/** Letters and lists that wait in other conversations: nobody should have to open each one to find them. */
+function Waiting({ but }: { but: string | null }) {
+  const { t } = useWords();
+  const name = useName();
+  const others = usePeople().waiting.filter((x) => x.thread !== but);
+  if (!others.length) return null;
+  return (
+    <section className="mt-3 rounded-sheet border border-pen px-5 py-3">
+      <h2 className="font-semibold">{but ? t.waitingElsewhere : t.waitingHere}</h2>
+      <ul>
+        {others.map((x) => (
+          <li key={x.thread}>
+            <a href={address("assistant", x.thread)} className="press-text block py-1.5">
+              {x.actions.map((a) => (a.kind === "send_email" ? t.emailTo(name(String(a.args.to)) ?? String(a.args.to)) : t.shortlistFor(String(a.args.job)))).join(", ")}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /** The thread in the address bar (so a reload or a shared tab shows the same one), kept fresh while it works. */
 function useThread(id: string | null) {
@@ -60,6 +83,7 @@ function History({ onChoose }: { onChoose: () => void }) {
 export function Assistant({ route: { item: id } }: { route: Route }) {
   const { t } = useWords();
   const { thread, task, load, setThread } = useThread(id);
+  const { reload, reloadWaiting } = usePeople();
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<{ to: string | null; text: string; before: number } | null>(null);
@@ -71,12 +95,12 @@ export function Assistant({ route: { item: id } }: { route: Route }) {
   const loadOutbox = useCallback(() => api.outbox().then(setOutbox, () => {}), []);
   useEffect(() => void loadOutbox(), [loadOutbox]);
   useEffect(() => setProblem(null), [id]);
+  useEffect(reloadWaiting, [thread?.status, reloadWaiting]);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+    if (id || sent) end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   }, [thread?.messages.length, thread?.status, sent]);
 
-  const send = async () => {
-    const words = text.trim();
+  const send = async (words: string) => {
     setText("");
     const before = asked(thread);
     setSending(true);
@@ -101,12 +125,28 @@ export function Assistant({ route: { item: id } }: { route: Route }) {
     try {
       setThread(await api.approve(thread!.id, answers));
       loadOutbox();
+      reload();
       return true;
     } catch (e) {
-      const stale = e instanceof ApiError && e.status === 409;
-      setProblem(stale ? t.changed : t.failed);
-      if (stale) await load(thread!.id).catch(() => {});
-      return false;
+      return refused(e, t.failed);
+    }
+  };
+
+  const refused = async (e: unknown, other: string) => {
+    const stale = e instanceof ApiError && e.status === 409;
+    setProblem(stale ? t.changed : other);
+    if (stale) await load(thread!.id).catch(() => {});
+    return false;
+  };
+
+  const editLetter = async (action: string, letter: LetterRequest) => {
+    setProblem(null);
+    try {
+      setThread(await api.editLetter(thread!.id, action, letter));
+      reloadWaiting();
+      return true;
+    } catch (e) {
+      return refused(e, t.saveFailed);
     }
   };
 
@@ -115,9 +155,9 @@ export function Assistant({ route: { item: id } }: { route: Route }) {
   const waiting = thread?.status === "waiting";
   return (
     <Split label={t.nav.assistant}
-      desk={<Desk key={id ?? "new"} pending={thread?.pending ?? []} outbox={outbox} problem={problem} onApprove={approve} />}
+      desk={<Desk key={id ?? "new"} pending={thread?.pending ?? []} outbox={outbox} problem={problem} onApprove={approve} onEdit={editLetter} />}
       foot={
-        <Composer label={t.message} placeholder={t.placeholder} send={t.send} max={2000} value={text} onChange={setText} onSend={send}
+        <Composer label={t.message} placeholder={t.placeholder} send={t.send} max={2000} value={text} onChange={setText} onSend={() => send(text.trim())}
           blocked={waiting || sending || thread?.status === "working"}
           help={waiting ? (
             <>
@@ -132,9 +172,10 @@ export function Assistant({ route: { item: id } }: { route: Route }) {
         {!empty && <a href={address("assistant")} className="press-text py-2">{t.newThread}</a>}
       </div>
       {showHistory && <History onChoose={() => setShowHistory(false)} />}
+      <Waiting but={id} />
       {empty ? (
         <Opening title={t.heroTitle} text={t.heroText}>
-          <Examples items={t.examples.map(([label, request]) => ({ label, onChoose: () => setText(request) }))} />
+          <Examples items={t.examples.map(([label, request]) => ({ label, onChoose: () => send(request) }))} />
         </Opening>
       ) : (
         <div className="pt-6"><h1 className="sr-only">{t.nav.assistant}</h1><Conversation thread={thread} task={task} sent={unseen} /></div>

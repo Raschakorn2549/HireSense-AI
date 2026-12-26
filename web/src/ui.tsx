@@ -1,17 +1,19 @@
-import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
+import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import type { Resume } from "./api-types";
 import { useWords } from "./i18n";
+import { usePeople } from "./people";
 
 // The pieces every page is made of: words on the left, the paper they are about on the desk to the right.
 
 export const isWide = () => matchMedia("(min-width: 64rem)").matches;
 export const showDesk = () => document.getElementById("desk")?.scrollIntoView({ behavior: "smooth" });
 
-export function Split({ label, children, foot, desk }: { label: string; children: ReactNode; foot?: ReactNode; desk: ReactNode }) {
+/** `short`: on a narrow screen the desk follows at once, because it is what the page is for. */
+export function Split({ label, children, foot, desk, short }: { label: string; children: ReactNode; foot?: ReactNode; desk: ReactNode; short?: boolean }) {
   return (
     <main tabIndex={-1} className="grid outline-none flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       {/* A narrow screen shows the desk below: a full screen of height keeps it from jumping while this side loads. */}
-      <section aria-label={label} className="relative flex min-h-[calc(100dvh-6rem)] flex-col lg:min-h-0">
+      <section aria-label={label} className={`relative flex flex-col lg:min-h-0 ${short ? "" : "min-h-[calc(100dvh-6rem)]"}`}>
         <div className="flex-1 px-5 sm:px-10 lg:overflow-y-auto">
           <div className="mx-auto flex min-h-full max-w-xl flex-col py-8">{children}</div>
         </div>
@@ -66,6 +68,21 @@ export function Examples({ items }: { items: { label: string; onChoose: () => vo
   );
 }
 
+/** A long list, a part at a time. `items` starts again from the first part when `of` changes. */
+export function More<T>({ items, of, step = 20, children }: { items: T[]; of?: string; step?: number; children: (shown: T[]) => ReactNode }) {
+  const { t } = useWords();
+  const [state, setState] = useState({ of, n: step });
+  const n = state.of === of ? state.n : step;
+  return (
+    <>
+      {children(items.slice(0, n))}
+      {items.length > n && (
+        <button type="button" className="press mt-4 w-full border border-line hover:bg-paper" onClick={() => setState({ of, n: n + step })}>{t.more(items.length - n)}</button>
+      )}
+    </>
+  );
+}
+
 /** Text that is on its way. */
 export const Writing = ({ widths = [92, 78, 45] }: { widths?: number[] }) => (
   <div aria-hidden="true">{widths.map((w) => <div key={w} className="writing mt-4" style={{ width: `${w}%` }} />)}</div>
@@ -104,6 +121,7 @@ export function Composer({ label, placeholder, send, help, max, min = 1, value, 
 /** The resume line by line, numbered as in the PDF. Marked lines are brought into view. */
 export function ResumeLines({ resume, marked }: { resume: Resume; marked: number[] }) {
   const { t } = useWords();
+  const { hideNames } = usePeople();
   const list = useRef<HTMLOListElement>(null);
   const key = marked.join();
   useEffect(() => {
@@ -111,7 +129,7 @@ export function ResumeLines({ resume, marked }: { resume: Resume; marked: number
   }, [key, resume.id]);
   return (
     <>
-      {resume.lines.some((x) => x.seen_as === null) && <p className="mb-6 max-w-prose text-small text-soft">{t.personal}</p>}
+      {resume.lines.some((x) => x.seen_as === null) && <p className="mb-6 max-w-prose text-small text-soft">{hideNames ? t.personalHidden : t.personal}</p>}
       {resume.hidden.length > 0 && <p className="mb-6 text-small text-no">{t.hidden}</p>}
       <ol ref={list}>
         {resume.lines.map((line) => {
@@ -120,7 +138,9 @@ export function ResumeLines({ resume, marked }: { resume: Resume; marked: number
             <li key={line.no} aria-current={here || undefined}
               className={`-mx-3 grid grid-cols-[2.25rem_1fr] rounded-lg px-3 py-0.5 transition-colors duration-300 ${here ? "bg-pen-wash font-medium" : ""} ${line.seen_as === null ? "text-soft" : ""}`}>
               <span className="pt-1 text-small tabular-nums text-soft" aria-hidden="true">{line.no}</span>
-              <span lang="en" className="break-words">{line.text}</span>
+              {line.seen_as === null && hideNames
+                ? <span aria-label={t.hiddenLine} className="my-2 h-3 w-40 max-w-full rounded-full bg-line" />
+                : <span lang="en" className="break-words">{line.text}</span>}
             </li>
           );
         })}

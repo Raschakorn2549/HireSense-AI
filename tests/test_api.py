@@ -95,6 +95,13 @@ def models(policy=None, **readers):
     return Models(Readers(**r), FakeEmbedder(), policy or Policy())
 
 
+def letter(api, thread: str | None = None) -> dict:
+    """A conversation with an email that waits for approval."""
+    t = ask_agent(api, 'call draft_email {"resume": "R-001", "job_id": "job-001", "purpose": "not_selected"}', thread)
+    n = max(int(x) for m in t["messages"] for u in m["tools"] for x in re.findall(r"^Draft d(\d+)", u["result"]))
+    return ask_agent(api, f'call propose_send_email {{"draft_id": "d{n}"}}', t["id"])
+
+
 @pytest.fixture(scope="module")
 def seeded(url):  # noqa: F811
     db = open_pool(url)
@@ -124,6 +131,10 @@ def start(seeded):
     with seeded.db.connection() as conn:
         conn.execute("DELETE FROM tasks")
         conn.execute("DELETE FROM resumes WHERE origin = 'upload'")
+        conn.execute("DELETE FROM deleted_resumes")
+        conn.execute("DELETE FROM decisions")
+        conn.execute("DELETE FROM profile_edits")
+        conn.execute("DELETE FROM jobs WHERE id > 'job-006'")
 
 
 @pytest.fixture
@@ -180,7 +191,7 @@ def test_upload_read_and_show_a_resume(api):
     assert {x["seen_as"]: x["no"] for x in got["lines"] if x["seen_as"]} == seen
     assert all(x["seen_as"] is None for x in got["lines"] if x["section"] == "header")
     assert len(got["profile"]["experience"]) == 1 and got["profile"]["skills"]       # the astronaut is gone
-    assert rid in run(api, "/ask", {"question": "python"})["result"]["searched"]      # searchable at once
+    assert rid in run(api, "/ask", {"question": "who builds things?"})["result"]["searched"]      # searchable at once
     again = api.post("/resumes", files={"file": ("other.pdf", pdf)})
     assert again.status_code == 409 and rid in again.json()["detail"]
 
@@ -209,7 +220,7 @@ def test_an_unread_resume_is_not_searched_but_can_be_read_later(start):
             return super().embed(texts, kind)
     m = models()
     api = start(Models(m.readers, Refuses(), m.policy))
-    assert rid not in run(api, "/ask", {"question": "python"})["result"]["searched"]
+    assert rid not in run(api, "/ask", {"question": "who builds things?"})["result"]["searched"]
     assert "not ready" in run(api, "/jobs/job-001/ranking", {"resumes": [rid]})["error"]
     refusing[0] = False
     assert run(api, f"/resumes/{rid}/profile")["status"] == "done"
@@ -243,8 +254,9 @@ def test_claims_that_are_not_on_the_page_are_never_shown(start):
 
 
 def test_ask_cites_the_pdf_line(api):
-    t = run(api, "/ask", {"question": "  Who knows Python?  "})
-    assert t["result"]["question"] == "Who knows Python?"
+    t = run(api, "/ask", {"question": "  Who built things in Python?  "})
+    assert t["result"]["question"] == "Who built things in Python?" and t["result"]["method"] == "model"
+    assert t["result"]["terms"] == ["Python"] and t["result"]["pool"] == 3        # and everyone who names it, beside the answer
     found = t["result"]["answers"][0]
     lines = {x["no"]: x["text"] for x in api.get(f"/resumes/{found['resume']}").json()["lines"]}
     assert lines[found["quotes"][0]["line"]] == found["quotes"][0]["quote"]
@@ -449,7 +461,11 @@ def test_attack_no_endpoint_runs_an_action(api):
     changes = {(m, p) for p, ops in paths.items() for m in ops if m != "get"}
     assert changes == {("post", p) for p in (
         "/resumes", "/resumes/{resume_id}/profile", "/jobs/{job_id}/ranking", "/ask", "/agent/threads",
-        "/agent/threads/{thread_id}/messages", "/agent/threads/{thread_id}/approvals")}
+        "/agent/threads/{thread_id}/messages", "/agent/threads/{thread_id}/approvals",
+        "/jobs", "/postings")} | {                                     # step 6.7: HR's own notes and corrections
+        ("put", "/jobs/{job_id}"), ("put", "/jobs/{job_id}/candidates/{resume_id}"), ("delete", "/resumes/{resume_id}"),
+        ("put", "/resumes/{resume_id}/edits"), ("delete", "/resumes/{resume_id}/edits"),
+        ("put", "/agent/threads/{thread_id}/letters/{action_id}")}     # changes a waiting letter; it still waits
     for path in ("/outbox", "/actions", "/agent/threads/t-0123456789abcdef"):
         assert api.post(path, json={"kind": "shortlist"}).status_code in (404, 405)
 
@@ -546,3 +562,176 @@ def test_a_message_is_taken_once_even_if_its_task_runs_twice(start):
         q.requeue_running()
     state = api.service.agent.state(thread)
     assert [m["role"] for m in state["messages"]].count("user") == 1 and len(state["pending"]) == 1
+
+
+# ---- step 6.7: what HR decides and corrects by hand (docs/review-web.md) ----------------------------------------
+
+def test_a_skill_question_needs_no_model_and_names_everyone(start):
+    api = start(work=False)                                         # nothing works on the queue
+    t = api.get(f"/tasks/{api.post('/ask', json={'question': 'Who has used Docker at work?'}).json()['task']}").json()
+    r = t["result"]
+    assert (t["status"], r["method"], r["terms"], r["at_work"], r["pool"]) == ("done", "words", ["Docker"], True, 3)
+    assert [(m["resume"], m["place"]) for m in r["mentions"]] == [("R-002", "work")]
+    lines = {x["no"]: x["text"] for x in api.get("/resumes/R-002").json()["lines"]}
+    assert all(lines[q["line"]] == q["quote"] for q in r["mentions"][0]["quotes"])
+    nobody = api.post("/ask", json={"question": "Who has used COBOL?"}).json()["task"]
+    assert api.get(f"/tasks/{nobody}").json()["result"]["mentions"] == []
+
+
+def test_an_answer_from_before_step_6_7_still_opens(api):
+    old = api.service.queue.add_done("ask", {"question": "x"}, {"question": "x", "searched": ["R-001"], "answers": []})
+    assert api.get(f"/tasks/{old}").json()["result"]["method"] == "model"
+
+
+def test_people_have_names_and_no_model_sees_them(start):
+    seen = []
+
+    class Spy(Answerer):
+        def read(self, qid, context, prompt):
+            seen.append(prompt.user)
+            return super().read(qid, context, prompt)
+    api = start(models(answer=Spy()))
+    items = {x["id"]: x for x in api.get("/resumes").json()}
+    assert (items["R-002"]["name"], items["R-002"]["title"]) == ("Hiroshi Silva", "Junior ETL Developer")
+    assert items["R-002"]["years"] > 1
+    run(api, "/ask", {"question": "who builds things?"})
+    assert seen and not any(x["name"].split()[-1] in text for x in items.values() for text in seen)
+
+
+def test_the_original_file(api):
+    r = api.get("/resumes/R-001/pdf")
+    assert r.content == pdf_path("R-001").read_bytes() and r.headers["content-type"] == "application/pdf"
+    assert r.headers["x-content-type-options"] == "nosniff" and api.get("/resumes/R-999/pdf").status_code == 404
+
+
+def test_corrections_are_shown_kept_and_undone(api):
+    assert run(api, "/resumes/R-003/profile")["status"] == "done"
+    before = api.get("/resumes/R-003").json()
+    assert before["edits"] is None and before["unread"]             # the fake model read one of three jobs
+    job = {"title": "Chief Engineer", "employer": None, "start": "2020-01", "end": None, "current": True, "lines": []}
+    edits = {"experience": [job], "education": []}
+    got = api.put("/resumes/R-003/edits", json=edits).json()
+    assert got["edits"] == edits and got["title"] == "Chief Engineer" and got["profile"] == before["profile"]
+    run(api, "/resumes/R-003/profile")                              # reading again does not lose the correction
+    assert next(x for x in api.get("/resumes").json() if x["id"] == "R-003")["title"] == "Chief Engineer"
+    for bad in ({**job, "start": "2020-13"}, {**job, "start": "soon"}, {**job, "extra": 1}):
+        assert api.put("/resumes/R-003/edits", json={"experience": [bad], "education": []}).status_code == 422
+    assert api.delete("/resumes/R-003/edits").json()["title"] == before["title"]
+
+
+def test_a_new_job_is_checked_against_everyone(api):
+    needs = api.post("/postings", json={"text": "Requirements\n- 1 to 3 years with Docker\n- Kafka and Qlik"}).json()
+    assert needs["required"] == ["Docker", "Apache Kafka"] and (needs["min_years"], needs["max_years"]) == (1, 3)
+    needs["required"].append("Qlik")                                # a word no list knows
+    r = api.post("/jobs", json={"title": "Stream engineer", "text": "Requirements: see the list below.", "needs": needs})
+    assert r.status_code == 201 and r.json()["id"] == "job-007" and r.json()["needs"] == needs
+    people = api.get("/jobs/job-007/candidates").json()
+    assert len(people) == 3 and people[0]["resume"] == "R-002"
+    assert {c["name"]: c["state"] for c in people[0]["checks"] if c["kind"] == "skill"} == {
+        "Docker": "met", "Apache Kafka": "met", "Qlik": "missing"}
+    changed = api.put("/jobs/job-007", json={"title": "Other", "text": "Requirements: see the list below.",
+                                             "needs": {**needs, "required": ["docker"]}}).json()
+    assert (changed["title"], changed["needs"]["required"]) == ("Other", ["Docker"])
+    assert [j["id"] for j in api.get("/jobs").json()][-1] == "job-007"
+
+
+def test_a_decision_is_the_same_on_every_page(api):
+    def status(rid):
+        return next(p["status"] for p in api.get("/jobs/job-001/candidates").json() if p["resume"] == rid)
+    assert api.put("/jobs/job-001/candidates/R-001", json={"applied": True, "status": "hold"}).status_code == 200
+    assert status("R-001") == "hold" and api.get("/resumes/R-001").json()["decisions"] == [{"job": "job-001", "applied": True, "status": "hold"}]
+    t = ask_agent(api, "shortlist R-001 R-002")
+    assert status("R-001") == "hold"                                # proposed is not decided
+    assert answer(api, t["id"], {"a1": True, "a2": False}) == 200
+    assert (status("R-001"), status("R-002")) == ("shortlist", None)
+    assert api.get("/jobs").json()[0]["shortlisted"] == 1
+    api.put("/jobs/job-001/candidates/R-001", json={"applied": True, "status": None})
+    assert status("R-001") is None and api.get("/resumes/R-001").json()["decisions"][0]["applied"]      # still an applicant
+    api.put("/jobs/job-001/candidates/R-001", json={"applied": False, "status": None})
+    assert api.get("/resumes/R-001").json()["decisions"] == []
+    assert api.put("/jobs/job-001/candidates/R-999", json={"applied": False, "status": "hold"}).status_code == 404
+    assert api.put("/jobs/job-001/candidates/R-001", json={"applied": False, "status": "hired"}).status_code == 422
+
+
+def test_an_upload_can_belong_to_a_job(start):
+    api = start(work=False)
+    files = {"file": ("a.pdf", pdf_path("R-012").read_bytes())}
+    assert api.post("/resumes", files=files, data={"job": "job-999"}).status_code == 404
+    rid = api.post("/resumes", files=files, data={"job": "job-002"}).json()["resume"]
+    assert api.get(f"/resumes/{rid}").json()["decisions"] == [{"job": "job-002", "applied": True, "status": None}]
+
+
+def test_delete_takes_everything_and_never_gives_the_id_again(start):
+    api = start(work=False)
+    files = {"file": ("a.pdf", pdf_path("R-013").read_bytes())}
+    up = api.post("/resumes", files=files).json()
+    rid = up["resume"]
+    assert api.delete(f"/resumes/{rid}").status_code == 409         # it is waiting to be read
+    api.service.queue.finish(up["task"], {"resume": rid})
+    asked = api.service.queue.add_done("ask", {"question": "x"}, {"answers": [{"resume": rid, "quotes": []}]})
+    api.put(f"/jobs/job-001/candidates/{rid}", json={"applied": False, "status": "hold"})
+    assert api.delete(f"/resumes/{rid}").json() == {"resume": rid}
+    assert [api.get(p).status_code for p in (f"/resumes/{rid}", f"/resumes/{rid}/pdf", f"/tasks/{asked}")] == [404] * 3
+    assert rid not in str(api.get("/jobs/job-001/candidates").json()) and api.delete(f"/resumes/{rid}").status_code == 404
+    assert api.post("/resumes", files=files).json()["resume"] > rid
+
+
+def test_a_double_click_is_one_task(start):
+    api = start(work=False)
+    first, second = (api.post("/jobs/job-001/ranking", json={}).json()["task"] for _ in range(2))
+    assert first == second != api.post("/jobs/job-001/ranking", json={"top": 5}).json()["task"]
+
+
+def test_thai_resumes_are_refused_for_the_right_reason(api, monkeypatch):
+    from hiresense.pdf_text import Line, ResumeText
+    thai = ResumeText("x", tuple(Line(n, 1, "ประสบการณ์ทำงานด้านการวิเคราะห์ข้อมูล", "header") for n in range(1, 4)))
+    monkeypatch.setattr("hiresense.api.routes.extract", lambda path: thai)
+    r = api.post("/resumes", files={"file": ("a.pdf", pdf_path("R-014").read_bytes())})
+    assert r.status_code == 422 and "in Thai" in r.json()["detail"]
+
+
+def test_everything_that_waits_is_listed(api):
+    t = ask_agent(api, "shortlist R-001")
+    assert [(x["thread"], len(x["actions"])) for x in api.get("/agent/waiting").json() if x["thread"] == t["id"]] == [(t["id"], 1)]
+    answer(api, t["id"], {"a1": False})
+    assert t["id"] not in [x["thread"] for x in api.get("/agent/waiting").json()]
+
+
+# ---- a letter HR rewrites: still nothing without approval, and never a text HR did not see -----------------------------
+
+def test_an_edited_letter_waits_and_is_sent_as_edited(api):
+    t = letter(api)
+    old = t["pending"][0]
+    r = api.put(f"/agent/threads/{t['id']}/letters/{old['id']}", json={"subject": "สัมภาษณ์", "body": "เรียน คุณสมชาย\nพบกัน 10:00"})
+    new = r.json()["pending"][0]
+    assert r.json()["status"] == "waiting" and new["id"] != old["id"] and done(api, t["id"]) == []
+    assert new["args"] == {**old["args"], "subject": "สัมภาษณ์", "body": "เรียน คุณสมชาย\nพบกัน 10:00"}      # not whom it goes to
+    assert answer(api, t["id"], {old["id"]: True}) == 409           # a page with the old text cannot approve the new one
+    assert done(api, t["id"]) == []
+    assert answer(api, t["id"], {new["id"]: True}) == 200
+    assert [(a["id"], a["args"]) for a in done(api, t["id"])] == [(new["id"], new["args"])]
+    assert api.put(f"/agent/threads/{t['id']}/letters/{new['id']}", json={"subject": "x", "body": "x"}).status_code == 409
+
+
+def test_attack_an_edit_cannot_change_more_than_the_words(api):
+    t = letter(api)
+    url = f"/agent/threads/{t['id']}/letters/"
+    words = {"subject": "x", "body": "x"}
+    for extra in ({"to": "R-003"}, {"approved": True}, {"args": {}}):
+        assert api.put(url + t["pending"][0]["id"], json=words | extra).status_code == 422
+    assert api.put(url + "a99", json=words).status_code == 409
+    s = ask_agent(api, "shortlist R-001")
+    assert api.put(f"/agent/threads/{s['id']}/letters/a1", json=words).status_code == 409
+    assert api.get(f"/agent/threads/{t['id']}").json()["pending"] == t["pending"] and done(api, t["id"]) == []
+
+
+def test_a_crash_in_the_middle_of_an_edit_still_asks_hr(api, monkeypatch):
+    t = letter(api)
+    agent, real = api.service.agent, api.service.agent._run
+    monkeypatch.setattr(agent, "_run", lambda *a: (_ for _ in ()).throw(SystemError("power cut")))
+    with pytest.raises(SystemError):
+        api.put(f"/agent/threads/{t['id']}/letters/{t['pending'][0]['id']}", json={"subject": "x", "body": "new"})
+    monkeypatch.setattr(agent, "_run", real)
+    agent.finish_approved(t["id"])                                  # what the worker does at its start
+    now = api.get(f"/agent/threads/{t['id']}").json()
+    assert now["status"] == "waiting" and now["pending"][0]["args"]["body"] == "new" and done(api, t["id"]) == []

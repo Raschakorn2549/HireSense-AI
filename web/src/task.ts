@@ -35,5 +35,5 @@ export function useTask(id: number | null): { task: Task | null; lost: boolean; 
 }
 
 /** Why a request did not work, for the person who made it. */
-export const problemText = (e: unknown, t: Words) =>
-  e instanceof ApiError && e.status === 429 ? t.queueFull : e instanceof ApiError && e.status === 0 ? t.apiDown : t.loadFailed;
+export const problemText = (e: unknown, t: Words, other = t.loadFailed) =>
+  e instanceof ApiError && e.status === 429 ? t.queueFull : e instanceof ApiError && e.status === 0 ? t.apiDown : other;

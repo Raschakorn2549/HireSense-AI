@@ -68,8 +68,7 @@ def main() -> int:
     if ok("/outbox") or ok("/agent/threads"):
         raise SystemExit("this copy was used before: start it with empty volumes")
     OUT.mkdir(exist_ok=True)
-    ranking = wait(ok("/jobs/job-002/ranking", {"top": 10})["task"])["result"]["rows"]
-    best = ranking[0]["resume"]
+    best = ok("/jobs/job-002/candidates")[0]["resume"]
     wait(ok(f"/resumes/{best}/profile", method="POST")["task"])
     asked = ok("/ask", {"question": "Who has used TensorFlow at work?"})["task"]
     wait(asked)
@@ -94,7 +93,6 @@ def main() -> int:
         show(f"resumes/{best}")
         shot("resume")
         show("match/job-002")
-        page.get_by_text("Reasons", exact=True).first.click()
         shot("match")
         show(f"ask/{asked}")
         page.locator("main button", has_text="line").first.click()
@@ -103,10 +101,7 @@ def main() -> int:
         show("assistant")
         frames: list = []
         film(page, frames, lambda: True)
-        page.get_by_role("button", name="Invite R-047 to an interview").click()
-        until = time.time() + 1
-        film(page, frames, lambda: time.time() > until)
-        page.get_by_role("button", name="Send message").click()
+        page.get_by_role("button", name="Invite R-047 to an interview").click()          # sends it at once
         sent = time.time()
         approve = page.get_by_role("button", name="Approve sending")
         film(page, frames, lambda: approve.count() > 0, 90)

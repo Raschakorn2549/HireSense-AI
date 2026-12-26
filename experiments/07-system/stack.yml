@@ -4,5 +4,7 @@
 name: hiresense-measure
 services:
   db: {ports: !override ["127.0.0.1:15432:5432"]}
-  api: {ports: !override ["127.0.0.1:18000:8000"]}
+  # its own image name: building this copy must not change what the real one starts next time
+  seed: {image: hiresense-measure-api}
+  api: {image: hiresense-measure-api, ports: !override ["127.0.0.1:18000:8000"]}
   web: {ports: !override ["127.0.0.1:18080:80"]}

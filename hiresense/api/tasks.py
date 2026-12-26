@@ -26,6 +26,7 @@ log = logging.getLogger("uvicorn.error")
 MAX_OPEN = 50                        # queued + running; more is refused
 MAX_ATTEMPTS = 3
 _WORKER_LOCK = 6_200_001
+_ONCE_LOCK = 6_700_001
 DB_DOWN = (psycopg.OperationalError, PoolTimeout, PoolClosed)
 
 
@@ -76,8 +77,14 @@ class Queue:
         self.db = db
         self.added = threading.Event()
 
-    def add(self, kind: str, payload: dict, thread: str | None = None) -> int:
-        with self.db.connection() as conn:
+    def add(self, kind: str, payload: dict, thread: str | None = None, once: bool = False) -> int:
+        """once: if the same request is still open (a double click), its task is the answer."""
+        with self.db.connection() as conn, conn.transaction():
+            if once:
+                conn.execute("SELECT pg_advisory_xact_lock(%s)", (_ONCE_LOCK,))
+                if same := conn.execute("SELECT id FROM tasks WHERE status IN ('queued', 'running') AND kind = %s "
+                                        "AND payload = %s ORDER BY id LIMIT 1", (kind, Jsonb(payload))).fetchone():
+                    return same[0]
             if conn.execute("SELECT count(*) FROM tasks WHERE status IN ('queued', 'running')").fetchone()[0] >= MAX_OPEN:
                 raise QueueFull(f"{MAX_OPEN} tasks are waiting already")
             try:
@@ -87,6 +94,13 @@ class Queue:
                 raise ThreadHasTask("the last message is still being answered") from e
         self.added.set()
         return tid
+
+    def add_done(self, kind: str, payload: dict, result: dict) -> int:
+        """Work that needed no model and is finished already. It has a task so that its address works like any other."""
+        with self.db.connection() as conn:
+            return conn.execute("INSERT INTO tasks (kind, payload, status, result, started_at, finished_at) "
+                                "VALUES (%s, %s, 'done', %s, now(), now()) RETURNING id",
+                                (kind, Jsonb(payload), Jsonb(result))).fetchone()[0]
 
     def _rows(self, where: str, args: Mapping[str, Any]) -> list[dict]:
         with self.db.connection() as conn, conn.cursor(row_factory=dict_row) as cur:

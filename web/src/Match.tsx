@@ -1,15 +1,17 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "./api";
-import type { JobItem, JobPosting, RankingResult, RankRow, Task } from "./api-types";
+import type { Check, DecisionRequest, JobItem, JobPosting, Needs, Screened } from "./api-types";
 import { useWords } from "./i18n";
+import { JobForm } from "./JobForm";
+import { HideNames, usePeople, Who } from "./people";
 import { useOpenResume } from "./ResumeDrawer";
 import { Failed } from "./Resumes";
 import { address, type Route } from "./route";
-import { problemText, useTask } from "./task";
-import { DeskSide, EmptyDesk, isWide, Opening, Sheet, showDesk, Split, Writing } from "./ui";
+import { problemText } from "./task";
+import { DeskSide, EmptyDesk, isWide, More, Opening, Sheet, Split, Writing } from "./ui";
 
-export function Match({ route: { item, task } }: { route: Route }) {
-  return item ? <OneJob key={item} id={item} taskId={task} /> : <AllJobs />;
+export function Match({ route: { item } }: { route: Route }) {
+  return item === "new" ? <NewJob /> : item ? <OneJob key={item} id={item} /> : <AllJobs />;
 }
 
 function AllJobs() {
@@ -23,15 +25,17 @@ function AllJobs() {
   return (
     <Split label={t.nav.match} desk={<DeskSide label={t.nav.match}><EmptyDesk>{t.match.emptyDesk}</EmptyDesk></DeskSide>}>
       <Opening title={t.match.title} text={t.match.text}>
-        <div className="mt-8 min-h-80">
+        <a href={address("match", "new")} className="press-main mt-8">{t.match.newJob}</a>
+        <div className="mt-6 min-h-80">
           {jobs === null && <Writing />}
           {jobs === "failed" && <Failed onRetry={load} />}
           {Array.isArray(jobs) && (
             <ul className="divide-y divide-line">
               {jobs.map((x) => (
                 <li key={x.id}>
-                  <a href={address("match", x.id)} className="flex items-baseline justify-between gap-4 py-3 transition-colors duration-200 hover:text-pen">
-                    <span lang="en" className="text-lead font-medium">{x.title}</span><span className="text-small text-soft">{x.id}</span>
+                  <a href={address("match", x.id)} className="flex flex-wrap items-baseline justify-between gap-x-4 py-3 transition-colors duration-200 hover:text-pen">
+                    <span className="text-lead font-medium">{x.title}</span>
+                    <span className="text-small text-soft">{x.shortlisted > 0 && `${t.match.shortlisted(x.shortlisted)} · `}{x.id}</span>
                   </a>
                 </li>
               ))}
@@ -43,19 +47,32 @@ function AllJobs() {
   );
 }
 
+function NewJob() {
+  const { t } = useWords();
+  return (
+    <Split short label={t.match.newJob} desk={<DeskSide label={t.nav.match}><EmptyDesk>{t.match.newJobDesk}</EmptyDesk></DeskSide>}>
+      <a href={address("match")} className="press-text self-start py-2 text-small">{t.match.all}</a>
+      <h1 className="mb-6 mt-6 text-title font-semibold">{t.match.newJob}</h1>
+      <JobForm onDone={(job) => (location.hash = address("match", job.id))} onCancel={() => (location.hash = address("match"))} />
+    </Split>
+  );
+}
+
 // ---- one job ----
 
 const bold = (text: string): ReactNode[] =>
   text.split(/(\*\*[^*\n]+\*\*)/).map((x, i) => (x.startsWith("**") && x.length > 4 ? <strong key={i} className="font-semibold">{x.slice(2, -2)}</strong> : x));
 
-/** The posting's own small part of Markdown: headings, lists, bold. Its first heading is the page's title. */
+/** The posting's own small part of Markdown: headings, lists, bold. Its first heading is the page's title.
+ *  A pasted posting is not Markdown: its lines stay as they are. */
 function Posting({ text }: { text: string }) {
+  if (!/^# /.test(text.trim())) return <p className="whitespace-pre-wrap break-words">{text.trim()}</p>;
   const blocks = text.trim().split(/\n\s*\n/);
   return (
     <div lang="en" className="space-y-4">
       {blocks.map((block, i) => {
         if (block.startsWith("# ")) return null;
-        if (block.startsWith("#")) return <h2 key={i} className="pt-4 text-lead font-semibold">{block.replace(/^#+ /, "")}</h2>;
+        if (block.startsWith("#")) return <h3 key={i} className="pt-4 text-lead font-semibold">{block.replace(/^#+ /, "")}</h3>;
         if (block.startsWith("- ")) {
           return (
             <ul key={i} className="list-disc space-y-1 pl-5 marker:text-soft">
@@ -69,148 +86,198 @@ function Posting({ text }: { text: string }) {
   );
 }
 
-function OneJob({ id, taskId }: { id: string; taskId: number | null }) {
+function NeedsList({ needs }: { needs: Needs }) {
+  const { t } = useWords();
+  const w = t.match;
+  const rows: [string, ReactNode][] = [
+    [w.required, needs.required.length ? needs.required.join(", ") : null],
+    [w.preferred, needs.preferred.length ? needs.preferred.join(", ") : null],
+    [w.years, w.yearRange(needs.min_years, needs.max_years)],
+    [w.degree, needs.min_degree ? w.degreeUp(t.resumes.degrees[needs.min_degree]) : null],
+    [w.fields, needs.fields.length ? <>{needs.fields.join(", ")} <span className="text-soft">({w.fieldsNote})</span></> : null],
+  ];
+  const stated = rows.filter(([, x]) => x);
+  if (!stated.length) return <p className="mt-3 text-soft">{w.noNeeds}</p>;
+  return (
+    <dl className="mt-3 space-y-3">
+      {stated.map(([name, value]) => <div key={name}><dt className="text-small text-soft">{name}</dt><dd>{value}</dd></div>)}
+    </dl>
+  );
+}
+
+function OneJob({ id }: { id: string }) {
   const { t } = useWords();
   const [job, setJob] = useState<JobPosting | "missing" | "failed" | null>(null);
-  const [last, setLast] = useState<Task | "failed" | null | undefined>(undefined);     // null: never ranked
-  const [top, setTop] = useState(10);
-  const [problem, setProblem] = useState<string | null>(null);
-  const { task, busy } = useTask(taskId);
+  const [people, setPeople] = useState<Screened[] | "failed" | null>(null);
+  const [editing, setEditing] = useState(false);
 
-  const loadJob = () => void api.job(id).then(setJob, (e) => setJob(e instanceof ApiError && [404, 422].includes(e.status) ? "missing" : "failed"));
-  const loadLast = () => void api.lastRanking(id).then(setLast, () => setLast("failed"));
-  useEffect(loadJob, [id]);
-  useEffect(loadLast, [id]);
+  const loadJob = useCallback(() => void api.job(id).then(setJob, (e) => setJob(e instanceof ApiError && [404, 422].includes(e.status) ? "missing" : "failed")), [id]);
+  const loadPeople = useCallback(() => {
+    setPeople(null);
+    api.candidates(id).then(setPeople, () => setPeople("failed"));
+  }, [id]);
+  useEffect(loadJob, [loadJob]);
+  useEffect(loadPeople, [loadPeople]);
 
-  const mine = task?.kind === "ranking" ? task : null;
-  const result = [mine, last].map((x) => (x && x !== "failed" && x.status === "done" ? (x.result as RankingResult) : null)).find((x) => x?.job === id) ?? null;
-
-  const rank = async () => {
-    setProblem(null);
-    try {
-      location.hash = address("match", id, (await api.rank(id, top)).task);
-      if (!isWide()) showDesk();
-    } catch (e) {
-      setProblem(problemText(e, t));
-    }
-  };
   const posting = job && typeof job === "object" ? job : null;
   return (
-    <Split label={t.nav.match} desk={
-      <DeskSide label={t.nav.match}>
-        {busy ? <Reading task={mine} />
-          : mine?.status === "failed" ? <Failed text={t.taskFailed} onRetry={rank} />
-          : result ? <Ranking result={result} />
-          : last === "failed" ? <Failed onRetry={loadLast} />
-          : last === null && posting ? <EmptyDesk>{t.match.notYet}</EmptyDesk>
-          : null}
+    <Split short label={t.nav.match} desk={
+      <DeskSide label={t.match.candidates}>
+        {job === "missing" || job === "failed" ? null
+          : people === null ? <Sheet><Writing widths={[60, 90, 75]} /></Sheet>
+          : people === "failed" ? <Failed onRetry={loadPeople} />
+          : people.length ? <Candidates job={id} maxYears={posting?.needs.max_years ?? null} people={people} setPeople={setPeople} />
+          : <EmptyDesk>{t.resumes.empty}</EmptyDesk>}
       </DeskSide>
     }>
       <a href={address("match")} className="press-text self-start py-2 text-small">{t.match.all}</a>
       {job === null && <Writing widths={[60, 90, 75]} />}
       {job === "missing" && <p role="alert" className="mt-6 text-no">{t.match.missing(id)}</p>}
       {job === "failed" && <Failed onRetry={loadJob} />}
-      {posting && (
+      {posting && editing && (
         <>
-          <h1 lang="en" className="mt-6 text-balance text-hero font-semibold tracking-tight">{posting.title}</h1>
-          <div className="mb-8 mt-6 flex flex-wrap items-center gap-4">
-            <label className="flex items-center gap-3">
-              <span className="text-soft">{t.match.howMany}</span>
-              <select value={top} disabled={busy} onChange={(e) => setTop(Number(e.target.value))}
-                className="min-h-12 rounded-full border border-line bg-paper px-4 transition-colors duration-200 focus:border-pen">
-                {[5, 10, 20].map((n) => <option key={n} value={n}>{t.match.people(n)}</option>)}
-              </select>
-            </label>
-            <button type="button" className="press-main" disabled={busy} onClick={rank}>{result ? t.match.rankAgain : t.match.rank}</button>
-          </div>
-          {problem && <p role="alert" className="mb-6 text-no">{problem}</p>}
-          <Posting text={posting.text} />
+          <h1 className="mb-6 mt-6 text-title font-semibold">{t.match.editJob}</h1>
+          <JobForm job={posting} onCancel={() => setEditing(false)} onDone={(x) => { setJob(x); setEditing(false); loadPeople(); }} />
+        </>
+      )}
+      {posting && !editing && (
+        <>
+          <h1 className="mt-4 text-balance text-title font-semibold tracking-tight lg:text-hero">{posting.title}</h1>
+          {/* Folded on a narrow screen: the candidates come below. */}
+          <details className="mt-4" open={isWide()}>
+            <summary className="w-fit cursor-pointer rounded-sm py-1 text-lead font-semibold">{t.match.needs}</summary>
+            <NeedsList needs={posting.needs} />
+          </details>
+          <button type="button" className="press-text mt-2 self-start py-2" onClick={() => setEditing(true)}>{t.match.editJob}</button>
+          <details className="mt-4 border-t border-line pt-4" open={isWide()}>
+            <summary className="press-text w-fit cursor-pointer py-1">{t.match.posting}</summary>
+            <div className="mt-3"><Posting text={posting.text} /></div>
+          </details>
         </>
       )}
     </Split>
   );
 }
 
-function Reading({ task }: { task: Task | null }) {
-  const { t } = useWords();
-  const { done, total } = task?.progress ?? { done: 0, total: 0 };
-  return (
-    <Sheet>
-      <p role="status" className="text-lead font-medium">
-        {task?.status === "queued" ? t.queued(task.ahead) : total ? t.match.reading(done, total) : t.queued(0)}
-      </p>
-      <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden="true">
-        <div className="h-full origin-left rounded-full bg-pen transition-transform duration-400 ease-settle" style={{ transform: `scaleX(${total ? done / total : 0})` }} />
-      </div>
-      <div className="pt-4"><Writing widths={[90, 75, 82, 60]} /></div>
-    </Sheet>
-  );
-}
+// ---- everyone against the requirements ----
 
-function Ranking({ result }: { result: RankingResult }) {
+const STATUSES = ["shortlist", "hold", "rejected"] as const;
+const FILTERS = ["all", "applied", ...STATUSES, "open"] as const;
+type Filter = (typeof FILTERS)[number];
+
+const passes = (x: Screened, f: Filter) =>
+  f === "all" || (f === "applied" ? x.applied : f === "open" ? x.status === null : x.status === f);
+
+function Candidates({ job, maxYears, people, setPeople }: { job: string; maxYears: number | null; people: Screened[]; setPeople: (f: (old: Screened[] | "failed" | null) => Screened[] | "failed" | null) => void }) {
   const { t } = useWords();
-  const n = result.rows.length;
+  const { reload, hideNames } = usePeople();
+  const w = t.match;
+  const [filter, setFilter] = useState<Filter>("all");
+  const [words, setWords] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const wanted = words.trim().toLowerCase();
+  const shown = people.filter((x) => passes(x, filter) && `${x.resume} ${hideNames ? "" : (x.name ?? "")} ${x.title ?? ""}`.toLowerCase().includes(wanted));
+
+  // Shown at once, taken back if it could not be stored.
+  const decide = async (person: Screened, decision: DecisionRequest) => {
+    const put = (d: DecisionRequest) => setPeople((old) => (Array.isArray(old) ? old.map((x) => (x.resume === person.resume ? { ...x, ...d } : x)) : old));
+    setProblem(null);
+    put(decision);
+    try {
+      await api.decide(job, person.resume, decision);
+      reload();
+    } catch (e) {
+      put({ applied: person.applied, status: person.status });
+      setProblem(problemText(e, t));
+    }
+  };
   return (
     <>
-      <h2 className="text-title font-semibold" role="status">{t.match.result(n)}</h2>
-      <p className="mt-1 text-small text-soft">{t.match.how(n + result.failed.length, result.considered)}</p>
-      {/* Measured in step 6.5: experiments/07-system/README.md. The cache hides it, so the page has to say it. */}
-      {n > 1 && <p className="mt-5 max-w-prose font-medium">{t.match.close}</p>}
-      <div className="mt-5"><Sheet>
-        <ol className="-my-6 divide-y divide-line">{result.rows.map((row, i) => <Row key={row.resume} row={row} place={i + 1} />)}</ol>
-      </Sheet></div>
-      {result.failed.length > 0 && <p className="mt-5 text-small text-no">{t.match.failed(result.failed.map((x) => x.resume).join(", "))}</p>}
-      <p className="mt-5 text-small text-soft">{t.match.advice}</p>
+      <h2 className="text-title font-semibold">{w.everyone(people.length)}</h2>
+      <p className="mt-1">{w.how}</p>
+      <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label={w.filter}>
+        {FILTERS.map((f) => (
+          <button key={f} type="button" aria-pressed={f === filter} onClick={() => setFilter(f)}
+            className={`min-h-10 rounded-full border px-4 text-small transition-colors duration-200 ${f === filter ? "border-ink bg-ink text-paper" : "border-line bg-paper hover:border-soft"}`}>
+            {w.filters[f]} <span className="tabular-nums">{people.filter((x) => passes(x, f)).length}</span>
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <input type="search" value={words} onChange={(e) => setWords(e.target.value)} aria-label={t.people.find} placeholder={t.people.find} className="field w-full sm:w-72" />
+        <HideNames />
+      </div>
+      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-small text-soft">
+        {(["met", "listed", "learning", "missing", "unknown"] as const).map((x) => <span key={x}><span aria-hidden="true" className="mr-1 font-semibold">{SIGNS[x]}</span>{w.states[x]}</span>)}
+      </p>
+      {problem && <p role="alert" className="mt-4 text-no">{problem}</p>}
+      {!shown.length ? <p className="py-10 text-soft">{filter === "all" || wanted ? t.resumes.none : w.nobodyHere}</p> : (
+        <More items={shown} of={`${filter} ${wanted}`}>
+          {(part) => <div className="mt-4"><Sheet><ol className="-my-6 divide-y divide-line">{part.map((x) => <Row key={x.resume} person={x} maxYears={maxYears} onDecide={(d) => decide(x, d)} />)}</ol></Sheet></div>}
+        </More>
+      )}
     </>
   );
 }
 
-const MOST = 4;
+const SIGNS: Record<Check["state"], string> = { met: "✓", listed: "○", learning: "…", missing: "✕", unknown: "?" };
+const LOOKS: Record<Check["state"], string> = {
+  met: "border-line text-ink", listed: "border-dashed border-soft text-ink", learning: "border-dashed border-soft text-soft",
+  missing: "border-transparent bg-desk text-soft", unknown: "border-transparent bg-desk text-soft",
+};
 
-function Row({ row, place }: { row: RankRow; place: number }) {
+function Requirement({ check, onShow }: { check: Check; onShow: (lines: number[]) => void }) {
   const { t } = useWords();
+  const w = t.match;
+  const name = check.kind === "skill" ? <span lang="en">{check.name}</span>
+    : check.kind === "years" ? w.worked(check.value)
+    : check.value ? t.resumes.degrees[check.value as keyof typeof t.resumes.degrees] : w.degree;
+  return (
+    <button type="button" disabled={!check.lines.length} onClick={() => onShow(check.lines)} title={w.states[check.state]}
+      className={`min-h-8 rounded-full border px-3 py-0.5 text-left text-small transition-colors duration-200 enabled:hover:border-pen enabled:hover:text-pen ${LOOKS[check.state]}`}>
+      <span aria-hidden="true" className="mr-1 font-semibold">{SIGNS[check.state]}</span>{name}<span className="sr-only"> {w.states[check.state]}</span>
+    </button>
+  );
+}
+
+function Row({ person, maxYears, onDecide }: { person: Screened; maxYears: number | null; onDecide: (d: DecisionRequest) => void }) {
+  const { t } = useWords();
+  const w = t.match;
   const open = useOpenResume();
-  const criteria = Object.keys(t.match.criteria);
-  // "skills 4: The resume lists … (L8, L13)"
-  const reasons = Object.fromEntries(row.reasons.map((x) => {
-    const [, name, text, lines] = x.match(/^(\w+) \d+: (.*) \(((?:L\d+(?:, )?)+)\)$/s) ?? [];
-    return [name ?? x, { text: text ?? x, lines: (lines?.match(/\d+/g) ?? []).map(Number) }];
-  }));
+  const must = person.checks.filter((x) => x.required);
+  const nice = person.checks.filter((x) => !x.required);
+  const met = must.filter((x) => x.state === "met" || x.state === "listed").length;
+  const list = (checks: Check[]) => (
+    <ul className="mt-1 flex flex-wrap gap-1.5">
+      {checks.map((x) => <li key={x.kind + x.name}><Requirement check={x} onShow={(lines) => open({ resume: person.resume, lines })} /></li>)}
+    </ul>
+  );
   return (
     <li className="py-6">
-      <div className="flex items-baseline gap-4">
-        <span className="w-6 text-soft tabular-nums">{place}</span>
-        <button type="button" className="press-text text-lead" onClick={() => open({ resume: row.resume })}>{row.resume}</button>
-        <span className="ml-auto text-lead font-semibold tabular-nums">{t.match.points(criteria.reduce((sum, x) => sum + (row.points[x] ?? 0), 0))}</span>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <h3><button type="button" className="press-text text-left text-lead" onClick={() => open({ resume: person.resume })}><Who id={person.resume} /></button></h3>
+        {must.length > 0 && <p className="font-semibold tabular-nums">{w.meets(met, must.length)}</p>}
       </div>
-      <dl className="mt-3 grid grid-cols-3 gap-4 sm:pl-10">
-        {criteria.map((x) => (
-          <div key={x}>
-            <dt className="text-small text-soft">{t.match.criteria[x]}</dt>
-            <dd className="mt-1.5 flex gap-1">
-              <span className="sr-only">{row.points[x] ?? 0} / {MOST}</span>
-              {Array.from({ length: MOST }, (_, i) => <span key={i} aria-hidden="true" className={`h-1.5 flex-1 rounded-full ${i < (row.points[x] ?? 0) ? "bg-ink" : "bg-line"}`} />)}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <details className="mt-3 sm:pl-10">
-        <summary className="press-text w-fit cursor-pointer list-none py-1 text-small">{t.match.why}</summary>
-        <ul className="mt-2 space-y-3">
-          {criteria.map((x) => {
-            const why = reasons[x];
-            return (
-              <li key={x}>
-                <span className="font-medium">{t.match.criteria[x]}</span>{" "}
-                {why ? <span lang="en">{why.text}</span> : <span className="text-soft">{t.match.noEvidence}</span>}
-                {why && why.lines.length > 0 && (
-                  <button type="button" className="press-text ml-2 text-small" onClick={() => open({ resume: row.resume, lines: why.lines })}>{t.lines(why.lines)}</button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </details>
+      <p className="text-small text-soft">
+        {person.title ? <span lang="en">{person.title}</span> : t.people.noTitle}
+        {person.years !== null && ` · ${t.people.years(person.years)}`}
+        {person.years !== null && maxYears !== null && person.years > maxYears && ` (${w.overMax})`}
+        {person.applied && <span className="font-medium text-ink"> · {w.applied}</span>}
+      </p>
+      {must.length > 0 && <div className="mt-3"><h4 className="text-small text-soft">{w.required}</h4>{list(must)}</div>}
+      {nice.length > 0 && <div className="mt-3"><h4 className="text-small text-soft">{w.preferred}</h4>{list(nice)}</div>}
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={w.decision}>
+        {STATUSES.map((x) => {
+          const on = person.status === x;
+          return (
+            <button key={x} type="button" aria-pressed={on} onClick={() => onDecide({ applied: person.applied, status: on ? null : x })}
+              className={`min-h-10 rounded-full border px-4 text-small font-medium transition-colors duration-200 ${on ? `border-transparent text-paper ${x === "shortlist" ? "bg-done" : x === "hold" ? "bg-ink" : "bg-no"}` : "border-line hover:bg-desk"}`}>
+              {w.statuses[x]}
+            </button>
+          );
+        })}
+      </div>
     </li>
   );
 }

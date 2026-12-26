@@ -1,14 +1,16 @@
 """Step 6.2 — do F1 to F4 give the same through the API as when the library is called directly?
 
-    .venv/Scripts/python.exe -I -B -X utf8 experiments/07-system/run_parity.py
+    .venv/Scripts/python.exe -I -B -X utf8 experiments/07-system/run_parity.py [F3 F4 …]
 
-Needs PostgreSQL (docker compose up -d db) and Ollama. Works in a database of its own, dropped at
+With names, only those features run and nothing is written to output/. Needs PostgreSQL (docker compose up -d db) and Ollama. Works in a database of its own, dropped at
 the end. Dev data only, all synthetic; the models' answers come from cache/ where they exist.
 
   F1  the 6 dev resumes of Phase 2, uploaded as files       whole profile, every value and line
   F2  the synthetic pairs of Phase 3 (graded, smoke, 24 counterfactuals x 6 jobs)
                                                             score, points, reasons; and the bias check
   F3  the 144 dev questions of Phase 4, k = 10              resumes and quotes, in order
+      Since step 6.7 a question that only names skills never reaches the model (run_find.py measures
+      those); they are counted here as "by_words", and the model still has to agree on all the others.
   F4  the 10 dev scenarios of Phase 5                       every message, tool call, proposal and action
 Target, fixed in the plan (§5) before running: 100% the same.
 
@@ -44,6 +46,7 @@ from hiresense.api.engine import AGENT_STEPS, TOOL_MODEL, measured_models  # noq
 from hiresense.api.routes import Service  # noqa: E402
 from hiresense.db import database_url, migrate, open_pool  # noqa: E402
 from hiresense.evaluate import load_generator_keys  # noqa: E402
+from hiresense.find import ask  # noqa: E402
 from hiresense.judge import judge, private_view  # noqa: E402
 from hiresense.llm import read_resume  # noqa: E402
 from hiresense.pdf_text import extract  # noqa: E402
@@ -87,8 +90,13 @@ def f3(api: Api, models, ids: list[str]) -> dict:
     raw, pool = files_pool(ids, models)
     lines = {rid: private_view(r).original for rid, r in raw.items()}
     questions = [q for q in read_jsonl() if q.split == "dev"]
-    out = {"questions": len(questions), "same": 0, "different": []}
+    out = {"questions": len(questions), "same": 0, "by_words": 0, "different": []}
     for q in questions:
+        if ask(q.text, TAXONOMY).complete:
+            t = api.run("/ask", {"question": q.text})
+            assert t["result"]["method"] == "words"
+            out["by_words"] += 1
+            continue
         top = [pool.chunks[c] for c in pool.retriever.search(q.text, pool.k)]
         a, ctx = answer(models.readers.answer, q.qid, q.text, top, pool.resumes)
         want = (list(ctx.order), [(r, [(lines[r][n], t) for n, t in a.quotes[r]]) for r in a.resumes])
@@ -194,7 +202,7 @@ def f2(api: Api, models, db) -> dict:
 
 
 def main() -> int:
-    t0 = time.time()
+    t0, only = time.time(), sys.argv[1:]
     server = database_url()
     name = f"hiresense_parity_{os.getpid()}"
     url = conninfo.make_conninfo(server, dbname=name)
@@ -218,6 +226,7 @@ def main() -> int:
                          ("F4", lambda: (add_resume(db, "R-151", pdf_path("R-151"), "synthetic", models.embedder),
                                          f4(api, models, pool_ids("dev"), db))[1]),
                          ("F1", lambda: f1(api, models)), ("F2", lambda: f2(api, models, db))]
+                steps = [x for x in steps if x[0] in only] if only else steps
                 for feature, step in steps:
                     t = time.time()
                     report[feature] = step()
@@ -229,9 +238,11 @@ def main() -> int:
         finally:
             admin.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
     totals = {"F1": "resumes", "F2": "pairs", "F3": "questions", "F4": "scenarios"}
-    report["passed"] = (all(report[f]["same"] == report[f][n] for f, n in totals.items())
-                        and report["F2"]["bias_same_score"] == report["F2"]["bias_pairs"] and not report["F4"]["audit_problems"])
-    (HERE / "output" / "parity-dev.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    report["passed"] = (all(report[f]["same"] + report[f].get("by_words", 0) == report[f][n] for f, n in totals.items() if f in report)
+                        and ("F2" not in report or report["F2"]["bias_same_score"] == report["F2"]["bias_pairs"])
+                        and ("F4" not in report or not report["F4"]["audit_problems"]))
+    if not only:
+        (HERE / "output" / "parity-dev.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     print({k: v for k, v in report.items() if k.startswith(("model", "passed"))}, f"{time.time() - t0:.0f}s")
     return 0 if report["passed"] else 1
 

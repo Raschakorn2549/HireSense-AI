@@ -3,6 +3,7 @@
     F1 profile   Phase 2: qwen3.5:4b reads jobs and degrees (prompt-v4), rules read skills
     F2 ranking   Phase 3: TF-IDF picks the top k, qwen3.5:4b (judge-v1) scores and orders them
     F3 ask       Phase 4: section chunks, BM25 + bge-m3 (RRF), k = 10, qwen3.5:4b (answer-v3)
+                 (questions that only name skills never get here: hiresense.find answers them)
     F4 message   Phase 5: granite4.2:3b with agent-v3 on graph-v2, 12 steps per message
 
 Line numbers in results are the PDF's, as HR sees them. The agent's own texts use the numbers
@@ -22,8 +23,10 @@ from psycopg_pool import ConnectionPool
 from hiresense.agent import Agent, Policy
 from hiresense.agent_tools import PROFILE_PROMPT, Pool, Readers, make_tools
 from hiresense.answer import answer
+from hiresense.api.people import People
 from hiresense.api.tasks import Handler, Job, Queue, TaskFailed
 from hiresense.embed import Embedder
+from hiresense.find import ask as read_question
 from hiresense.judge import JudgeError, judge, private_view
 from hiresense.llm import read_resume
 from hiresense.match import TfidfMatcher, fit, resume_doc
@@ -69,6 +72,7 @@ class Engine:
 
     def __init__(self, db: ConnectionPool, queue: Queue, models: Callable[[], Models]):
         self.db, self.queue, self._make_models = db, queue, models
+        self.people = People(db)
         self._models: Models | None = None
         self._loaded: tuple[str, Pool, dict[str, dict[int, int]], Agent] | None = None
         self.handlers: dict[str, Handler] = {
@@ -150,7 +154,11 @@ class Engine:
         question = job.payload["question"]
         passages = [pool.chunks[c] for c in pool.retriever.search(question, pool.k)]
         found, context = answer(pool.readers.answer, "ask", question, passages, pool.resumes)
-        return {"question": question, "searched": list(context.order),
+        # The model read ten passages. Everyone who names the skill is listed beside its answer.
+        asked = read_question(question, load_taxonomy()[1])
+        read, mentions = self.people.find(asked) if asked.terms else (len(pool.resumes), [])
+        return {"question": question, "method": "model", "terms": [t.name for t in asked.terms], "any_of": asked.any_of,
+                "at_work": asked.at_work, "pool": read, "mentions": mentions, "searched": list(context.order),
                 "answers": [{"resume": rid, "quotes": [{"line": lines[rid][n], "quote": q} for n, q in found.quotes[rid]]}
                             for rid in found.resumes]}
 

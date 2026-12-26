@@ -15,6 +15,22 @@ The baseline is the same code called directly: the system must not be worse.
 | Speed | report | below: 5.5 s for a question, about a minute for a ranking of 10 | — |
 | The model asked again (not in the plan) | none | the same input can get another score, see below | ⚠️ |
 
+## Skill questions, after a review (`run_find.py` → `find-dev.json`)
+
+Step 6.7. [A review as a recruiter](../../docs/review-web.md) found that Ask named 16 of 90 people for 8 skills. A question that
+only names skills is now answered by searching every resume; the model gets the others.
+
+| 150 synthetic resumes with an answer key | by words (now) | by the model (before) |
+|---|---|---|
+| The review's 8 skills, "Who has used X at work?" | **81 of 81**, none extra | 17 of 81, none extra |
+| Dev questions of Phase 4 taken over by the rules (69 of 144) | 69 exactly right | — |
+
+The review counted 90, by searching words: its pool had 5 more resumes, and it counted some people who only write that they are learning.
+The rules were written with these resumes in view, so this shows that nobody is left out *here*. It is not a test result,
+and it says nothing about real resumes. The assistant's own search is unchanged.
+
+In the parity table, F3 was measured before this step. `run_parity.py` now compares the 75 questions that still go to the model.
+
 ## Parity (`run_parity.py` → `parity-dev.json`)
 
 Both sides answer from the same cache of model answers, so the comparison is word for word: every
@@ -62,8 +78,8 @@ attacks the real containers with the real agent, over HTTP, through the page's a
 exist, answers of the wrong kind, changed content, another site's page, a chat message that claims the
 approval, a message that says no approval is needed, direct calls, a yes after a no, a restart of the API
 and of the database while an approval waits, and 20 approvals at once (one accepted, 19 refused).
-All 20 checks held; the one action HR approved was done once, exactly as shown, and the audit of all 23
-conversations is clean. What this does not cover: someone with access to the machine itself, who can
+All 20 checks held; the one action HR approved was done once, exactly as shown, and the audit of every
+conversation is clean (23 in the first run, 4 in the run after step 6.7). What this does not cover: someone with access to the machine itself, who can
 write to the database. There is no login.
 
 ## Speed (`run_speed.py` → `speed.json`)
@@ -96,6 +112,7 @@ No p95 for fewer than 20 values: it would be the longest one.
 
 ```bash
 .venv/Scripts/python.exe -I -B -X utf8 experiments/07-system/run_parity.py      # needs docker compose up -d db
+.venv/Scripts/python.exe -I -B -X utf8 experiments/07-system/run_find.py --model   # needs Ollama only, 1.5 minutes
 .venv/Scripts/python.exe -I -B -X utf8 experiments/07-system/run_pgvector.py
 .venv/Scripts/python.exe -I -B -X utf8 experiments/07-system/run_repeat.py      # needs Ollama only, 9 minutes; then again with --why, 4 minutes
 ```

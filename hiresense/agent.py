@@ -411,14 +411,38 @@ class Agent:
                 raise OtherActions("the actions waiting for approval are not the ones answered")
             return self._decide(thread, approvals)
 
+    def edit_email(self, thread: str, action: str, subject: str, body: str) -> None:
+        """HR rewrites a letter that waits for approval (step 6.7). Nothing is approved by this: the
+        new text waits like the old one did, with its own hash. It also gets a new id, so a page
+        that still shows the old text cannot approve the new one. Never runs the LLM."""
+        with self._lock(thread):
+            self._finish_approved(thread)
+            snap = self.graph.get_state(self._config(thread))
+            if not any(t.interrupts for t in snap.tasks):
+                raise NothingWaiting("nothing is waiting for approval in this conversation")
+            pending = copy.deepcopy(snap.values.get("pending", []))
+            old = next((a for a in pending if a["id"] == action and a["kind"] == "send_email"), None)
+            if old is None:
+                raise OtherActions("this letter is not waiting for approval")
+            number = snap.values["next_action"]
+            args = {**old["args"], "subject": subject, "body": body}
+            new = {**old, "id": f"a{number}", "args": args, "hash": action_hash(old["kind"], args)}
+            self.graph.update_state(self._config(thread), {
+                "pending": [new if a is old else a for a in pending], "next_action": number + 1,
+                "events": [_event("edit", action=old["id"], becomes=new["id"], hash=new["hash"])]}, as_node="agent")
+            self._run(thread, None)                      # back to the approval, which asks with the new text
+
     def finish_approved(self, thread: str) -> None:
         """Does what HR approved if the program died between the approval and the action."""
         with self._lock(thread):
             self._finish_approved(thread)
 
     def _finish_approved(self, thread: str) -> None:
-        if self.graph.get_state(self._config(thread)).next == ("executor",):
+        snap = self.graph.get_state(self._config(thread))
+        if snap.next == ("executor",):
             self._run(thread, None)
+        elif snap.next == ("approval",) and not any(t.interrupts for t in snap.tasks):
+            self._run(thread, None)                      # it died before it asked HR (edit_email): ask now
 
     def _decide(self, thread: str, approvals: dict[str, bool]) -> Turn:
         if not self.waiting(thread):

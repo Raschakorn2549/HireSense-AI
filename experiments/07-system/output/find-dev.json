@@ -1,0 +1,147 @@
+{
+  "resumes": 150,
+  "skills": {
+    "questions": 106,
+    "named_anywhere": {
+      "right": 1274,
+      "extra": 0,
+      "missed": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "in_the_work_history": {
+      "right": 790,
+      "extra": 15,
+      "missed": 3,
+      "recall": 0.996,
+      "precision": 0.981
+    }
+  },
+  "review": {
+    "skills": {
+      "docker": {
+        "used_at_work": 26,
+        "words": {
+          "right": 26,
+          "extra": 0,
+          "missed": 0
+        },
+        "model": {
+          "right": 6,
+          "extra": 0,
+          "missed": 20
+        }
+      },
+      "postgresql": {
+        "used_at_work": 14,
+        "words": {
+          "right": 14,
+          "extra": 0,
+          "missed": 0
+        },
+        "model": {
+          "right": 1,
+          "extra": 0,
+          "missed": 13
+        }
+      },
+      "power_bi": {
+        "used_at_work": 10,
+        "words": {
+          "right": 10,
+          "extra": 0,
+          "missed": 0
+        },
+        "model": {
+          "right": 0,
+          "extra": 0,
+          "missed": 10
+        }
+      },
+      "airflow": {
+        "used_at_work": 7,
+        "words": {
+          "right": 7,
+          "extra": 0,
+          "missed": 0
+        },
+        "model": {
+          "right": 3,
+          "extra": 0,
+          "missed": 4
+        }
+      },
+      "react": {
+        "used_at_work": 7,
+        "words": {
+          "right": 7,
+          "extra": 0,
+          "missed": 0
+        },
+        "model": {
+          "right": 2,
+          "extra": 0,
+          "missed": 5
+        }
+      },
+      "kubernetes": {
+        "used_at_work": 7,
+        "words": {
+          "right": 7,
+          "extra": 0,
+          "missed": 0
+        },
+        "model": {
+          "right": 2,
+          "extra": 0,
+          "missed": 5
+        }
+      },
+      "tensorflow": {
+        "used_at_work": 5,
+        "words": {
+          "right": 5,
+          "extra": 0,
+          "missed": 0
+        },
+        "model": {
+          "right": 2,
+          "extra": 0,
+          "missed": 3
+        }
+      },
+      "tableau": {
+        "used_at_work": 5,
+        "words": {
+          "right": 5,
+          "extra": 0,
+          "missed": 0
+        },
+        "model": {
+          "right": 1,
+          "extra": 0,
+          "missed": 4
+        }
+      }
+    },
+    "words": {
+      "right": 81,
+      "extra": 0,
+      "missed": 0,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "model": {
+      "right": 17,
+      "extra": 0,
+      "missed": 64,
+      "recall": 0.21,
+      "precision": 1.0
+    }
+  },
+  "dev": {
+    "questions": 144,
+    "answered_by_words": 69,
+    "exactly_right": 69
+  }
+}

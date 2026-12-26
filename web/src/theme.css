@@ -60,6 +60,11 @@
   .press-quiet { @apply press text-ink hover:bg-desk disabled:text-soft; }
   .press-text { @apply rounded-sm font-medium text-pen underline decoration-transparent underline-offset-4 transition-colors duration-200 hover:decoration-current; }
 
+  /* a place to type or choose */
+  .field { @apply min-h-12 rounded-field border border-line bg-paper px-5 py-2.5 outline-none transition-colors duration-200 placeholder:text-soft focus:border-pen; }
+  select.field { @apply appearance-none bg-no-repeat pr-12; background-position: right 1.1rem center; background-size: 1rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2356616e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E"); }
+
   /* waiting for the model: lines of a text that is being written */
   .writing { @apply h-3 rounded-full bg-line; animation: writing 1.4s ease-in-out infinite alternate; }
 

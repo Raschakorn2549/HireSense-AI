@@ -6,6 +6,7 @@ import { Assistant } from "./assistant/Assistant";
 import { useWords } from "./i18n";
 import { Match } from "./Match";
 import { ResumeDrawer } from "./ResumeDrawer";
+import { usePeople } from "./people";
 import { Resumes } from "./Resumes";
 import { address, type Page, useRoute } from "./route";
 
@@ -30,14 +31,22 @@ const PAGES = { resumes: Resumes, match: Match, ask: Ask, assistant: Assistant }
 
 function TopBar({ system, page }: { system: System; page: Page }) {
   const { t, toggle, language } = useWords();
+  const waiting = usePeople().waiting.reduce((sum, x) => sum + x.actions.length, 0);
   const ready = system !== null && system !== "down" && system.status === "ok";
   return (
     <header className="sticky top-0 z-10 flex min-h-16 flex-wrap items-center gap-x-8 border-b border-line/70 bg-paper/75 px-5 pt-2 md:pt-0 backdrop-blur-xl sm:px-8">
       <span className="text-lead font-semibold tracking-tight">HireSense</span>
       <nav className="order-last -mx-3 flex basis-full overflow-x-auto md:order-none md:mx-0 md:basis-auto">
-        {(["resumes", "match", "ask", "assistant"] as const).map((x) => (
+        {(["match", "resumes", "ask", "assistant"] as const).map((x) => (
           <a key={x} href={address(x)} aria-current={x === page ? "page" : undefined}
-            className={`whitespace-nowrap px-3 py-2 transition-colors duration-200 ${x === page ? "font-semibold" : "text-soft hover:text-ink"}`}>{t.nav[x]}</a>
+            className={`whitespace-nowrap rounded-lg px-3 py-2 transition-colors duration-200 focus-visible:-outline-offset-3 ${x === page ? "font-semibold" : "text-soft hover:text-ink"}`}>
+            {t.nav[x]}
+            {x === "assistant" && waiting > 0 && (
+              <span className="ml-1.5 inline-grid min-w-6 place-items-center rounded-full bg-pen px-1.5 text-small font-semibold text-paper">
+                <span aria-hidden="true">{waiting}</span><span className="sr-only">{t.waiting(waiting)}</span>
+              </span>
+            )}
+          </a>
         ))}
       </nav>
       <div className="ml-auto flex items-center gap-5 text-small">

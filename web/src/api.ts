@@ -1,5 +1,6 @@
 import type {
-  Accepted, Done, Health, JobItem, JobPosting, Resume, ResumeItem, Task, Thread, ThreadItem, Uploaded,
+  Accepted, DecisionRequest, Done, Edits, Health, JobItem, JobPosting, JobRequest, LetterRequest, Needs, Resume, ResumeItem,
+  ResumeResult, Screened, Task, Thread, ThreadItem, Uploaded, WaitingThread,
 } from "./api-types";
 
 export class ApiError extends Error {
@@ -9,10 +10,9 @@ export class ApiError extends Error {
 }
 
 /** `body`: a file form goes as it is, anything else as JSON. */
-async function call<T>(path: string, body?: unknown): Promise<T> {
-  const init = body === undefined ? undefined
-    : body instanceof FormData ? { method: "POST", body }
-    : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+async function call<T>(path: string, body?: unknown, method = body === undefined ? "GET" : "POST"): Promise<T> {
+  const init = body === undefined || body instanceof FormData ? { method, body }
+    : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
   let response: Response;
   try {
     response = await fetch(`/api${path}`, init);
@@ -30,15 +30,24 @@ export const api = {
   health: () => call<Health>("/health"),
   jobs: () => call<JobItem[]>("/jobs"),
   job: (id: string) => call<JobPosting>(`/jobs/${id}`),
-  lastRanking: (job: string) => call<Task | null>(`/jobs/${job}/ranking`),
-  rank: (job: string, top: number) => call<Accepted>(`/jobs/${job}/ranking`, { top }),
+  newJob: (job: JobRequest) => call<JobPosting>("/jobs", job),
+  changeJob: (id: string, job: JobRequest) => call<JobPosting>(`/jobs/${id}`, job, "PUT"),
+  readPosting: (text: string) => call<Needs>("/postings", { text }),
+  skills: () => call<string[]>("/skills"),
+  candidates: (job: string) => call<Screened[]>(`/jobs/${job}/candidates`),
+  decide: (job: string, resume: string, decision: DecisionRequest) => call<DecisionRequest>(`/jobs/${job}/candidates/${resume}`, decision, "PUT"),
   ask: (question: string) => call<Accepted>("/ask", { question }),
   resumes: () => call<ResumeItem[]>("/resumes"),
   resume: (id: string) => call<Resume>(`/resumes/${id}`),
   readProfile: (id: string) => call<Accepted>(`/resumes/${id}/profile`, {}),
-  upload: (file: File) => {
+  correct: (id: string, edits: Edits) => call<Resume>(`/resumes/${id}/edits`, edits, "PUT"),
+  undoCorrections: (id: string) => call<Resume>(`/resumes/${id}/edits`, undefined, "DELETE"),
+  remove: (id: string) => call<ResumeResult>(`/resumes/${id}`, undefined, "DELETE"),
+  pdf: (id: string) => `/api/resumes/${id}/pdf`,
+  upload: (file: File, job: string | null) => {
     const form = new FormData();
     form.append("file", file);
+    if (job) form.append("job", job);
     return call<Uploaded>("/resumes", form);
   },
   task: (id: number) => call<Task>(`/tasks/${id}`),
@@ -47,5 +56,7 @@ export const api = {
   newThread: () => call<ThreadItem>("/agent/threads", {}),
   thread: (id: string) => call<Thread>(`/agent/threads/${id}`),
   send: (id: string, text: string) => call<Accepted>(`/agent/threads/${id}/messages`, { text }),
+  waiting: () => call<WaitingThread[]>("/agent/waiting"),
+  editLetter: (id: string, action: string, letter: LetterRequest) => call<Thread>(`/agent/threads/${id}/letters/${action}`, letter, "PUT"),
   approve: (id: string, approvals: Record<string, boolean>) => call<Thread>(`/agent/threads/${id}/approvals`, { approvals }),
 };

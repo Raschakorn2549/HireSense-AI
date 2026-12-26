@@ -1,9 +1,12 @@
 import * as m from "motion/react-m";
 import { useState } from "react";
-import type { Action, Done } from "../api-types";
+import type { Action, Done, LetterRequest } from "../api-types";
 import { useWords } from "../i18n";
+import { useName, Who } from "../people";
 import { useOpenResume } from "../ResumeDrawer";
+import { address } from "../route";
 import { DeskSide, EmptyDesk } from "../ui";
+import { LetterForm } from "./LetterForm";
 
 type EmailArgs = { to: string; subject: string; body: string; based_on: string[] };
 type ShortlistArgs = { job: string; resumes: string[] };
@@ -21,10 +24,11 @@ function Content({ action }: { action: Action }) {
           {resumes.map((id, i) => (
             <li key={id} className="flex items-baseline gap-5 py-3">
               <span className="w-5 text-soft tabular-nums">{i + 1}</span>
-              <button type="button" className="press-text text-lead" onClick={() => open({ resume: id })}>{id}</button>
+              <button type="button" className="press-text text-left text-lead" onClick={() => open({ resume: id })}><Who id={id} /></button>
             </li>
           ))}
         </ol>
+        <p className="mt-4 text-small"><a className="press-text" href={address("match", job)}>{t.seeJob}</a></p>
       </>
     );
   }
@@ -32,10 +36,10 @@ function Content({ action }: { action: Action }) {
   return (
     <>
       <p className="text-soft">
-        {t.to} <button type="button" className="press-text" onClick={() => open({ resume: to })}>{to}</button>
+        {t.to} <button type="button" className="press-text" onClick={() => open({ resume: to })}><Who id={to} /></button>
       </p>
-      <h3 lang="en" className="mt-1 text-lead font-semibold">{subject}</h3>
-      <p lang="en" className="mt-6 max-w-prose whitespace-pre-line break-words">{body}</p>
+      <h3 className="mt-1 text-lead font-semibold">{subject}</h3>
+      <p className="mt-6 max-w-prose whitespace-pre-line break-words">{body}</p>
       {based_on.length > 0 && (
         <section className="mt-8">
           <h4 className="text-small text-soft">{t.evidence}</h4>
@@ -68,11 +72,18 @@ function Tick() {
   );
 }
 
-type SheetProps = { action: Action; answer?: boolean; signed: boolean; busy: boolean; onAnswer: (yes: boolean) => void; alone: boolean };
+type SheetProps = { action: Action; answer?: boolean; signed: boolean; busy: boolean; onAnswer: (yes: boolean) => void; alone: boolean; onEdit: (letter: LetterRequest) => Promise<boolean> };
 
-function Sheet({ action, answer, signed, busy, onAnswer, alone }: SheetProps) {
+function Sheet({ action, answer, signed, busy, onAnswer, alone, onEdit }: SheetProps) {
   const { t } = useWords();
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const email = action.kind === "send_email";
+  const save = async (letter: LetterRequest) => {
+    setSaving(true);
+    await onEdit(letter);             // a saved letter has a new id, so a new sheet takes this one's place
+    setSaving(false);
+  };
   // One sheet: a click is the answer. Several: a click only marks it, and says so by looking like a choice.
   const look = (yes: boolean) =>
     alone ? (yes ? "press-main" : "press-quiet")
@@ -81,12 +92,18 @@ function Sheet({ action, answer, signed, busy, onAnswer, alone }: SheetProps) {
   return (
     <m.article initial={{ opacity: 0, y: 48 }} animate={{ opacity: 1, y: 0 }}
       aria-label={email ? t.email : t.shortlist} className="rounded-sheet bg-paper px-6 pt-8 shadow-sheet sm:px-10 sm:pt-10">
+      {editing && !signed ? <div className="pb-8"><LetterForm action={action} busy={saving} onSave={save} onCancel={() => setEditing(false)} /></div> : (
+      <>
+      {/* The assistant's own letters open like this (hiresense/drafts.py); one that HR rewrote needs no warning. */}
+      {email && !signed && String(action.args.body).startsWith("Dear candidate,") && <p className="mb-5 border-b border-line pb-4">{t.checkLetter}</p>}
       <Content action={action} />
+      {email && !signed && <button type="button" className="press-text mt-5 py-2" disabled={busy} onClick={() => setEditing(true)}>{t.letter.edit}</button>}
       <div className={`-mx-6 mt-6 flex min-h-12 flex-wrap items-center justify-end gap-3 rounded-b-sheet border-t border-line bg-paper px-6 py-4 sm:-mx-10 sm:px-10 ${alone ? "sticky bottom-0 lg:-bottom-10" : ""}`}>
         {signed ? (
           <p role="status" className="flex items-center gap-3 font-medium text-pen"><Tick />{t.signed}</p>
         ) : (
           <>
+            <p className="basis-full text-small">{email ? t.outboxNote : t.shortlistNote}</p>
             <button type="button" disabled={busy} aria-pressed={alone ? undefined : answer === false}
               className={look(false)} onClick={() => onAnswer(false)}>{email ? t.rejectEmail : t.rejectList}</button>
             <button type="button" disabled={busy} aria-pressed={alone ? undefined : answer === true}
@@ -94,12 +111,15 @@ function Sheet({ action, answer, signed, busy, onAnswer, alone }: SheetProps) {
           </>
         )}
       </div>
+      </>
+      )}
     </m.article>
   );
 }
 
 function Outbox({ items }: { items: Done[] }) {
   const { t, language } = useWords();
+  const name = useName();
   const time = new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
   if (!items.length) {
     return <EmptyDesk>{t.outboxEmpty}</EmptyDesk>;
@@ -114,7 +134,7 @@ function Outbox({ items }: { items: Done[] }) {
             <details className="group">
               <summary className="flex cursor-pointer list-none items-baseline justify-between gap-4 rounded-sm py-4">
                 <span className="font-medium group-hover:text-pen">
-                  {item.kind === "send_email" ? t.emailTo(String(item.args.to)) : t.shortlistFor(String(item.args.job))}
+                  {item.kind === "send_email" ? t.emailTo(name(String(item.args.to)) ?? String(item.args.to)) : t.shortlistFor(String(item.args.job))}
                 </span>
                 <time dateTime={item.done_at} className="whitespace-nowrap text-small text-soft">{time.format(new Date(item.done_at))}</time>
               </summary>
@@ -132,10 +152,11 @@ type DeskProps = {
   outbox: Done[];
   problem: string | null;
   onApprove: (answers: Record<string, boolean>) => Promise<boolean>;
+  onEdit: (action: string, letter: LetterRequest) => Promise<boolean>;
 };
 
 /** The right side: what waits for HR's signature, or else what was signed before. */
-export function Desk({ pending, outbox, problem, onApprove }: DeskProps) {
+export function Desk({ pending, outbox, problem, onApprove, onEdit }: DeskProps) {
   const { t } = useWords();
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState(false);
@@ -146,7 +167,8 @@ export function Desk({ pending, outbox, problem, onApprove }: DeskProps) {
   const send = async (all: Record<string, boolean>) => {
     setBusy(true);
     const approved = pending.filter((a) => all[a.id]);
-    if (await onApprove(all)) {
+    // Only what is on the page now: a letter that was edited after its answer has another id.
+    if (await onApprove(Object.fromEntries(pending.map((x) => [x.id, all[x.id]])))) {
       setSigned(approved);
       setTimeout(() => setSigned([]), 1300);
     }
@@ -170,7 +192,7 @@ export function Desk({ pending, outbox, problem, onApprove }: DeskProps) {
       {sheets.length > 0 ? (
         <div className="space-y-6">
           {sheets.map((a) => (
-            <Sheet key={a.id} action={a} alone={alone} busy={busy} signed={!pending.length} answer={answers[a.id]}
+            <Sheet key={a.id} action={a} alone={alone} busy={busy} signed={!pending.length} answer={answers[a.id]} onEdit={(letter) => onEdit(a.id, letter)}
               onAnswer={(yes) => (alone ? send({ [a.id]: yes }) : setAnswers((old) => ({ ...old, [a.id]: yes })))} />
           ))}
           {pending.length > 1 && (

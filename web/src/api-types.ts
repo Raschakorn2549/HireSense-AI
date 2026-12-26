@@ -20,6 +20,12 @@ export type AskRequest = {
 
 export type AskResult = {
   question: string;
+  method: "words" | "model";
+  terms: string[];
+  any_of: boolean;
+  at_work: boolean;
+  pool: number;
+  mentions: Mention[];
   searched: string[];
   answers: Candidate[];
 };
@@ -29,9 +35,29 @@ export type Candidate = {
   quotes: Citation[];
 };
 
+export type Check = {
+  kind: "skill" | "years" | "degree";
+  name: string;
+  required: boolean;
+  state: "met" | "listed" | "learning" | "missing" | "unknown";
+  lines: number[];
+  value: string;
+};
+
 export type Citation = {
   line: number;
   quote: string;
+};
+
+export type Decision = {
+  job: string;
+  applied: boolean;
+  status: "shortlist" | "hold" | "rejected" | null;
+};
+
+export type DecisionRequest = {
+  applied: boolean;
+  status: "shortlist" | "hold" | "rejected" | null;
 };
 
 export type Done = {
@@ -40,6 +66,29 @@ export type Done = {
   args: Record<string, unknown>;
   thread: string;
   done_at: string;
+};
+
+export type EditedEducation = {
+  degree: "high_school" | "vocational" | "bachelor" | "master" | "phd" | null;
+  field: string | null;
+  institution: string | null;
+  end_year: number | null;
+  expected: boolean;
+  lines: number[];
+};
+
+export type EditedJob = {
+  title: string | null;
+  employer: string | null;
+  start: string | null;
+  end: string | null;
+  current: boolean;
+  lines: number[];
+};
+
+export type Edits = {
+  experience: EditedJob[];
+  education: EditedEducation[];
 };
 
 export type Education = {
@@ -86,12 +135,32 @@ export type Job = {
 export type JobItem = {
   id: string;
   title: string;
+  shortlisted: number;
 };
 
 export type JobPosting = {
   id: string;
   title: string;
+  shortlisted: number;
   text: string;
+  needs: Needs;
+};
+
+export type JobRequest = {
+  title: string;
+  text: string;
+  needs: Needs;
+};
+
+export type LetterRequest = {
+  subject: string;
+  body: string;
+};
+
+export type Mention = {
+  resume: string;
+  quotes: Citation[];
+  place: "work" | "other" | "learning";
 };
 
 export type Message = {
@@ -109,6 +178,15 @@ export type MessageResult = {
   status: "done" | "waiting";
 };
 
+export type Needs = {
+  required: string[];
+  preferred: string[];
+  min_years: number | null;
+  max_years: number | null;
+  min_degree: "high_school" | "vocational" | "bachelor" | "master" | "phd" | null;
+  fields: string[];
+};
+
 export type NotScored = {
   resume: string;
   why: string;
@@ -122,6 +200,10 @@ export type OOVSkill = {
 export type Part = {
   ok: boolean;
   detail: string;
+};
+
+export type PostingRequest = {
+  text: string;
 };
 
 export type Progress = {
@@ -150,6 +232,10 @@ export type RankingResult = {
 
 export type Resume = {
   id: string;
+  name: string | null;
+  title: string | null;
+  years: number | null;
+  decisions: Decision[];
   source: string;
   origin: "synthetic" | "upload";
   has_profile: boolean;
@@ -157,11 +243,18 @@ export type Resume = {
   lines: ResumeLine[];
   hidden: Hidden[];
   profile: Extraction | null;
+  edits: Edits | null;
+  unread: UnreadJob[];
+  thai: boolean;
   skill_names: Record<string, string>;
 };
 
 export type ResumeItem = {
   id: string;
+  name: string | null;
+  title: string | null;
+  years: number | null;
+  decisions: Decision[];
   source: string;
   origin: "synthetic" | "upload";
   has_profile: boolean;
@@ -178,6 +271,16 @@ export type ResumeLine = {
 
 export type ResumeResult = {
   resume: string;
+};
+
+export type Screened = {
+  resume: string;
+  name: string | null;
+  title: string | null;
+  years: number | null;
+  checks: Check[];
+  applied: boolean;
+  status: "shortlist" | "hold" | "rejected" | null;
 };
 
 export type Skill = {
@@ -222,7 +325,21 @@ export type ToolUse = {
   result: string;
 };
 
+export type UnreadJob = {
+  title: string | null;
+  start: string;
+  end: string | null;
+  current: boolean;
+  line: number;
+};
+
 export type Uploaded = {
   resume: string;
   task: number;
+};
+
+export type WaitingThread = {
+  thread: string;
+  title: string | null;
+  actions: Action[];
 };

@@ -1,7 +1,7 @@
 # HireSense AI
 
-An assistant for recruiters that reads resumes, ranks candidates against a job, answers questions
-about the candidate pool and drafts follow-up work. What it reads, scores and answers points to a line in the
+An assistant for recruiters that reads resumes, checks candidates against a job, answers questions
+about the candidate pool and drafts follow-up work. What it reads, checks and answers points to a line in the
 resume, and nothing is sent until a person approves it.
 
 It runs on one laptop: local language models of 3–4 billion parameters on a 6 GB graphics card, no cloud service.
@@ -18,9 +18,9 @@ and names, not adjectives. That is what the approval is for.*
 | | |
 |---|---|
 | **Reads a resume** into jobs, skills and education. Choose a value to see its line. Name, contact and other personal lines (faint) are hidden from the models that search and score. | ![A resume beside the values read from it](docs/images/resume.png) |
-| **Ranks candidates** for a job, with points and reasons that cite lines. The page says what the points are worth. | ![A ranking with reasons](docs/images/match.png) |
-| **Answers questions** about the pool. Each name comes with quotes; a quote opens the resume at that line. | ![A quote opened in its resume](docs/images/ask.png) |
-| **Does multi-step work**: searches, compares, drafts emails and shortlists, then stops and waits for approval. | ![An email that waits for approval](docs/images/approval.png) |
+| **Checks everyone against a job**: which requirements each person meets, and on which line. HR shortlists, holds or rejects. By rules, without a model. Paste your own posting. | ![Candidates beside the requirements of a job](docs/images/match.png) |
+| **Answers questions** about the pool. A question that names skills is searched in every resume; others go to a model, and the page says that people may be missing. A quote opens the resume at that line. | ![A quote opened in its resume](docs/images/ask.png) |
+| **Does multi-step work**: searches, compares, drafts emails and shortlists, then stops and waits for approval. HR can rewrite a letter first. | ![An email that waits for approval](docs/images/approval.png) |
 
 All people, employers and resumes in the pictures are invented.
 
@@ -40,6 +40,7 @@ the system are checks on synthetic development data.
 | Answer questions | F1 of the names, 103 synthetic questions | **0.69** [0.62, 0.75] | best possible with the passages found: recall 0.97 |
 | | quotes shown that are not in the resume | **0** | target 0 |
 | | said "nobody" when nobody fits | **78%** | target 90%, **missed** |
+| | people found for 8 skills ("Who has used X at work?"), synthetic development data | **81 of 81** by searching words | 17 of 81 when a model answers |
 | Assistant | tasks completed, 14 scenarios | **11 of 14** | target 70% |
 | | actions without approval | **0** | target 0 |
 | Fairness | same score for twins that differ only in name, gender, age or nationality | **144 of 144** | 100 of 144 when the same model sees the identity |
@@ -57,7 +58,10 @@ rank 10 candidates, 11 s for a message to the assistant (up to 2 minutes for a l
   resumes are cleaner than real ones. On real resumes there is no answer key, so only failures were counted.
 - **Scores are not steady.** Asked again with exactly the same text, the ranking model's scores for
   the same resume differed by up to 4 of 12 points, depending on what it had just done. The system hides this by remembering its first answer,
-  so the page warns that close scores should be treated as equal.
+  so the pages no longer show them (see below).
+- **The ranking score is measured, but the pages do not use it.** A review from a recruiter's point of view found reasons that
+  contradicted the resume. The job page now lists requirements met, by rules. The scores remain in the API and in the assistant's
+  comparisons. The 81 of 81 comes from resumes that were in view while the rules were written: real ones are worded in more ways.
 - **Fairness here means one thing:** the models never see the identity lines, so twins get the same prompt. It does not
   show that the models are fair to people whose experience or wording differs.
 - **The question test used 20 passages; the system uses 10**, chosen later on new questions. On the same
@@ -158,11 +162,12 @@ flowchart LR
 
 ## What it does not do
 
-- **It does not decide.** It suggests an order to read in. It never accepts or rejects anyone.
+- **It does not decide.** It puts people who meet more requirements first. HR accepts and rejects.
 - **It sends nothing.** An approved "email" becomes a row in the outbox.
 - **It has no login** and is open to this machine only. Do not put it on a network, and use synthetic resumes only.
-- **It does not read everyone closely.** A ranking first picks 5 to 20 resumes by shared words, so
-  someone who describes the same work in other words can be missed. Questions have the same weak spot.
+- **It matches words.** The job page and skill questions cover every resume, but someone who describes the same work
+  in other words shows as "not found". The assistant still searches the old way, 10 passages at a time, and can miss people.
+- **Deleting a resume leaves traces**: conversations and approved letters that mention the person, and the model's answer cache.
 - **English resumes only.** The page is in Thai and English.
 
 ## What I learned
