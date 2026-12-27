@@ -13,19 +13,21 @@ In its answer, before the evidence check, which is unchanged:
      next to one, gets that line as evidence. So do a job's dates, if both ends are as claimed.
 After the check:
   4. A project is not a job, and the first year of "2024 – Present" is not a year of graduation.
-  5. When nothing is left of the jobs, or of the degrees, the rules fill in what they can read.
+  5. An entry without dates in the text of a job is a project of that job, not a job. When the
+     line of an employer also gives a role, that role is the title, not a project's.
+  6. When nothing is left of the jobs, or of the degrees, the rules fill in what they can read.
 Every value still has to be on the lines it cites.
 """
 
 from __future__ import annotations
 
 import re
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from pydantic import BaseModel
 
 from hiresense import screen
-from hiresense.baseline import _OPEN, _RANGE, _point, parse_date
+from hiresense.baseline import _OPEN, parse_date
 from hiresense.evidence import MAX_EXTRA_LINES, canon
 from hiresense.llm import Prompt, Reader, Result, read_resume
 from hiresense.pdf_text import IDENTITY_SECTIONS, ResumeText
@@ -39,6 +41,8 @@ _PARTS = re.compile(r"\s*[|·,]\s*|\s+[—–-]\s+")
 
 _OPEN_FROM = re.compile(rf"(\d{{4}})\s*(?:–|—|-|to)\s*{_OPEN}\b", re.I)
 _MIN_MOVED = 8          # characters: a shorter quote ("2026", "Intern") may be on another line by chance
+_COMPANY = re.compile(r"\b(?:co|ltd|inc|corp|llc|plc|gmbh|company|limited|corporation|university|institute|college|school|"
+                      r"bank|hospital|agency|group|studio|foundation|ministry)\b", re.I)
 _PROJECTS = frozenset({"projects", "achievements"})
 
 
@@ -82,11 +86,11 @@ class _Repaired:
                 if (at := next((n for n in near if canon(value) in shown[n]), None)) is not None:
                     item.evidence.append(Evidence(line=at, end_line=None, quote=value))
             if start := parse_date(getattr(item, "start", None) or ""):
-                if not any(_RANGE.search(ev.quote) for ev in item.evidence):
+                if not any(any(screen.date_ranges(ev.quote)) for ev in item.evidence):
                     end = parse_date(item.end or "")
-                    dates = ((n, m) for n in near for m in _RANGE.finditer(resume.span(n)))
-                    if found := next(((n, m) for n, m in dates if _point(m[1]) == start and _point(m[2]) == end), None):
-                        item.evidence.append(Evidence(line=found[0], end_line=None, quote=found[1][0]))
+                    dates = ((resume.span(n), n, d) for n in near for d in screen.date_ranges(resume.span(n)))
+                    if found := next(((t[slice(*d.at)], n) for t, n, d in dates if (d.start, d.end) == (start, end)), None):
+                        item.evidence.append(Evidence(line=found[1], end_line=None, quote=found[0]))
         return raw
 
 
@@ -103,6 +107,71 @@ def _is_job(job: Job, resume: ResumeText) -> bool:
     if not {section[n] for n in job.lines} <= _PROJECTS:
         return True
     return job.employer is not None and "experience" not in section.values()
+
+
+@dataclass(frozen=True)
+class _Header:
+    """A line that gives a whole job: "Acme Co., Ltd. | Software Intern Apr – Jun 2026"."""
+    line: int
+    title: str
+    employer: str
+    dates: screen.Dates
+
+    def job(self) -> Job:
+        return Job(title=self.title, employer=self.employer, start=self.dates.start, end=self.dates.end,
+                   current=self.dates.current, lines=[self.line])
+
+
+def _headers(resume: ResumeText) -> dict[int, _Header]:
+    out = {}
+    for x in resume.lines:
+        if x.section == "experience" and len(dates := list(screen.date_ranges(x.text))) == 1:
+            if both := screen.title_and_employer(screen.without(x.text, dates[0])):
+                out[x.no] = _Header(x.no, *both, dates[0])
+    return out
+
+
+def _parent(job: Job, resume: ResumeText, headers: dict[int, _Header]) -> _Header | None:
+    """The job that this entry is a part of: "Booking App | Frontend work", without dates, in the
+    text under a line that gives a whole job. None if it may be a job of its own."""
+    if job.start or job.end or _COMPANY.search(job.employer or "") or (not job.employer and screen._ROLE.search(job.title or "")):
+        return None
+    text = {x.no: x for x in resume.lines}
+    first, last = min(job.lines), max(job.lines)
+    if any(any(screen.date_ranges(text[n].text)) for n in range(first, last + 3) if n in text and n not in headers):
+        return None                                                  # dates the model did not use
+    above = text.get(first - 1)
+    if above and any(not screen.without(above.text, d) for d in screen.date_ranges(above.text)):
+        return None                                                  # a layout with the dates on top
+    line = first - 1
+    while line in text and text[line].section == text[first].section == "experience":
+        if line in headers:
+            return headers[line]
+        line -= 1
+    return None
+
+
+def _whole_jobs(jobs: list[Job], resume: ResumeText) -> list[Job]:
+    """Projects inside a job are part of it, and its title is the one beside its employer."""
+    headers, out = _headers(resume), []
+    for job in jobs:
+        own = next((h for n in job.lines if (h := headers.get(n)) and canon(h.employer) == canon(job.employer or "")), None)
+        if own and canon(job.title or "") not in canon(resume.span(own.line)):
+            job = own.job()                                          # the title was a project's
+        elif own and not job.start:
+            job = job.model_copy(update={"start": own.dates.start, "end": own.dates.end, "current": own.dates.current})
+        elif not own and (parent := _parent(job, resume, headers)):
+            job = parent.job()
+        same = next((i for i, j in enumerate(out) if _same_job(j, job)), None)
+        if same is None:
+            out.append(job)
+        else:
+            out[same] = out[same].model_copy(update={"lines": sorted({*out[same].lines, *job.lines})})
+    return out
+
+
+def _same_job(a: Job, b: Job) -> bool:
+    return (canon(a.title or ""), canon(a.employer or ""), a.start, a.end) == (canon(b.title or ""), canon(b.employer or ""), b.start, b.end)
 
 
 def _without_start_year(e: Education, resume: ResumeText) -> Education:
@@ -133,7 +202,9 @@ def _degrees(resume: ResumeText) -> list[Education]:
 
 
 def _jobs(resume: ResumeText) -> list[Job]:
-    return [Job(title=s.title, employer=None, start=s.start, end=s.end, current=s.current, lines=[s.line])
+    headers = _headers(resume)
+    return [headers[s.line].job() if s.line in headers else
+            Job(title=s.title, employer=None, start=s.start, end=s.end, current=s.current, lines=[s.line])
             for s in screen.spans(resume)]
 
 
@@ -141,7 +212,7 @@ def read_profile(resume_id: str, resume: ResumeText, reader: Reader, taxonomy: d
     resume = _redacted(resume)
     result = read_resume(resume_id, resume, _Repaired(reader), taxonomy, version)
     ext = result.extraction
-    jobs = [j for j in ext.experience or [] if _is_job(j, resume)] or _jobs(resume)
+    jobs = _whole_jobs([j for j in ext.experience or [] if _is_job(j, resume)] or _jobs(resume), resume)
     degrees = [_without_start_year(e, resume) for e in ext.education or []] or _degrees(resume)
     result.extraction = ext.model_copy(update={"experience": jobs, "education": degrees})
     return result

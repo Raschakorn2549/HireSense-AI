@@ -84,6 +84,7 @@ def test_dates_at_the_right_edge_go_back_to_their_rows(tmp_path):
     ("PROJECT MANAGEMENT & LEADERSHIP EXPERIENCE", "experience"), ("FEATURED TECHNICAL PROJECTS", "projects"),
     ("Relevant Projects:", "projects"), ("TECHNICAL & SOFT SKILLS", "skills"), ("HONORS & AWARDS", "achievements"),
     ("Awards and Programs", "achievements"), ("LEADERSHIP & ACTIVITIES", "other"),
+    ("ADDITIONAL INTERNSHIP CONTRIBUTIONS", "experience"), ("Contributions", None),
     ("Project Management", None), ("Leadership", None), ("Relevant projects", None), ("Skills Python", None),
     ("Managed Projects", None), ("Work Experience in Retail", None)])
 def test_combined_headings(text, section):
@@ -244,3 +245,57 @@ def test_the_models_title_for_the_same_job_is_preferred():
     assert card.title == "Fictional Tools (Example Co)"
     assert Person(card, None, read("2026-09")).title == "Business Development"
     assert Person(card, None, read("2020-01")).title == "Fictional Tools (Example Co)"          # another job
+
+
+@pytest.mark.parametrize("text, want", [
+    ("Intern Apr – Jun 2026", ("2026-04", "2026-06")), ("Intern Nov - Jan 2026", ("2025-11", "2026-01")),
+    ("Intern Apr 2025 – Jun 2026", ("2025-04", "2026-06")), ("Intern 2024 – 2026", ("2024", "2026")),
+    ("From Apr we grew until 2026", None), ("Jun 2026", None)])
+def test_a_year_written_once_counts_for_both_months(text, want):
+    assert [(d.start, d.end) for d in screen.date_ranges(text)] == ([want] if want else [])
+
+
+@pytest.mark.parametrize("text, want", [
+    ("Example Machine Co., Ltd. | IoT / Software Intern", ("IoT / Software Intern", "Example Machine Co., Ltd.")),
+    ("Web Developer — Shop Example", ("Web Developer", "Shop Example")),
+    ("Shop Example | Bangkok", None), ("Sales Manager | Web Developer", None), ("Engineer | Shop Example | Bangkok", None)])
+def test_which_half_is_the_title(text, want):
+    assert screen.title_and_employer(text) == want
+
+
+INTERN = lines(("WORK EXPERIENCE", "experience"), ("Example Machine Co., Ltd. | Software Intern Apr – Jun 2024", "experience"),
+               ("Fruit Shop Platform | Frontend Developer", "experience"), ("Built the storefront", "experience"),
+               ("Earthquake Alarm (EA) | Feasibility Study", "experience"), ("Compared sensors", "experience"),
+               ("Read the manuals", "experience"), ("Tutoring Example College | Tutor", "experience"),
+               ("Helped with homework", "experience"), ("PROJECTS", "projects"), ("Robot arm", "projects"),
+               ("ADDITIONAL INTERNSHIP CONTRIBUTIONS", "experience"),
+               ("Example Machine Co., Ltd. | Software Intern Apr – Jun 2024", "experience"))
+
+
+def entry(*cited, title, employer, start=None, end=None):
+    return LLMJob(evidence=[Evidence(line=n, quote=INTERN.lines[n - 1].text) for n in cited], title=title, employer=employer,
+                  start=start, end=end, current=False)
+
+
+def jobs_of(*answer):
+    return [(j.title, j.employer, j.start, j.end, j.lines) for j in
+            read_profile("R", INTERN, Says(answer), TAXONOMY, "prompt-v4").extraction.experience]
+
+
+def test_projects_inside_a_job_are_not_jobs():
+    whole = ("Software Intern", "Example Machine Co., Ltd.", "2024-04", "2024-06")
+    machine = entry(2, 3, title="Frontend Developer", employer="Example Machine Co., Ltd.", start="2024-04", end="2024-06")
+    study = entry(5, title="Feasibility Study", employer="Earthquake Alarm (EA)")
+    again = entry(13, title="Software Intern", employer="Example Machine Co., Ltd.", start="2024-04", end="2024-06")
+    assert jobs_of(machine, study, again) == [(*whole, [2, 13])]
+    assert jobs_of(study) == [(*whole, [2])]                     # the model named only the project: the job is still shown
+
+
+def test_a_job_without_dates_that_names_a_company_is_kept():
+    tutor = entry(8, title="Tutor", employer="Tutoring Example College")
+    assert jobs_of(tutor) == [("Tutor", "Tutoring Example College", None, None, [8])]
+
+
+def test_the_rules_read_the_whole_job_when_the_model_reads_none():
+    assert jobs_of()[0][:4] == ("Software Intern", "Example Machine Co., Ltd.", "2024-04", "2024-06")
+    assert screen.card(INTERN, TAXONOMY).title == "Software Intern"

@@ -14,12 +14,12 @@ The name is read from the raw text and is for people only: nothing here goes to 
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Literal
 
-from hiresense.baseline import _ABBREVIATION_RES, _DEGREES, _OPEN, _RANGE, _point
+from hiresense.baseline import _ABBREVIATION_RES, _DEGREES, _MONTH, _OPEN, _RANGE, _point
 from hiresense.find import Term, Use, best, term_uses, uses
 from hiresense.judge import private_view
 from hiresense.match import DEGREE_RANK, _month_index
@@ -32,6 +32,13 @@ _PREFIX = re.compile(r"^(?:mr|mrs|ms|miss|mx|dr|prof)\b\.?\s*", re.I)
 _PRONOUNS = re.compile(r"\s*\((?:he|she|they|ze|xe)\s*/[^)]*\)\s*$", re.I)
 _NAME = re.compile(r"[^\W\d_][^\W\d_.'’-]*[.]?(?:[ '’-][^\W\d_][^\W\d_'’-]*[.]?){1,4}")
 _SENTENCE = re.compile(r"^\s*[•▪●*]|[.;]\s*$|^[A-Z][\w &]{2,30}:\s")      # a description, not a title
+_SHORT_RANGE = re.compile(rf"(?<![\w/])({_MONTH})\s*(?:–|—|-|to)\s*({_MONTH})\s+(\d{{4}})(?![\w/])", re.I)
+_ROLE = re.compile(r"\b(?:engineer|developer|programmer|architect|analyst|scientist|researcher|designer|manager|director|"
+                   r"president|officer|head|lead|leader|supervisor|coordinator|administrator|admin|assistant|associate|"
+                   r"consultant|advisor|specialist|technician|operator|tester|accountant|auditor|nurse|teacher|lecturer|"
+                   r"tutor|instructor|trainer|editor|writer|translator|recruiter|representative|executive|clerk|cashier|"
+                   r"ambassador|freelancer|volunteer|apprentice|trainee|intern|internship)s?\b", re.I)
+_BAR = re.compile(r"\s*[|·]\s*|\s+[—–]\s+")
 _SPLIT = re.compile(r"\s+[—–|·-]\s+|\s*[|·]\s*|,\s+")
 
 
@@ -72,6 +79,48 @@ def read_name(resume: ResumeText) -> str | None:
     return None
 
 
+@dataclass(frozen=True)
+class Dates:
+    start: str
+    end: str | None
+    current: bool
+    at: tuple[int, int]             # where in the text
+
+
+def date_ranges(text: str) -> Iterator[Dates]:
+    """The ranges the baseline knows, and one whose year is written once: "Apr – Jun 2026"."""
+    for m in _RANGE.finditer(text):
+        if start := _point(m[1]):
+            current = re.fullmatch(_OPEN, m[2].strip(), re.I) is not None
+            yield Dates(start, None if current else _point(m[2]), current, m.span())
+    for m in _SHORT_RANGE.finditer(text):
+        end = _point(f"{m[2]} {m[3]}")
+        start = _point(f"{m[1]} {m[3]}")
+        if start and end:
+            if start > end:                                         # "Nov – Jan 2026" began in 2025
+                start = f"{int(m[3]) - 1}{start[4:]}"
+            yield Dates(start, end, False, m.span())
+
+
+def without(text: str, dates: Dates) -> str:
+    """The text around the dates: a title, an employer, both or nothing."""
+    rest = (text[:dates.at[0]] + " " + text[dates.at[1]:]).strip(" ·|—–-,")
+    if rest.count("(") != rest.count(")"):          # "Acme (2021 – 2022)", not "Acme (Thailand)"
+        rest = rest.strip("() ·|—–-,")
+    return re.sub(r"\(\s*\)", "", rest).strip()
+
+
+def title_and_employer(text: str) -> tuple[str, str] | None:
+    """The two halves of "Acme Co., Ltd. | Software Intern", whichever comes first. None unless
+    there are two and exactly one names a role: "Acme | Bangkok" says nothing about the title."""
+    parts = [p for p in _BAR.split(text) if p]
+    if len(parts) != 2 or max(map(len, parts)) > 80:
+        return None
+    a, b = parts
+    roles = [_ROLE.search(p) is not None for p in parts]
+    return None if roles[0] == roles[1] else (a, b) if roles[0] else (b, a)
+
+
 def _title_in(text: str) -> str:
     if hanging_heading(text) == "experience":
         text = re.sub(r"^(?:\w+ )?(?:Experience|History|Employment)\s+", "", text)
@@ -83,22 +132,17 @@ def spans(resume: ResumeText) -> tuple[Span, ...]:
     lines = [x for x in resume.lines if x.section == "experience"]
     out = []
     for i, line in enumerate(lines):
-        for m in _RANGE.finditer(line.text):
-            start = _point(m.group(1))
-            if start is None:
-                continue
-            rest = (line.text[:m.start()] + " " + line.text[m.end():]).strip(" ·|—–-,")
-            if rest.count("(") != rest.count(")"):          # "Acme (2021 – 2022)", not "Acme (Thailand)"
-                rest = rest.strip("() ·|—–-,")
-            rest = re.sub(r"\(\s*\)", "", rest).strip()
+        for d in date_ranges(line.text):
+            rest = without(line.text, d)
             # As in chunk._job_starts: the title is on this line, or above it when the date line
             # is empty or names the employer ("Acme · Jan 2022 – Present").
             above = not rest or re.search(r"[·|]", line.text) is not None
             title = _title_in(lines[i - 1].text if above and i else "" if above else rest)
             if above and rest and (not title or _SENTENCE.search(lines[i - 1].text)):
                 title = _title_in(rest)       # "Ambassador | Acme Dec 2025 – Present" under the last job's text
-            current = re.fullmatch(_OPEN, m.group(2).strip(), re.I) is not None
-            out.append(Span(title or None, start, None if current else _point(m.group(2)), current, line.no))
+            if both := title_and_employer(rest):
+                title = both[0]
+            out.append(Span(title or None, d.start, d.end, d.current, line.no))
     return tuple(out)
 
 

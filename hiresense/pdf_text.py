@@ -177,7 +177,7 @@ _HEADING_NOUNS: tuple[tuple[str, frozenset[str]], ...] = (
     ("other", frozenset({"activities"})),
 )
 _HEADING_WORDS = frozenset().union(*(words for _, words in _HEADING_NOUNS), {
-    "academic", "additional", "core", "extracurricular", "featured", "hard", "industry", "key", "lab",
+    "academic", "additional", "contributions", "core", "extracurricular", "featured", "hard", "industry", "key", "lab",
     "laboratory", "languages", "leadership", "management", "notable", "other", "personal", "professional",
     "programs", "project", "relevant", "research", "selected", "soft", "teaching", "technical", "training",
     "work"})
