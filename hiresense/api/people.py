@@ -23,6 +23,7 @@ from hiresense.taxonomy import load_taxonomy
 class Person:
     card: screen.Card
     edits: dict | None                       # {"experience": [...], "education": [...]}, by HR
+    read: tuple[SimpleNamespace, ...] = ()   # the profile's jobs, for a title the rules cannot see
 
     @property
     def jobs(self) -> list | None:
@@ -35,9 +36,9 @@ class Person:
 
     @property
     def title(self) -> str | None:
-        if self.jobs is None:
+        if self.jobs is None and self.card.title:
             return self.card.title
-        newest = max(self.jobs, key=lambda j: (j.current, j.start or ""), default=None)
+        newest = max(self.read if self.jobs is None else self.jobs, key=lambda j: (j.current, j.start or ""), default=None)
         return newest.title if newest else None
 
     @property
@@ -55,6 +56,8 @@ class People:
         with self.db.connection() as conn:
             stored = dict(conn.execute("SELECT id, pdf_sha256 FROM resumes ORDER BY id").fetchall())
             edits = dict(conn.execute("SELECT resume_id, edits FROM profile_edits").fetchall())
+            read = {rid: tuple(SimpleNamespace(**j) for j in jobs or ())
+                    for rid, jobs in conn.execute("SELECT resume_id, extraction->'experience' FROM profiles").fetchall()}
         with self._lock:
             self._cards = {r: c for r, c in self._cards.items() if stored.get(r) == c[0]}
             if new := [r for r in stored if r not in self._cards]:
@@ -63,7 +66,7 @@ class People:
                     new = [r for r, in conn.execute("SELECT id FROM resumes WHERE id = ANY(%s)", (new,))]
                 for rid, resume in load_resumes(self.db, new).items():
                     self._cards[rid] = (stored[rid], screen.card(resume, taxonomy))
-            return {rid: Person(self._cards[rid][1], edits.get(rid)) for rid in stored if rid in self._cards}
+            return {rid: Person(self._cards[rid][1], edits.get(rid), read.get(rid, ())) for rid in stored if rid in self._cards}
 
     def find(self, question: Question) -> tuple[int, list[dict]]:
         """How many resumes were looked through, and everyone who names what the question names."""

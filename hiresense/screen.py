@@ -71,7 +71,7 @@ def read_name(resume: ResumeText) -> str | None:
     return None
 
 
-def _spans(resume: ResumeText) -> tuple[Span, ...]:
+def spans(resume: ResumeText) -> tuple[Span, ...]:
     lines = [x for x in resume.lines if x.section == "experience"]
     out = []
     for i, line in enumerate(lines):
@@ -111,7 +111,7 @@ def _degrees(resume: ResumeText) -> tuple[tuple[str, int], ...]:
 
 def card(resume: ResumeText, taxonomy: dict[str, dict]) -> Card:
     view = private_view(resume)
-    return Card(read_name(resume), _spans(resume), _degrees(resume), view.resume, view.original, uses(view.resume, taxonomy))
+    return Card(read_name(resume), spans(resume), _degrees(resume), view.resume, view.original, uses(view.resume, taxonomy))
 
 
 def years(spans: Sequence, today: date) -> float | None:

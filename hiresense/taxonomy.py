@@ -106,6 +106,10 @@ def _forms(taxonomy: dict[str, dict]) -> list[_Form]:
     return forms
 
 
+# Names of other tools that hold a skill's name as a whole word: Node-RED is not Node.js.
+_OTHER_NAMES = re.compile(r"\bnode-red\b|\bnode red\b")
+
+
 def all_mentions(text: str, taxonomy: dict[str, dict], *, case_rules: bool = False) -> list[Mention]:
     """Every surface-form match in `text`, overlaps resolved longest first, in text order.
     With `case_rules`, a form marked uppercase_exact must be written in capitals
@@ -119,6 +123,8 @@ def all_mentions(text: str, taxonomy: dict[str, dict], *, case_rules: bool = Fal
                 continue
             candidates.append((m.end() - m.start(), m.start(), m.end(), form.skill, written, form.gated))
     candidates.sort(key=lambda c: (-c[0], c[1]))
+    others = [m.span() for m in _OTHER_NAMES.finditer(lowered)]
+    candidates = [c for c in candidates if not any(a <= c[1] and c[2] <= b for a, b in others)]
     taken: list[tuple[int, int]] = []
     chosen: list[Mention] = []
     for _, start, end, skill, written, gated in candidates:

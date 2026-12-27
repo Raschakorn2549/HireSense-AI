@@ -45,6 +45,9 @@ LIGHT_BACKGROUND = 200          # luminance 0-255
 # height (a stand-in for font size: PDFium's reported size is unscaled), is a word space.
 # See _restore_spaces.
 SPACE_GAP_EM = 0.15
+# A page has columns when more than this share of its lines have another line beside them.
+# See _reading_order.
+MAX_BESIDE = 0.1
 _SAMPLE_OFFSET_PT = 2.0
 _LIGHT_SAMPLES_NEEDED = 3       # of 4 (left, right, above, below)
 
@@ -78,7 +81,11 @@ for section, names in {
     "personal": ["personal details", "personal information", "personal data"],
     "location": ["location", "based in", "address"],
     "achievements": ["accomplishments", "achievements", "awards", "honors", "awards and honors",
-                     "activities and honors", "publications", "presentations", "core accomplishments"],
+                     "activities and honors", "extracurricular activities",
+                     "extracurricular activities & achievements",
+                     "extracurricular activities and achievements", "activities & achievements",
+                     "activities and achievements", "awards & achievements",
+                     "awards and achievements", "publications", "presentations", "core accomplishments"],
     "other": ["additional information", "affiliations", "volunteer", "volunteer experience",
               "activities", "professional affiliations", "title"],
 }.items():
@@ -236,6 +243,7 @@ class _Char:
     left: float | None = None    # loose box (advance width); None for spaces / generated
     right: float | None = None
     height: float = 0.0          # tight box height, a stand-in for the real font size
+    bottom: float = 0.0
 
 
 def _page_lines(textpage, background: _Background) -> list[list[tuple[str, str | None]]]:
@@ -264,8 +272,37 @@ def _page_lines(textpage, background: _Background) -> list[list[tuple[str, str |
                                      ctypes.byref(bottom), ctypes.byref(top))
         pdfium_c.FPDFText_GetLooseCharBox(textpage, i, ctypes.byref(loose))
         lines[-1].append(_Char(char, _hidden_reason(textpage, i, background),
-                               loose.left, loose.right, top.value - bottom.value))
-    return [_restore_spaces(line) for line in lines]
+                               loose.left, loose.right, top.value - bottom.value, bottom.value))
+    return [_restore_spaces(line) for line in _reading_order(lines)]
+
+
+def _reading_order(lines: list[list[_Char]]) -> list[list[_Char]]:
+    """On a page with one column, put a line that the file stores too late back above the lines
+    it is printed above.
+
+    PDFium gives lines in the order the file stores them, which need not be the order on the
+    page: one real resume stored its name and contact lines after the projects, and a job's
+    title after its description. Pages with columns stay as PDFium reads them: there, a line
+    higher up is often the start of the next column.
+    """
+    def box(line: list[_Char]) -> tuple[float, float, float, float] | None:
+        inked = [c for c in line if c.left is not None and c.height > 0]
+        if not inked:
+            return None
+        return (min(c.left for c in inked), max(c.right for c in inked),
+                min(c.bottom for c in inked), max(c.bottom + c.height for c in inked))
+
+    boxes = [box(line) for line in lines]
+    real = [b for b in boxes if b]
+    beside = sum(any(a is not b and a[2] < b[3] and b[2] < a[3] and (a[1] <= b[0] or b[1] <= a[0]) for b in real)
+                 for a in real)
+    if beside > MAX_BESIDE * len(real):
+        return lines
+    placed: list[tuple[list[_Char], tuple | None]] = []
+    for line, here in zip(lines, boxes):
+        at = next((i for i, (_, other) in enumerate(placed) if here and other and other[3] <= here[2]), len(placed))
+        placed.insert(at, (line, here))
+    return [line for line, _ in placed]
 
 
 def _restore_spaces(line: list[_Char]) -> list[tuple[str, str | None]]:

@@ -28,8 +28,8 @@ from hiresense.api.tasks import Handler, Job, Queue, TaskFailed
 from hiresense.embed import Embedder
 from hiresense.find import ask as read_question
 from hiresense.judge import JudgeError, judge, private_view
-from hiresense.llm import read_resume
 from hiresense.match import TfidfMatcher, fit, resume_doc
+from hiresense.profile import read_profile
 from hiresense.store_pg import EMBED, ThreadBusy, index_missing, index_resume, load_pool, load_resumes, pg_agent
 from hiresense.taxonomy import load_taxonomy
 
@@ -116,7 +116,7 @@ class Engine:
     def profile(self, job: Job) -> dict:
         rid = job.payload["resume"]
         resume = load_resumes(self.db, [rid])[rid]
-        ext = read_resume(rid, resume, self.models.readers.profile, load_taxonomy()[1], PROFILE_PROMPT).extraction
+        ext = read_profile(rid, resume, self.models.readers.profile, load_taxonomy()[1], PROFILE_PROMPT).extraction
         with self.db.connection() as conn:
             conn.execute("INSERT INTO profiles (resume_id, extraction) VALUES (%s, %s) ON CONFLICT (resume_id) "
                          "DO UPDATE SET extraction = excluded.extraction, created_at = now()",

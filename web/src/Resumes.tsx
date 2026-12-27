@@ -243,7 +243,7 @@ function OneResume({ id, taskId }: { id: string; taskId: number | null }) {
             <button type="button" className="press-text py-2" onClick={() => setEditing({ extra: null })}>{t.resumes.edit}</button>
             {it.edits && <><span className="text-small text-soft">{t.resumes.edited}</span><button type="button" className="press-text py-2 text-small" onClick={undo}>{t.resumes.undoEdits}</button></>}
           </div>
-          <Profile profile={it.profile} facts={current(it)} names={it.skill_names} marked={marked} onShow={show} />
+          <Profile profile={it.profile} facts={current(it)} has={new Set(it.lines.map((x) => x.section))} names={it.skill_names} marked={marked} onShow={show} />
         </>
       )}
       {it && !busy && !editing && <Remove id={id} />}
@@ -374,11 +374,13 @@ function Part({ title, empty, children }: { title: string; empty: string | null;
 }
 
 /** `facts`: the jobs and degrees to show, as HR corrected them. The skills are always as read. */
-function Profile({ profile, facts, names, ...show }: Show & { profile: Extraction; facts: Edits; names: Record<string, string> }) {
+function Profile({ profile, facts, has, names, ...show }: Show & { profile: Extraction; facts: Edits; has: Set<string>; names: Record<string, string> }) {
   const { t } = useWords();
   const w = t.resumes;
   const date = useDate();
   const none = (list: unknown[] | null) => (list === null ? w.notRead : list.length ? null : w.nothing);
+  // An empty part is a miss, not an answer, when the resume has a section for it.
+  const missed = (section: string, list: unknown[] | null) => (list?.length === 0 && has.has(section) ? w.unreadable : none(list));
   const row = "-mx-3 block w-[calc(100%+1.5rem)] rounded-lg px-3 py-2";
 
   const job = (x: Job, i: number) => (
@@ -411,10 +413,10 @@ function Profile({ profile, facts, names, ...show }: Show & { profile: Extractio
   return (
     <div>
       <p className="mt-1 text-soft">{w.hint}</p>
-      <Part title={w.experience} empty={none(facts.experience.length ? facts.experience : profile.experience && [])}><ul className="mt-2">{facts.experience.map(job)}</ul></Part>
+      <Part title={w.experience} empty={missed("experience", facts.experience.length ? facts.experience : profile.experience && [])}><ul className="mt-2">{facts.experience.map(job)}</ul></Part>
       <Part title={w.usedSkills} empty={none(used)}>{skills(used)}</Part>
       <Part title={w.listedSkills} empty={none(listed)}>{skills(listed)}</Part>
-      <Part title={w.education} empty={none(facts.education.length ? facts.education : profile.education && [])}><ul className="mt-2">{facts.education.map(school)}</ul></Part>
+      <Part title={w.education} empty={missed("education", facts.education.length ? facts.education : profile.education && [])}><ul className="mt-2">{facts.education.map(school)}</ul></Part>
     </div>
   );
 }

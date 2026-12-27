@@ -48,8 +48,8 @@ from hiresense.db import database_url, migrate, open_pool  # noqa: E402
 from hiresense.evaluate import load_generator_keys  # noqa: E402
 from hiresense.find import ask  # noqa: E402
 from hiresense.judge import judge, private_view  # noqa: E402
-from hiresense.llm import read_resume  # noqa: E402
 from hiresense.pdf_text import extract  # noqa: E402
+from hiresense.profile import read_profile  # noqa: E402
 from hiresense.questions import read_jsonl  # noqa: E402
 from hiresense.retrieve import Dense  # noqa: E402
 from hiresense.scenarios import AGENT_DATA, load_scenarios, pdf_path, pool_ids, run_scenario  # noqa: E402
@@ -152,7 +152,7 @@ def f1(api: Api, models) -> dict:
     out = {"resumes": 0, "same": 0, "values": 0, "different": []}
     for rid in sorted(load_generator_keys("dev")):
         path = SMOKE / "pdf" / f"{rid}.pdf"
-        want = read_resume(rid, extract(path), models.readers.profile, TAXONOMY, "prompt-v4").extraction.model_dump(mode="json")
+        want = read_profile(rid, extract(path), models.readers.profile, TAXONOMY, "prompt-v4").extraction.model_dump(mode="json")
         t = api.run("/resumes", files={"file": (path.name, path.read_bytes(), "application/pdf")})
         got = api.get(f"/resumes/{t['accepted']['resume']}")["profile"]
         out["resumes"] += 1
