@@ -106,8 +106,10 @@ def _forms(taxonomy: dict[str, dict]) -> list[_Form]:
     return forms
 
 
-# Names of other tools that hold a skill's name as a whole word: Node-RED is not Node.js.
-_OTHER_NAMES = re.compile(r"\bnode-red\b|\bnode red\b")
+# Other names that hold a skill's name as a whole word: Node-RED is not Node.js, and the
+# angular spectrum method is optics, not Angular.
+_OTHER_NAMES = re.compile(r"\bnode-red\b|\bnode red\b|"
+                          r"\bangular (?:spectrum|momentum|velocity|frequency|resolution|acceleration|displacement)\b")
 
 
 def all_mentions(text: str, taxonomy: dict[str, dict], *, case_rules: bool = False) -> list[Mention]:

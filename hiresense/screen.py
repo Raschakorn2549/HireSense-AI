@@ -23,7 +23,7 @@ from hiresense.baseline import _ABBREVIATION_RES, _DEGREES, _OPEN, _RANGE, _poin
 from hiresense.find import Term, Use, best, term_uses, uses
 from hiresense.judge import private_view
 from hiresense.match import DEGREE_RANK, _month_index
-from hiresense.pdf_text import HEADINGS, ResumeText, hanging_heading
+from hiresense.pdf_text import HEADINGS, ResumeText, hanging_heading, heading_section
 from hiresense.taxonomy import all_mentions
 
 # ---- one resume ---------------------------------------------------------------------------------
@@ -31,6 +31,7 @@ from hiresense.taxonomy import all_mentions
 _PREFIX = re.compile(r"^(?:mr|mrs|ms|miss|mx|dr|prof)\b\.?\s*", re.I)
 _PRONOUNS = re.compile(r"\s*\((?:he|she|they|ze|xe)\s*/[^)]*\)\s*$", re.I)
 _NAME = re.compile(r"[^\W\d_][^\W\d_.'’-]*[.]?(?:[ '’-][^\W\d_][^\W\d_'’-]*[.]?){1,4}")
+_SENTENCE = re.compile(r"^\s*[•▪●*]|[.;]\s*$|^[A-Z][\w &]{2,30}:\s")      # a description, not a title
 _SPLIT = re.compile(r"\s+[—–|·-]\s+|\s*[|·]\s*|,\s+")
 
 
@@ -71,6 +72,13 @@ def read_name(resume: ResumeText) -> str | None:
     return None
 
 
+def _title_in(text: str) -> str:
+    if hanging_heading(text) == "experience":
+        text = re.sub(r"^(?:\w+ )?(?:Experience|History|Employment)\s+", "", text)
+    title = _SPLIT.split(text)[0].strip() if text else ""
+    return "" if heading_section(title) or len(title) > 80 else title
+
+
 def spans(resume: ResumeText) -> tuple[Span, ...]:
     lines = [x for x in resume.lines if x.section == "experience"]
     out = []
@@ -79,16 +87,16 @@ def spans(resume: ResumeText) -> tuple[Span, ...]:
             start = _point(m.group(1))
             if start is None:
                 continue
-            rest = (line.text[:m.start()] + " " + line.text[m.end():]).strip(" ·|—–-,()")
+            rest = (line.text[:m.start()] + " " + line.text[m.end():]).strip(" ·|—–-,")
+            if rest.count("(") != rest.count(")"):          # "Acme (2021 – 2022)", not "Acme (Thailand)"
+                rest = rest.strip("() ·|—–-,")
+            rest = re.sub(r"\(\s*\)", "", rest).strip()
             # As in chunk._job_starts: the title is on this line, or above it when the date line
             # is empty or names the employer ("Acme · Jan 2022 – Present").
             above = not rest or re.search(r"[·|]", line.text) is not None
-            text = lines[i - 1].text if above and i else "" if above else rest
-            if hanging_heading(text) == "experience":
-                text = re.sub(r"^(?:\w+ )?(?:Experience|History|Employment)\s+", "", text)
-            title = _SPLIT.split(text)[0].strip() if text else ""
-            if title.lower() in HEADINGS or len(title) > 80:
-                title = ""
+            title = _title_in(lines[i - 1].text if above and i else "" if above else rest)
+            if above and rest and (not title or _SENTENCE.search(lines[i - 1].text)):
+                title = _title_in(rest)       # "Ambassador | Acme Dec 2025 – Present" under the last job's text
             current = re.fullmatch(_OPEN, m.group(2).strip(), re.I) is not None
             out.append(Span(title or None, start, None if current else _point(m.group(2)), current, line.no))
     return tuple(out)

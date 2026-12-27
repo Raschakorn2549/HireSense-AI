@@ -3,10 +3,14 @@ Every resume here is invented."""
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
-from hiresense.llm import read_resume
-from hiresense.pdf_text import Line, ResumeText, extract
+from hiresense import screen
+from hiresense.api.people import Person
+from hiresense.llm import build_prompt, read_resume
+from hiresense.pdf_text import Line, ResumeText, extract, heading_section
 from hiresense.profile import read_profile
 from hiresense.schema import Evidence, LLMEducation, LLMJob, LLMStructure
 from hiresense.taxonomy import all_mentions, load_taxonomy
@@ -53,6 +57,56 @@ def test_columns_are_left_as_the_file_stores_them(tmp_path):
     assert texts == [t for _, _, t in left + right]
 
 
+def test_a_short_side_column_is_still_a_column(tmp_path):
+    side = [(40, 700, "SKILLS"), (40, 680, "SQL"), (40, 640, "LANGUAGES"), (40, 620, "Thai")]
+    main = [(250, 760 - 22 * i, f"main line {i}") for i in range(9)]
+    assert [x.text for x in extract(pdf(tmp_path / "c.pdf", side + main)).lines] == [t for _, _, t in side + main]
+
+
+def test_dates_at_the_right_edge_go_back_to_their_rows(tmp_path):
+    rows = [(200, 760, "NOK EXAMPLE"), (40, 700, "WORK & LAB EXPERIENCE"),
+            (40, 680, "Web Developer | Fictional Lab"), (40, 660, "Built pages in React for the booking desk"),
+            (40, 640, "Tutor | Example College"), (40, 620, "Taught Python to first year students"),
+            (40, 580, "EDUCATION"), (40, 560, "Example Institute of Technology")]
+    dates = [(480, 681, "Nov 2025 - Present"), (480, 641, "Jan 2024 - May 2025"), (505, 561, "2023 - Present")]
+    r = extract(pdf(tmp_path / "d.pdf", rows[1:] + dates + rows[:1]))
+    assert [(x.section, x.text) for x in r.lines] == [
+        ("header", "NOK EXAMPLE"), ("experience", "WORK & LAB EXPERIENCE"),
+        ("experience", "Web Developer | Fictional Lab Nov 2025 - Present"),
+        ("experience", "Built pages in React for the booking desk"),
+        ("experience", "Tutor | Example College Jan 2024 - May 2025"),
+        ("experience", "Taught Python to first year students"),
+        ("education", "EDUCATION"), ("education", "Example Institute of Technology 2023 - Present")]
+
+
+@pytest.mark.parametrize("text, section", [
+    ("WORK & LAB EXPERIENCE", "experience"), ("Additional Experience", "experience"), ("Research Internship", "experience"),
+    ("PROJECT MANAGEMENT & LEADERSHIP EXPERIENCE", "experience"), ("FEATURED TECHNICAL PROJECTS", "projects"),
+    ("Relevant Projects:", "projects"), ("TECHNICAL & SOFT SKILLS", "skills"), ("HONORS & AWARDS", "achievements"),
+    ("Awards and Programs", "achievements"), ("LEADERSHIP & ACTIVITIES", "other"),
+    ("Project Management", None), ("Leadership", None), ("Relevant projects", None), ("Skills Python", None),
+    ("Managed Projects", None), ("Work Experience in Retail", None)])
+def test_combined_headings(text, section):
+    assert heading_section(text) == section
+
+
+def test_contact_lines_are_hidden_from_the_models_wherever_they_are(tmp_path):
+    texts = ["NOK EXAMPLE", "SKILLS", "Mobile : Flutter, Dart", "GitHub, Docker", "Address : 1 Invented Road, Bangkok",
+             "Phone : (+66) 80 000 0000", "Email : nok@example.com", "LinkedIn: Nok Example", "GitHub: nokexample",
+             "Nok Example", "Wrote the mail parser that reads orders@example.com for the shop"]
+    r = extract(pdf(tmp_path / "e.pdf", [(40, 760 - 20 * i, t) for i, t in enumerate(texts)]))
+    assert [x.text for x in r.lines if x.section != "header"] == [texts[i] for i in (1, 2, 3, 10)]
+    asked = []
+
+    class Reader(Says):
+        def read(self, resume_id, resume, prompt):
+            asked.append(prompt.user)
+            return super().read(resume_id, resume, prompt)
+    assert "example.com" in build_prompt(r, "prompt-v4").user                     # the measured reader, as it was
+    read_profile("R", r, Reader(), TAXONOMY, "prompt-v4")
+    assert "example.com" not in asked[0] and "Wrote the mail parser" in asked[0]
+
+
 RESUME = ResumeText("x", tuple(Line(n, 1, t, s) for n, (t, s) in enumerate([
     ("EXPERIENCE", "experience"), ("Backend Intern | Fictional Apps | 2025", "experience"),
     ("EDUCATION", "education"), ("Example Institute of Technology | Bangkok | 2022 - Current", "education"),
@@ -82,7 +136,14 @@ def test_a_quote_that_ends_before_it_starts_is_kept_if_the_words_are_there():
     assert reader.answer.experience[0].evidence[0].end_line == 1                                 # the cached answer is untouched
 
 
-@pytest.mark.parametrize("bad", [job(2, 1, "Backend Lead | Fictional Apps"), job(1, 0, RESUME.lines[1].text), job(2, 9, RESUME.lines[1].text)])
+@pytest.mark.parametrize("line, end_line", [(2, 9), (1, 0), (4, 4), (99, None)])
+def test_a_quote_with_the_wrong_lines_gets_the_line_it_is_on(line, end_line):
+    (kept,) = read_profile("R", RESUME, Says([job(line, end_line, RESUME.lines[1].text)]), TAXONOMY, "prompt-v4").extraction.experience
+    assert (kept.title, kept.lines) == ("Backend Intern", [2])
+
+
+@pytest.mark.parametrize("bad", [job(2, 1, "Backend Lead | Fictional Apps"), job(2, 9, "Backend Intern at Fictional Apps"),
+                                 job(4, None, "Intern")])              # not there · not word for word · too short to move
 def test_the_repair_does_not_let_a_wrong_quote_through(bad):
     assert read_profile("R", RESUME, Says([bad]), TAXONOMY, "prompt-v4").extraction.experience == []
 
@@ -105,3 +166,81 @@ def test_node_red_is_not_nodejs():
         return {m.skill for m in all_mentions(text, TAXONOMY)}
     assert "nodejs" not in ids("Dashboards in Node-RED") | ids("Node RED flows")
     assert "nodejs" in ids("Node.js and Node-RED") and "nodejs" in ids("Node, React")
+    assert "angular" not in ids("Simulated with the Angular Spectrum Method") and "angular" in ids("Angular and React")
+
+
+def test_a_quote_with_line_breaks_is_checked_line_by_line():
+    r = lines(("EXPERIENCE", "experience"), ("Fictional Tools (Example Co) Sept 2026 - present", "experience"),
+              ("Business Development", "experience"), ("Found new partners, and wrote to them", "experience"))
+    mine = LLMJob(evidence=[Evidence(line=2, quote="Fictional Tools (Example Co) Sept 2026 - present\nBusiness Development\nFound new partners for the shop")],
+                  title="Business Development", employer="Fictional Tools (Example Co)", start="2026-09", end=None, current=True)
+    (kept,) = read_profile("R", r, Says([mine]), TAXONOMY, "prompt-v4").extraction.experience
+    assert (kept.title, kept.employer, kept.start, kept.lines) == (
+        "Business Development", "Fictional Tools (Example Co)", "2026-09", [2, 3])         # the changed line 4 is not evidence
+
+
+def lines(*rows):
+    return ResumeText("x", tuple(Line(n, 1, t, s) for n, (t, s) in enumerate(rows, start=1)))
+
+
+def test_a_value_on_the_next_line_gets_that_line_as_evidence():
+    r = lines(("EXPERIENCE", "experience"), ("Fictional Lab, Example College", "experience"), ("Web Developer Nov 2025 - Present", "experience"),
+              ("Wrote pages", "experience"), ("Shop Example", "experience"))
+    def says(employer):
+        return Says([LLMJob(evidence=[Evidence(line=3, quote=r.lines[2].text)], title="Web Developer", employer=employer,
+                            start="2025-11", end=None, current=True)])
+    (kept,) = read_profile("R", r, says("Fictional Lab, Example College"), TAXONOMY, "prompt-v4").extraction.experience
+    assert (kept.employer, kept.lines) == ("Fictional Lab, Example College", [2, 3])
+    for far_or_invented in ("Shop Example", "Nowhere Ltd"):
+        (kept,) = read_profile("R", r, says(far_or_invented), TAXONOMY, "prompt-v4").extraction.experience
+        assert (kept.employer, kept.lines) == (None, [3])
+
+
+def test_dates_on_the_next_line_are_used_only_if_they_are_the_claimed_ones():
+    r = lines(("EXPERIENCE", "experience"), ("Lab Intern | Example Institute", "experience"), ("Antenna Project May 2024 - Jun 2024", "experience"))
+    def read(start, end):
+        mine = LLMJob(evidence=[Evidence(line=2, quote=r.lines[1].text)], title="Lab Intern", employer="Example Institute",
+                      start=start, end=end, current=False)
+        (kept,) = read_profile("R", r, Says([mine]), TAXONOMY, "prompt-v4").extraction.experience
+        return kept.start, kept.end, kept.lines
+    assert read("2024-05", "2024-06") == ("2024-05", "2024-06", [2, 3])
+    assert read("2024-05", "2024-08") == read("2023-05", "2024-06") == (None, None, [2])
+
+
+def test_a_project_is_not_a_job():
+    rows = [("PROJECTS", "projects"), ("Parking Finder | Fictional Apps", "projects")]
+    def read(resume, employer):
+        mine = LLMJob(evidence=[Evidence(line=2, quote="Parking Finder | Fictional Apps")], title="Parking Finder",
+                      employer=employer, start=None, end=None, current=False)
+        return read_profile("R", resume, Says([mine]), TAXONOMY, "prompt-v4").extraction.experience
+    assert read(lines(*rows, ("EXPERIENCE", "experience")), "Fictional Apps") == []
+    assert read(lines(*rows), None) == []
+    assert len(read(lines(*rows), "Fictional Apps")) == 1             # no other place for jobs: HR should see it
+
+
+def test_the_year_a_course_began_is_not_the_year_it_ends():
+    r = lines(("EDUCATION", "education"), ("B.Eng. in Computing, Example College 2024 - Present", "education"),
+              ("B.A. in Design, Example College 2019 - 2022", "education"))
+    def read(line, year):
+        mine = LLMEducation(evidence=[Evidence(line=line, quote=r.lines[line - 1].text)], degree="bachelor", field=None,
+                            institution="Example College", end_year=year, expected=False)
+        return read_profile("R", r, Says(education=[mine]), TAXONOMY, "prompt-v4").extraction.education[0].end_year
+    assert (read(2, 2024), read(3, 2022)) == (None, 2022)
+
+
+def test_the_title_beside_the_dates():
+    (a, b, c) = screen.spans(lines(
+        ("Ambassador | Fictional Corp Dec 2025 - Present", "experience"), ("Ran four events for students.", "experience"),
+        ("President | Example Band Club Jun 2024 - Apr 2025", "experience"), ("Data Analyst", "experience"),
+        ("Shop Example (Thailand) · Jan 2022 – Dec 2023", "experience")))
+    assert [x.title for x in (a, b, c)] == ["Ambassador", "President", "Data Analyst"]
+
+
+def test_the_models_title_for_the_same_job_is_preferred():
+    r = lines(("Fictional Tools (Example Co) Sept 2026 - present", "experience"), ("Business Development", "experience"))
+    card = screen.card(r, TAXONOMY)
+    def read(start):
+        return (SimpleNamespace(title="Business Development", start=start, end=None, current=True),)
+    assert card.title == "Fictional Tools (Example Co)"
+    assert Person(card, None, read("2026-09")).title == "Business Development"
+    assert Person(card, None, read("2020-01")).title == "Fictional Tools (Example Co)"          # another job

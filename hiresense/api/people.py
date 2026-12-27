@@ -37,7 +37,11 @@ class Person:
     @property
     def title(self) -> str | None:
         if self.jobs is None and self.card.title:
-            return self.card.title
+            # The rules know the dates, but not whether the words beside them are the title or the
+            # employer. The model does, if it read the same job.
+            span = max(self.card.spans, key=lambda s: (s.current, s.start))
+            return next((j.title for j in self.read if j.title and j.start == span.start and j.current == span.current),
+                        self.card.title)
         newest = max(self.read if self.jobs is None else self.jobs, key=lambda j: (j.current, j.start or ""), default=None)
         return newest.title if newest else None
 

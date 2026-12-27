@@ -45,9 +45,10 @@ LIGHT_BACKGROUND = 200          # luminance 0-255
 # height (a stand-in for font size: PDFium's reported size is unscaled), is a word space.
 # See _restore_spaces.
 SPACE_GAP_EM = 0.15
-# A page has columns when more than this share of its lines have another line beside them.
-# See _reading_order.
-MAX_BESIDE = 0.1
+# A page has columns when this many lines, and this share of them, start at one place well to the
+# right of the margin. See _has_columns.
+MIN_COLUMN_LINES = 4
+MIN_COLUMN_SHARE = 0.08
 _SAMPLE_OFFSET_PT = 2.0
 _LIGHT_SAMPLES_NEEDED = 3       # of 4 (left, right, above, below)
 
@@ -161,9 +162,41 @@ def normalize(text: str) -> str:
     return _SPACES.sub(" ", text).strip()
 
 
+# Real resumes also combine these words: "Work & Lab Experience", "Selected Technical Projects",
+# "Awards and Programs". Such a line is a heading when every word is one of these and one of them
+# names a section; the first section in this order that has a word there wins.
+_HEADING_NOUNS: tuple[tuple[str, frozenset[str]], ...] = (
+    ("other", frozenset({"volunteer", "volunteering"})),
+    ("experience", frozenset({"experience", "experiences", "internship", "internships", "employment"})),
+    ("projects", frozenset({"projects"})),
+    ("education", frozenset({"education"})),
+    ("skills", frozenset({"skills"})),
+    ("certifications", frozenset({"certifications", "certificates", "licenses"})),
+    ("achievements", frozenset({"awards", "honors", "honours", "achievements", "accomplishments",
+                                "competitions", "publications", "scholarships"})),
+    ("other", frozenset({"activities"})),
+)
+_HEADING_WORDS = frozenset().union(*(words for _, words in _HEADING_NOUNS), {
+    "academic", "additional", "core", "extracurricular", "featured", "hard", "industry", "key", "lab",
+    "laboratory", "languages", "leadership", "management", "notable", "other", "personal", "professional",
+    "programs", "project", "relevant", "research", "selected", "soft", "teaching", "technical", "training",
+    "work"})
+_MAX_HEADING_WORDS = 6
+
+
+def _combined_heading(text: str) -> str | None:
+    words = [w for w in re.split(r"[\s&/,]+", text) if w and w.lower() != "and"]
+    if not 2 <= len(words) <= _MAX_HEADING_WORDS or not all(w[0].isupper() for w in words):
+        return None
+    lower = {w.lower() for w in words}
+    if not lower <= _HEADING_WORDS:
+        return None
+    return next((section for section, nouns in _HEADING_NOUNS if lower & nouns), None)
+
+
 def heading_section(text: str) -> str | None:
-    key = text.strip().rstrip(":").strip().lower()
-    return HEADINGS.get(key)
+    key = text.strip().rstrip(":").strip()
+    return HEADINGS.get(key.lower()) or _combined_heading(key)
 
 
 # "Skills Python | pandas" — a heading printed in a left column on the same line as the first
@@ -184,8 +217,24 @@ def hanging_heading(text: str) -> str | None:
     return None
 
 
-def _forced_section(text: str) -> str | None:
-    if _PRONOUNS.match(text):
+# Contact details that a layout puts, or a file stores, away from the header. A label alone is
+# not enough for "Mobile" and "GitHub", which also start lines of a skills list.
+_CONTACT_LABEL = re.compile(r"^\W*(?:(?:home |current )?address|linkedin)\s*:|^\W*github\s*:\s*\S+$", re.I)
+_CONTACT_WORDS = re.compile(r"\b(?:e-?mail|phone|mobile|tel|telephone|contact|line id)\b", re.I)
+
+
+def _is_contact(text: str) -> bool:
+    if _CONTACT_LABEL.match(text):
+        return True
+    if not (_EMAIL.search(text) or _has_phone(text)):
+        return False
+    rest = _CONTACT_WORDS.sub(" ", _PHONE.sub(" ", _EMAIL.sub(" ", text)))
+    return len(re.findall(r"[^\W\d_]{2,}", rest)) <= 3          # nothing else on the line, or a name
+
+
+def _forced_section(text: str, name: str | None = None) -> str | None:
+    """`name`: the document's first line. Later pages often repeat it."""
+    if _PRONOUNS.match(text) or _is_contact(text) or (name and text.lower() == name):
         return "header"
     if _PERSONAL_LABEL.match(text):
         return "personal"
@@ -243,7 +292,8 @@ class _Char:
     left: float | None = None    # loose box (advance width); None for spaces / generated
     right: float | None = None
     height: float = 0.0          # tight box height, a stand-in for the real font size
-    bottom: float = 0.0
+    low: float = 0.0             # loose box: the same for every letter of a line, "," and "'" too
+    high: float = 0.0
 
 
 def _page_lines(textpage, background: _Background) -> list[list[tuple[str, str | None]]]:
@@ -272,37 +322,79 @@ def _page_lines(textpage, background: _Background) -> list[list[tuple[str, str |
                                      ctypes.byref(bottom), ctypes.byref(top))
         pdfium_c.FPDFText_GetLooseCharBox(textpage, i, ctypes.byref(loose))
         lines[-1].append(_Char(char, _hidden_reason(textpage, i, background),
-                               loose.left, loose.right, top.value - bottom.value, bottom.value))
+                               loose.left, loose.right, top.value - bottom.value, loose.bottom, loose.top))
     return [_restore_spaces(line) for line in _reading_order(lines)]
 
 
+_Box = tuple[float, float, float, float]          # left, right, low, high
+_DATES = re.compile(r"(?:[\d\s/.,:()–—-]|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|"
+                    r"\b(?:to|present|current|now|today|ongoing|expected)\b)+", re.I)
+
+
+def _box(line: list[_Char]) -> _Box | None:
+    inked = [c for c in line if c.left is not None and c.height > 0]
+    if not inked:
+        return None
+    return (min(c.left for c in inked), max(c.right for c in inked),
+            min(c.low for c in inked), max(c.high for c in inked))
+
+
+def _same_row(a: _Box, b: _Box) -> bool:
+    return min(a[3], b[3]) - max(a[2], b[2]) > 0.5 * min(a[3] - a[2], b[3] - b[2])
+
+
+def _has_columns(pieces: list[tuple[list[_Char], _Box]]) -> bool:
+    """Columns: several lines that start at the same place, well right of the margin. Dates pushed
+    to the right edge are not a column, nor is hidden text."""
+    shown = [(line, b) for line, b in pieces if any(c.reason is None and c.left is not None for c in line)]
+    if not shown:
+        return False
+    margin, edge = min(b[0] for _, b in shown), max(b[1] for _, b in shown)
+    starts = [b[0] for line, b in shown
+              if b[0] > margin + 0.2 * (edge - margin) and not _DATES.fullmatch("".join(c.char for c in line).strip())]
+    most = max((sum(abs(x - s) <= 3 for x in starts) for s in starts), default=0)
+    return most >= MIN_COLUMN_LINES and most >= MIN_COLUMN_SHARE * len(shown)
+
+
 def _reading_order(lines: list[list[_Char]]) -> list[list[_Char]]:
-    """On a page with one column, put a line that the file stores too late back above the lines
-    it is printed above.
+    """On a page with one column whose file stores lines out of order, the lines as printed.
 
     PDFium gives lines in the order the file stores them, which need not be the order on the
-    page: one real resume stored its name and contact lines after the projects, and a job's
-    title after its description. Pages with columns stay as PDFium reads them: there, a line
-    higher up is often the start of the next column.
+    page: real resumes stored the name and contact lines after the projects, a job's title after
+    its description, all dates at the end, and headings before everything. PDFium also joins what
+    is stored together, even when it is printed on different rows. Pages with columns stay as
+    PDFium reads them (there, a line higher up is often the start of the next column), and so do
+    pages that are in order already.
     """
-    def box(line: list[_Char]) -> tuple[float, float, float, float] | None:
-        inked = [c for c in line if c.left is not None and c.height > 0]
-        if not inked:
-            return None
-        return (min(c.left for c in inked), max(c.right for c in inked),
-                min(c.bottom for c in inked), max(c.bottom + c.height for c in inked))
-
-    boxes = [box(line) for line in lines]
-    real = [b for b in boxes if b]
-    beside = sum(any(a is not b and a[2] < b[3] and b[2] < a[3] and (a[1] <= b[0] or b[1] <= a[0]) for b in real)
-                 for a in real)
-    if beside > MAX_BESIDE * len(real):
+    pieces: list[tuple[list[_Char], _Box]] = []
+    for line in lines:
+        parts: list[list[_Char]] = [[]]
+        last: _Char | None = None
+        for c in line:
+            if c.left is not None:
+                if last is not None and not (c.low < last.high and last.low < c.high):
+                    parts.append([])                       # PDFium went on to another row
+                last = c
+            parts[-1].append(c)
+        pieces += [(part, b) for part in parts if (b := _box(part))]
+    in_order = all(b[2] < a[3] for (_, a), (_, b) in zip(pieces, pieces[1:]))
+    if in_order or _has_columns(pieces):
         return lines
-    placed: list[tuple[list[_Char], tuple | None]] = []
-    for line, here in zip(lines, boxes):
-        at = next((i for i, (_, other) in enumerate(placed) if here and other and other[3] <= here[2]), len(placed))
-        placed.insert(at, (line, here))
-    return [line for line, _ in placed]
+    rows: list[list[tuple[list[_Char], _Box]]] = []
+    for piece in sorted(pieces, key=lambda p: -(p[1][2] + p[1][3])):
+        row = next((r for r in reversed(rows[-2:]) if all(
+            _same_row(b, piece[1]) and (b[1] <= piece[1][0] + 1 or piece[1][1] <= b[0] + 1) for _, b in r)), None)
+        if row is None:
+            rows.append([piece])
+        else:
+            row.append(piece)
+    out = []
+    for row in rows:
+        joined: list[_Char] = []
+        for part, _ in sorted(row, key=lambda p: p[1][0]):
+            joined += [_Char(" ", None), *part] if joined else part
+        out.append(joined)
+    return out
 
 
 def _restore_spaces(line: list[_Char]) -> list[tuple[str, str | None]]:
@@ -364,12 +456,13 @@ def extract(path: str | Path) -> ResumeText:
     hanging = False
     for no, (page, text) in enumerate(visible, start=1):
         heading = heading_section(text)
+        name = visible[0][1].lower() if no > 1 and " " in visible[0][1] else None
         if heading is None and (hanging or current == "header"):
             heading = hanging_heading(text)
             hanging = hanging or heading is not None
         if heading is not None:
             current = heading
-        section = _forced_section(text) or current
+        section = _forced_section(text, name) or current
         lines.append(Line(no=no, page=page, text=text, section=section))
     return ResumeText(source=str(path), lines=tuple(lines), hidden=tuple(hidden))
 
