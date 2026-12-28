@@ -20,13 +20,13 @@ import os
 import urllib.request
 from collections.abc import Callable
 from contextlib import asynccontextmanager
+from urllib.parse import urlsplit
 
 import psycopg
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from psycopg import errors
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from urllib.parse import urlsplit
 
 from hiresense.api.engine import AGENT_MODEL, TOOL_MODEL, measured_models
 from hiresense.api.routes import Service, make_router

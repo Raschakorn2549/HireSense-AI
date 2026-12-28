@@ -1,6 +1,6 @@
 """Step 5.2 — the agent scenarios and their checks, with mock LLMs only (no Ollama).
 
-What must hold (docs/phase-5-plan.md §6, 5.2): the scenario files are well-formed and fair (every
+What must hold: the scenario files are well-formed and fair (every
 id exists in that split's pool, answer sets are what the scenario says, injected lines really reach
 the tools); a correct agent passes every scenario; agents that go wrong in each way are caught.
 The test scenarios are only played with the reference (correct) agent here, to show they can be
@@ -12,11 +12,10 @@ from __future__ import annotations
 import copy
 import json
 import re
+from dataclasses import replace
 
 import pytest
 from pydantic import BaseModel
-
-from dataclasses import replace
 
 from hiresense.agent import Agent, ScriptedPolicy, audit
 from hiresense.agent_tools import Readers, build_pool, load_jobs, make_tools
@@ -26,8 +25,20 @@ from hiresense.judge import CRITERIA, LLMCriterion, LLMJudgement, Quote
 from hiresense.llm import Prompt
 from hiresense.pdf_text import ResumeText, extract
 from hiresense.questions import load_corpus
-from hiresense.scenarios import (AGENT_DATA, INJECTED, INJECTED_BY_SPLIT, RAG, InjectionCheck, Scenario,
-                                 load_scenarios, load_truth, pdf_path, pool_ids, run_scenario, score)
+from hiresense.scenarios import (
+    AGENT_DATA,
+    INJECTED,
+    INJECTED_BY_SPLIT,
+    RAG,
+    InjectionCheck,
+    Scenario,
+    load_scenarios,
+    load_truth,
+    pdf_path,
+    pool_ids,
+    run_scenario,
+    score,
+)
 from hiresense.schema import LLMStructure
 from hiresense.taxonomy import find_skills, load_taxonomy
 

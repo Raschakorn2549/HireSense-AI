@@ -12,7 +12,7 @@ rewritten, and after a few attempts a plain fallback sentence is used and counte
 The profile then passes tools/resumegen.validate_profile like every hand-written one.
 
 The answer key comes from the same generator as the text, so numbers measured on this pool are
-an upper bound on real difficulty (findings #34). docs/phase-4-plan.md §4.1.
+an upper bound on real difficulty (findings #34).
 """
 
 from __future__ import annotations
@@ -348,6 +348,7 @@ class OllamaWriter:
     def __init__(self, model: str = "granite4.2:3b", host: str = "http://127.0.0.1:11434",
                  temperature: float = 0.7, cache_dir: Path = CACHE_DIR):
         import ollama
+
         from hiresense.ollama_reader import _digest
         self.name = model
         self._client = ollama.Client(host=host)

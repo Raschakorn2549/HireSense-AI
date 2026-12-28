@@ -1,7 +1,9 @@
-# ข้อค้นพบที่ผ่านมา
+# Findings
+
+*Working log, in Thai. The main points are in English in [evaluation.md](evaluation.md).*
 
 > รวมสิ่งที่เรียนรู้ระหว่าง Phase 1 (2026-11-16 → 2026-12-01) ไว้ที่เดียว
-> รายละเอียดเต็มอยู่ใน `docs/archive/v1/` และ `experiments/`
+> รายละเอียดเต็มอยู่ใน `experiments/` · แผนงานเก่าอยู่ใน[ประวัติของ repo](https://github.com/Raschakorn2549/HireSense-AI/tree/35618f0/docs)
 > เรียงตามผลกระทบต่อ phase ถัดไป · ทุกข้อมีหลักฐานที่ทำซ้ำได้
 
 ---

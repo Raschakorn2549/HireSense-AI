@@ -1,14 +1,11 @@
-# ── Personal data ── never commit (docs/archive/v1/02-dataset-strategy.md §2.3, §7)
+# ── Personal data ── never commit
 # Tier C stress-test files are real resumes from external datasets.
 dataset/raw/
 
-# Uploaded resumes (Phase 5+)
-backend/uploads/
-
-# LLM answer cache (Phase 2.5) — may hold answers about real resumes (Kaggle)
+# Cached answers of the models — may hold answers about real resumes (Kaggle)
 cache/
 
-# Agent "sent" emails (Phase 5) — a send is a file write here, never a real email
+# Emails "sent" by early versions — a file write, never a real email
 outbox/
 
 # ── Secrets ──
@@ -26,13 +23,16 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 
-# ── Node (Phase 6) ──
+# ── Node ──
 node_modules/
 dist/
 build/
 
 # ── Notebooks ──
 .ipynb_checkpoints/
+
+# ── Planning notes ── kept on this machine only
+notes/
 
 # ── OS / editors ──
 Thumbs.db

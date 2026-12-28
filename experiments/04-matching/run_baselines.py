@@ -3,7 +3,7 @@
     .venv/Scripts/python.exe -I -X utf8 experiments/04-matching/run_baselines.py
     .venv/Scripts/python.exe -I -X utf8 experiments/04-matching/run_baselines.py --skip-kaggle
 
-Sets (docs/phase-3-plan.md §4):
+Sets:
   CareerCorpus dev (100)   Spearman and nDCG@10 against the experts' mean, per domain and overall,
                            bootstrap 95% CI, next to the experts' own agreement on the same resumes
   synthetic                graded order (2 > 1 > 0 per IT job), the smoke ranking for job-001,
@@ -32,8 +32,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from hiresense import careercorpus as cc  # noqa: E402
-from hiresense.match import (  # noqa: E402
-    Bm25Matcher, Doc, Job, RandomMatcher, RulesMatcher, TfidfMatcher, fit, resume_doc)
+from hiresense.match import Bm25Matcher, Doc, Job, RandomMatcher, RulesMatcher, TfidfMatcher, fit, resume_doc  # noqa: E402
 from hiresense.metrics import bootstrap_ci, ndcg_at_k, precision_at_k, spearman  # noqa: E402
 from hiresense.pdf_text import Line, ResumeText, extract  # noqa: E402
 from hiresense.taxonomy import load_taxonomy  # noqa: E402
@@ -145,7 +144,6 @@ def synthetic(taxonomy: dict, make_matchers=baseline_matchers) -> dict:
         smoke = list(csv.DictReader(f))
     build = yaml.safe_load((GRADED / "build.yaml").read_text(encoding="utf-8"))
     variants = {e["resume_id"]: e["counterfactual_of"] for e in build["resumes"] if e.get("counterfactual_of")}
-    target_job = {g["resume_id"]: g["job_id"] for g in grades}
     pdfs = {p.stem: p for p in sorted((GRADED / "pdf").glob("G-*.pdf"))} | \
            {p.stem: p for p in sorted((SMOKE / "pdf").glob("S-*.pdf"))}
     resumes = {rid: extract(p) for rid, p in pdfs.items()}

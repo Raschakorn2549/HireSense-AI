@@ -18,7 +18,6 @@ for _var in ("LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2", "LANGCHAIN_TRACING"):
     os.environ[_var] = "false"
 
 from langchain_ollama import ChatOllama  # noqa: E402
-
 from pydantic import BaseModel  # noqa: E402
 
 from hiresense.llm import Prompt  # noqa: E402

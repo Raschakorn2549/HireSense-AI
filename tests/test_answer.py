@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import math
 
-from hiresense.answer import (Candidate, LiarAnswerer, LLMAnswer, OracleAnswerer, answer, build_answer_prompt,
-                              build_context, check_answer, score_answer)
+from hiresense.answer import Candidate, LiarAnswerer, LLMAnswer, OracleAnswerer, answer, build_answer_prompt, build_context, check_answer, score_answer
 from hiresense.chunk import Chunk
 from hiresense.judge import Quote
 from hiresense.pdf_text import Line, ResumeText

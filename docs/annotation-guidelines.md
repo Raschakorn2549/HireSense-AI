@@ -1,9 +1,11 @@
-# ANNOTATION GUIDELINES
+# Annotation guidelines
+
+*In Thai: the rules for labelling a resume by hand.*
 
 > **ขอบเขตใหม่ 2026-12-01 (charter v2):** ใช้คู่มือนี้กับ **5 ใบเท่านั้น** — เป็นการเช็คเล็ก ๆ
 > ว่าเฉลยอัตโนมัติจาก generator ไม่หลอกตัวเอง (`01-roadmap.md` Phase 1–2)
 > ส่วน Tier B 30 ใบ · การจัดอันดับ 180 คู่ · test–retest ใน §6.2, §9, §11 **ยกเลิกแล้ว**
-> ที่อ้างถึง `01` / `02` ในคู่มือนี้หมายถึงเอกสารใน `docs/archive/v1/`
+> ที่อ้างถึง `01` / `02` ในคู่มือนี้หมายถึงเอกสารเก่าใน[ประวัติของ repo](https://github.com/Raschakorn2549/HireSense-AI/tree/35618f0/docs/archive/v1)
 
 > คู่มือ label ข้อมูลของ HireSense AI
 > สร้าง: 2026-11-17 · แก้ไข: 2026-11-18 (v1.1) · 2026-11-24 (v1.2) · 2026-12-01 (**v2.0 — หลัง pilot 5 ใบ**)

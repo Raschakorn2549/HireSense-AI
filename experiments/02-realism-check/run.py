@@ -6,7 +6,7 @@ agreement CareerCorpus reports.
 
 Privacy: the external files contain real people's resumes. This script writes
 AGGREGATE STATISTICS ONLY — no resume text, no names, no e-mail addresses.
-The external data stays in dataset/raw/ (git-ignored). See docs/archive/v1/02 §2.3.
+The external data stays in dataset/raw/ (git-ignored).
 
 Run from the project root:
     .venv/Scripts/python.exe -I -X utf8 experiments/02-realism-check/run.py
@@ -18,9 +18,8 @@ import json
 import re
 import statistics as st
 import sys
-import zipfile
 import xml.etree.ElementTree as ET
-from collections import Counter
+import zipfile
 from pathlib import Path
 
 import pypdfium2 as pdfium

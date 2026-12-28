@@ -21,7 +21,6 @@ Writes output/retrieval-dev.json (counts and means only).
 from __future__ import annotations
 
 import json
-import math
 import sys
 import time
 from pathlib import Path

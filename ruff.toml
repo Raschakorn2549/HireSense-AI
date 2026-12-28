@@ -1,0 +1,5 @@
+target-version = "py312"
+line-length = 160
+
+[lint]
+select = ["E9", "F", "I"]       # syntax errors, unused or undefined names, order of imports

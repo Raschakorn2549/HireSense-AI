@@ -24,7 +24,7 @@ from psycopg_pool import ConnectionPool
 from hiresense.agent import MAX_STEPS, Agent, Policy, ProposeTool, ReadTool, audit_actions
 from hiresense.agent_tools import SEARCH_K, Pool, Readers, build_pool
 from hiresense.chunk import Chunk, section_chunks
-from hiresense.embed import EmbedError, Embedder
+from hiresense.embed import Embedder, EmbedError
 from hiresense.judge import private_view
 from hiresense.match import Job
 from hiresense.pdf_text import HiddenText, Line, ResumeText, extract

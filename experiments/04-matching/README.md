@@ -1,6 +1,6 @@
 # Experiment 04 — matching and ranking (Phase 3)
 
-Plan: [`docs/phase-3-plan.md`](../../docs/phase-3-plan.md). Every output here is counts only. No
+Plan: [phase-3-plan.md](https://github.com/Raschakorn2549/HireSense-AI/blob/35618f0/docs/phase-3-plan.md) (Thai). Every output here is counts only. No
 resume text and no per-resume score is written, because CareerCorpus holds real people's
 resumes and stays in `dataset/raw/` (git-ignored).
 

@@ -21,13 +21,14 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT), str(HERE)]
 
+from live import BASE, call, new_thread, ok, say  # noqa: E402
+
 from hiresense.agent import Agent  # noqa: E402, F401 — audit_thread needs the same code as the API
 from hiresense.agent_tools import make_tools  # noqa: E402
 from hiresense.api.routes import NoPolicy  # noqa: E402
 from hiresense.db import database_url, open_pool  # noqa: E402
 from hiresense.scenarios import AGENT_DATA, load_scenarios  # noqa: E402
 from hiresense.store_pg import audit_thread, pg_agent  # noqa: E402
-from live import BASE, call, new_thread, ok, say  # noqa: E402
 
 STACK = "hiresense-measure"
 results: list[dict] = []

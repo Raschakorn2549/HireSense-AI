@@ -3,13 +3,13 @@
 Every later step cites evidence as line numbers from here, so these numbers must be
 stable: the same PDF always gives the same lines (no randomness, no model).
 
-Why pypdfium2 and not pdfplumber: experiment 01 (docs/02-findings.md #1) showed
+Why pypdfium2 and not pdfplumber: experiment 01 (docs/findings.md #1) showed
 pdfplumber's default mode interleaves the two columns of a sidebar layout, while
 PDFium reads each column in order.
 
 Sections matter for two reasons:
   - the header and "Personal Details" hold identity and protected attributes, which the
-    matching stage must never see (docs/01-roadmap.md, cross-phase rules);
+    matching stage must never see;
   - "listed only in Skills" vs "used in Experience" is evidence strength (guidelines §4.3).
 Section detection is a heuristic on heading text. It is measured, not assumed:
 see experiments/03-extraction.

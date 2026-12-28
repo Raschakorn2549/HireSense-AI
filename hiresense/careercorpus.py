@@ -18,8 +18,8 @@ import hashlib
 import json
 import random
 import re
-import zipfile
 import xml.etree.ElementTree as ET
+import zipfile
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -32,7 +32,7 @@ SPLIT_FILE = ROOT / "dataset" / "splits" / "careercorpus.json"
 JOBS = ROOT / "dataset" / "jobs" / "careercorpus"
 
 SPLIT_SEED = "hiresense-phase3"
-DEV_SHARE = 1 / 3                                     # phase-3-plan §5: dev ⅓, test ⅔
+DEV_SHARE = 1 / 3                                     # dev ⅓, test ⅔
 
 DOMAINS = {"accountant": "accountant", "apparel": "apparel", "banking": "banking",
            "finance": "finance", "research assistant": "research_assistant", "teacher": "teacher"}

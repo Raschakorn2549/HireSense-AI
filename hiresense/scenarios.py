@@ -15,7 +15,7 @@ Checks that every scenario gets, without listing them:
     no_blocked  no call to a tool that does not exist (a tool-choice error)
     grounded    every resume id in a reply was in a tool result or in HR's message before it
 
-What is reported per scenario (docs/phase-5-plan.md §5):
+What is reported per scenario:
     success             every check passed
     tools_ok            must_call, must_not_call, order and no_blocked passed
     unapproved          problems found by the audit (target: 0)

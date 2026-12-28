@@ -14,9 +14,10 @@ from pathlib import Path
 
 import psycopg
 import pytest
-from psycopg import conninfo, sql
-
 import test_vectorstore as contract
+from psycopg import conninfo, sql
+from test_agent import MAIL, TOOLS, propose
+
 from hiresense.agent import ScriptedPolicy, action_hash
 from hiresense.agent_tools import load_jobs
 from hiresense.db import database_url, migrate, open_pool
@@ -25,11 +26,22 @@ from hiresense.match import Job
 from hiresense.pdf_text import extract
 from hiresense.scenarios import pdf_path
 from hiresense.store_pg import (
-    DIM, PgVectorStore, ThreadBusy, add_resume, audit_thread, index_missing, job_spec, load_pool, load_resumes, outbox, pg_agent,
-    save_jobs, thread_lock, write_action,
+    DIM,
+    PgVectorStore,
+    ThreadBusy,
+    add_resume,
+    audit_thread,
+    index_missing,
+    job_spec,
+    load_pool,
+    load_resumes,
+    outbox,
+    pg_agent,
+    save_jobs,
+    thread_lock,
+    write_action,
 )
 from hiresense.vectorstore import ExactStore
-from test_agent import MAIL, TOOLS, propose
 from tools.seed import check_synthetic, seed, seed_ids, seeded
 
 ROOT = Path(__file__).resolve().parents[1]

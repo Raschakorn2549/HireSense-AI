@@ -9,7 +9,7 @@ Two callers with different needs:
   about. A form the taxonomy marks as ambiguous only counts with context: `find_mentions`.
 
 Both resolve overlaps LONGEST MATCH FIRST — otherwise "js" matches inside "Node.js" and "sql"
-inside "SQL Server" (docs/02-findings.md #5).
+inside "SQL Server" (docs/findings.md #5).
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 TAXONOMY_PATH = ROOT / "dataset" / "taxonomy" / "skills.v0.yaml"
 
-# Sections in which an ambiguous form counts (docs/03-annotation-guidelines.md §4.4).
+# Sections in which an ambiguous form counts (docs/annotation-guidelines.md §4.4).
 SKILL_LIST_SECTIONS = frozenset({"skills"})
 # In an entry marked `requires_context`, forms this short are the ambiguous ones ("ts", "Go",
 # "ML", "R"); the long forms of the same entry ("TypeScript", "golang") need no context.

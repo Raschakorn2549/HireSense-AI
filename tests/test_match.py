@@ -7,8 +7,7 @@ from datetime import date
 
 import pytest
 
-from hiresense.match import (
-    Bm25Matcher, Doc, Job, RandomMatcher, RulesMatcher, TfidfMatcher, fit, matchable_text, resume_doc, tokens)
+from hiresense.match import Bm25Matcher, Doc, Job, RandomMatcher, RulesMatcher, TfidfMatcher, fit, matchable_text, resume_doc, tokens
 from hiresense.metrics import bootstrap_ci, ndcg_at_k, precision_at_k, ranks, spearman
 from hiresense.pdf_text import Line, ResumeText
 from hiresense.taxonomy import load_taxonomy

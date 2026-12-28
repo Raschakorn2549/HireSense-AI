@@ -7,8 +7,7 @@ from array import array
 
 import pytest
 
-from hiresense.embed import (
-    MODELS, TOO_LONG, CachedEmbedder, EmbedError, EmbeddingMatcher, HashEmbedder, OllamaEmbedder, combine, cosine)
+from hiresense.embed import MODELS, TOO_LONG, CachedEmbedder, EmbeddingMatcher, EmbedError, HashEmbedder, OllamaEmbedder, combine, cosine
 from hiresense.match import Doc, Job, resume_doc, section_texts
 from hiresense.pdf_text import Line, ResumeText
 

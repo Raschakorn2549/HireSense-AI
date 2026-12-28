@@ -6,8 +6,21 @@ import pytest
 
 from hiresense.careercorpus import Record
 from hiresense.judge import (
-    CRITERIA, JudgeError, LiarJudge, LLMCriterion, LLMJudgement, OracleJudge, Quote, build_judge_prompt,
-    check_judgement, judge, private_resume, private_view, record_resume, rerank)
+    CRITERIA,
+    JudgeError,
+    LiarJudge,
+    LLMCriterion,
+    LLMJudgement,
+    OracleJudge,
+    Quote,
+    build_judge_prompt,
+    check_judgement,
+    judge,
+    private_resume,
+    private_view,
+    record_resume,
+    rerank,
+)
 from hiresense.pdf_text import Line, ResumeText
 
 

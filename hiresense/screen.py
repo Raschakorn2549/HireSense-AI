@@ -5,7 +5,7 @@
     read_posting(text)        the requirements a job posting states, for HR to correct
 
 The 12 points of Phase 3's judge gave reasons that other lines of the same resume contradicted
-(docs/review-web.md §3.2). Here every row is something code found on a line, or says "not found".
+. Here every row is something code found on a line, or says "not found".
 "Not found" is about the text, not about the person: the page says so.
 
 The name is read from the raw text and is for people only: nothing here goes to a model.

@@ -1,7 +1,6 @@
 """HireSense AI — dataset integrity checker.
 
-Implements the checks promised in docs/archive/v1/02-dataset-strategy.md §8 and
-docs/03-annotation-guidelines.md §8.3, plus one end-to-end check: every skill a
+Implements the checks promised in docs/annotation-guidelines.md §8.3, plus one end-to-end check: every skill a
 generated label claims must actually be readable back out of the rendered PDF.
 (A label can be perfectly consistent with its profile and still be wrong if the
 renderer lost the text.)
@@ -31,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "dataset"
 MANIFEST_PATH = DATASET / "manifest.csv"
 
-# Where each kind of file lives (docs/archive/v1/02 §7).
+# Where each kind of file lives.
 PDF_DIRS = {
     ("smoke", ""): DATASET / "smoke" / "pdf",
     ("eval", "A"): DATASET / "pdf" / "dev",
@@ -236,10 +235,10 @@ def main() -> int:
             pair_problems.append(f"{rid} vs {base}: the text differs outside the identity fields")
     report.check("counterfactual pairs differ only in identity text", pair_problems)
 
-    # ---- human labels (Tier B) — docs/03 §8.3 ----------------------------
+    # ---- human labels (Tier B) — docs/annotation-guidelines.md §8.3 ----------------------------
     # These checks validate FORMAT only. They never compare a human label with the
     # generator's label, so running them during annotation reveals nothing about the
-    # answer (blind annotation, docs/archive/v1/02 §4.2).
+    # answer (blind annotation).
     human: dict[str, dict] = {}
     parse_problems = []
     for p in sorted(HUMAN_LABEL_DIR.glob("*.yaml")) if HUMAN_LABEL_DIR.exists() else []:

@@ -13,8 +13,7 @@ from hiresense.judge import private_view
 from hiresense.pdf_text import Line, ResumeText, extract
 from hiresense.questions import RAG, load_corpus, read_jsonl
 from hiresense.scenarios import pdf_path
-from hiresense.screen import (card, check, key, order, posting_title, read_name, read_posting, requirements, term, unread_dates,
-                              years)
+from hiresense.screen import card, check, key, order, posting_title, read_name, read_posting, requirements, term, unread_dates, years
 from hiresense.taxonomy import load_taxonomy
 
 T = load_taxonomy()[1]
@@ -218,7 +217,7 @@ def test_a_job_that_the_profile_left_out_is_reported():
 # ---- requirements -----------------------------------------------------------------------------------------------
 
 def test_the_reviews_wrong_reasons(corpus):
-    """docs/review-web.md §3.2: what the judge said about these was not what the resume says."""
+    """A review as a recruiter: what the judge said about these was not what the resume says."""
     need = {j: requirements(x.spec, T) for j, x in load_jobs().items()}
     r155 = {c.name: c.state for c in check(card(extract(pdf_path("R-155")), T), need["job-006"], TODAY)}
     assert {r155[n] for n in ("Apache Airflow", "ETL", "Data Modeling")} <= {"met", "listed"}

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/anuphan";
 
-/* The design tokens (docs/phase-6-plan.md §6.3.1). Every page uses these and nothing else.
+/* The design tokens. Every page uses these and nothing else.
    One accent: the blue ink that papers are signed with. Red and green only say "rejected" and "done". */
 @theme {
   --color-*: initial;

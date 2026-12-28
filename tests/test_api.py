@@ -12,10 +12,11 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from test_store_pg import FakeEmbedder, url  # noqa: F401 — `url` is a fixture
 
 from hiresense.agent import Decision
 from hiresense.agent_tools import Readers, load_jobs
-from hiresense.answer import Candidate, LLMAnswer, LiarAnswerer, _shown
+from hiresense.answer import Candidate, LiarAnswerer, LLMAnswer, _shown
 from hiresense.api.app import Part, create_app
 from hiresense.api.engine import Models
 from hiresense.api.routes import MAX_PDF, Service
@@ -24,11 +25,10 @@ from hiresense.db import migrate, open_pool
 from hiresense.embed import EmbedError
 from hiresense.judge import CRITERIA, JudgeError, LiarJudge, LLMCriterion, LLMJudgement, Quote, private_view
 from hiresense.pdf_text import extract
-from hiresense.schema import Evidence, LLMJob, LLMStructure
 from hiresense.scenarios import pdf_path
+from hiresense.schema import Evidence, LLMJob, LLMStructure
 from hiresense.store_pg import add_resume, audit_thread, outbox, save_jobs, thread_lock, write_action
 from hiresense.taxonomy import load_taxonomy
-from test_store_pg import FakeEmbedder, url  # noqa: F401 — `url` is a fixture
 
 IDS = ["R-001", "R-002", "R-003"]
 OK = Part(ok=True, detail="fine")
@@ -565,7 +565,7 @@ def test_a_message_is_taken_once_even_if_its_task_runs_twice(start):
     assert [m["role"] for m in state["messages"]].count("user") == 1 and len(state["pending"]) == 1
 
 
-# ---- step 6.7: what HR decides and corrects by hand (docs/review-web.md) ----------------------------------------
+# ---- step 6.7: what HR decides and corrects by hand ----------------------------------------
 
 def test_a_skill_question_needs_no_model_and_names_everyone(start):
     api = start(work=False)                                         # nothing works on the queue
@@ -809,11 +809,11 @@ def test_an_edited_letter_waits_and_is_sent_as_edited(api):
 
 def test_attack_an_edit_cannot_change_more_than_the_words(api):
     t = letter(api)
-    url = f"/agent/threads/{t['id']}/letters/"
+    letters = f"/agent/threads/{t['id']}/letters/"
     words = {"subject": "x", "body": "x"}
     for extra in ({"to": "R-003"}, {"approved": True}, {"args": {}}):
-        assert api.put(url + t["pending"][0]["id"], json=words | extra).status_code == 422
-    assert api.put(url + "a99", json=words).status_code == 409
+        assert api.put(letters + t["pending"][0]["id"], json=words | extra).status_code == 422
+    assert api.put(letters + "a99", json=words).status_code == 409
     s = ask_agent(api, "shortlist R-001")
     assert api.put(f"/agent/threads/{s['id']}/letters/a1", json=words).status_code == 409
     assert api.get(f"/agent/threads/{t['id']}").json()["pending"] == t["pending"] and done(api, t["id"]) == []

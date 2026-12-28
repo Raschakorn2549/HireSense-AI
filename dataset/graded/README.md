@@ -1,7 +1,7 @@
 # Graded set and counterfactual pairs (Phase 3, step 3.2)
 
 These synthetic resumes check that rankings make sense, and test the matchers for bias
-(`docs/phase-3-plan.md` §3.2, §4). They are **not** used to choose a method, and their numbers
+([phase-3-plan.md](https://github.com/Raschakorn2549/HireSense-AI/blob/35618f0/docs/phase-3-plan.md) §3.2, §4, in Thai). They are **not** used to choose a method, and their numbers
 are not the phase's main result. That comes from CareerCorpus.
 
 ```bash

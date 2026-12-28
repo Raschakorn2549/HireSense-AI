@@ -1,6 +1,6 @@
 # 07 — The system (Phase 6)
 
-Plan and targets, fixed before measuring: [`docs/phase-6-plan.md`](../../docs/phase-6-plan.md) §5.
+Plan and targets, fixed before measuring: [phase-6-plan.md](https://github.com/Raschakorn2549/HireSense-AI/blob/35618f0/docs/phase-6-plan.md) (Thai) §5.
 Everything here uses dev data, all of it synthetic; no test set was opened in Phase 6.
 The baseline is the same code called directly: the system must not be worse.
 Everything was measured again on 2026-12-29, after steps 6.7 to 6.9 and the three rounds on the pages. The numbers below are from that run.
@@ -40,7 +40,7 @@ The repair was written from those 50, so 50 others were read afterwards. Same mo
 
 ## Skill questions, after a review (`run_find.py` → `find-dev.json`)
 
-Step 6.7. [A review as a recruiter](../../docs/review-web.md) found that Ask named 16 of 90 people for 8 skills. A question that
+Step 6.7. [A review as a recruiter](https://github.com/Raschakorn2549/HireSense-AI/blob/35618f0/docs/review-web.md) found that Ask named 16 of 90 people for 8 skills. A question that
 only names skills is now answered by searching every resume; the model gets the others.
 
 | 150 synthetic resumes with an answer key | by words (now) | by the model (before) |

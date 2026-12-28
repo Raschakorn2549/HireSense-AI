@@ -1,6 +1,6 @@
 # Experiment 05 — asking questions about the resume pool (Phase 4, RAG)
 
-Plan: [`docs/phase-4-plan.md`](../../docs/phase-4-plan.md). The corpus and questions are synthetic
+Plan: [phase-4-plan.md](https://github.com/Raschakorn2549/HireSense-AI/blob/35618f0/docs/phase-4-plan.md) (Thai). The corpus and questions are synthetic
 ([`dataset/rag/`](../../dataset/rag/README.md)). Outputs hold counts only. When Kaggle joins as a
 haystack (step 4.4), its text never leaves the machine.
 

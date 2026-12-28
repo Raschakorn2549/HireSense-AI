@@ -35,12 +35,13 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT), str(HERE)]
 
+from live import call, new_thread, ok, wait  # noqa: E402
+
 from hiresense.api.app import MODELS  # noqa: E402
 from hiresense.find import ask  # noqa: E402
 from hiresense.questions import read_jsonl  # noqa: E402
 from hiresense.scenarios import AGENT_DATA, load_scenarios  # noqa: E402
 from hiresense.taxonomy import load_taxonomy  # noqa: E402
-from live import call, new_thread, ok, wait  # noqa: E402
 
 
 def spread(values: list[float]) -> dict:

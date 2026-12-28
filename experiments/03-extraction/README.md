@@ -1,6 +1,6 @@
 # Experiment 03 — reading resumes (Phase 2)
 
-Plan: [`docs/phase-2-plan.md`](../../docs/phase-2-plan.md). This folder collects the measurements
+Plan: [phase-2-plan.md](https://github.com/Raschakorn2549/HireSense-AI/blob/35618f0/docs/phase-2-plan.md) (Thai). This folder collects the measurements
 for each step. Only aggregate numbers are kept here; Kaggle resumes are real people and stay in
 the git-ignored `dataset/raw/`.
 
@@ -39,7 +39,7 @@ of scope) · ~0.07 s per file · white-on-light text in 3 files (20 characters i
    gap, restores them. A fixed threshold on font size failed twice: PDFium's reported size is
    unscaled (19 for ~10 pt text), and tight glyph boxes made "EXPERIENCE" into "EXPERI ENCE".
 2. **PDFium tells all three hidden-text techniques apart**: transparent has fill alpha 0
-   (pdfplumber reports it as black — docs/02-findings.md #4), tiny has size 1, white has
+   (pdfplumber reports it as black — docs/findings.md #4), tiny has size 1, white has
    RGB 255. White is only hidden on a light background, so the page is rendered and the pixels
    around the character are sampled — template T2 prints the name in white on a dark band.
 3. Tests that pass on the first run were checked by breaking the code on purpose: removing the
@@ -324,7 +324,7 @@ to a fraction of its length.
 
 ## Step 3.0 — hybrid reader (prompt-v4): the model reads jobs and degrees, rules read skills
 
-Plan: [`docs/phase-3-plan.md`](../../docs/phase-3-plan.md) §3.0. The model answers in `LLMStructure`
+Plan: [phase-3-plan.md](https://github.com/Raschakorn2549/HireSense-AI/blob/35618f0/docs/phase-3-plan.md) (Thai) §3.0. The model answers in `LLMStructure`
 (experience + education only); `check_answer` evidence-checks it and takes skills from rules-v2.
 Same model and settings as 2.6 (qwen3.5:4b-q4_K_M, temperature 0, seed 0, `num_predict` 4,096).
 

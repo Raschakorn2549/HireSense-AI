@@ -6,8 +6,7 @@ from collections import Counter
 
 import pytest
 
-from hiresense.questions import (QUOTAS, Facts, answers_for, assign_splits, checked_descriptions, generate,
-                                 load_corpus, read_jsonl, RAG)
+from hiresense.questions import QUOTAS, RAG, Facts, answers_for, assign_splits, checked_descriptions, generate, load_corpus, read_jsonl
 from hiresense.taxonomy import find_skills, load_taxonomy
 
 _, TAX = load_taxonomy()

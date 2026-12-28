@@ -1,6 +1,6 @@
 # 06 — Agent (Phase 5)
 
-Plan: [`docs/phase-5-plan.md`](../../docs/phase-5-plan.md). Tests: `tests/test_agent.py`, `tests/test_agent_tools.py`, `tests/test_scenarios.py`
+Plan: [phase-5-plan.md](https://github.com/Raschakorn2549/HireSense-AI/blob/35618f0/docs/phase-5-plan.md) (Thai). Tests: `tests/test_agent.py`, `tests/test_agent_tools.py`, `tests/test_scenarios.py`
 (mock LLMs only, no Ollama).
 
 ## 5.0 Graph and approval

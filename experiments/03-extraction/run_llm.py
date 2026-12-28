@@ -3,7 +3,7 @@
 Answers go through hiresense.cache: a rerun with the same model, settings, prompt and schema
 replays the saved answer (cache/, git-ignored) instead of calling the model.
 
-Dev first, test only for reporting (docs/phase-2-plan.md §5):
+Dev first, test only for reporting:
     .venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/run_llm.py --model qwen3.5:4b --ids S-001
     .venv/Scripts/python.exe -I -X utf8 experiments/03-extraction/run_llm.py --model qwen3.5:4b --split dev
     ... --prompt prompt-v4      the hybrid (step 3.0): the model reads jobs and degrees, rules read skills
@@ -20,7 +20,6 @@ import argparse
 import json
 import re
 import sys
-import time
 from collections import Counter
 from pathlib import Path
 
@@ -29,9 +28,9 @@ sys.path.insert(0, str(ROOT))
 from hiresense.cache import CachedReader  # noqa: E402
 from hiresense.evaluate import load_generator_keys, load_human_keys, score  # noqa: E402
 from hiresense.llm import PROMPT_VERSION, PROMPTS, build_prompt, check_answer, read_resume  # noqa: E402
-from hiresense.schema import LLMResume  # noqa: E402
 from hiresense.ollama_reader import OllamaReader, ReaderError  # noqa: E402
 from hiresense.pdf_text import extract  # noqa: E402
+from hiresense.schema import LLMResume  # noqa: E402
 from hiresense.taxonomy import load_taxonomy  # noqa: E402
 
 PDFS = {p.stem: p for p in sorted((ROOT / "dataset" / "smoke" / "pdf").glob("S-*.pdf"))
@@ -65,7 +64,6 @@ def main() -> None:
 
     predictions, totals, failures = {}, Counter(), []
     for rid in ids:
-        start = time.perf_counter()
         resume = extract(PDFS[rid])
         try:
             if args.rescore:

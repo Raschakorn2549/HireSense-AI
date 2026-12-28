@@ -32,12 +32,11 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from hiresense import careercorpus as cc  # noqa: E402
 from hiresense.cache import CachedReader  # noqa: E402
 from hiresense.embed import CachedEmbedder, EmbeddingMatcher, OllamaEmbedder  # noqa: E402
 from hiresense.judge import CRITERIA, JUDGE_VERSION, JudgeError, judge, private_resume, record_resume, rerank  # noqa: E402
 from hiresense.match import TfidfMatcher, fit, resume_doc  # noqa: E402
-from hiresense.metrics import ndcg_at_k, precision_at_k, spearman  # noqa: E402
+from hiresense.metrics import precision_at_k, spearman  # noqa: E402
 from hiresense.ollama_reader import OllamaReader  # noqa: E402
 from hiresense.pdf_text import extract  # noqa: E402
 

@@ -22,8 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from hiresense.careercorpus import (  # noqa: E402
-    DEV_SHARE, DOMAINS, LEVELS, SPLIT_FILE, SPLIT_SEED, job_text, load, load_split, split)
+from hiresense.careercorpus import DEV_SHARE, DOMAINS, LEVELS, SPLIT_FILE, SPLIT_SEED, job_text, load, load_split, split  # noqa: E402
 
 OUT = Path(__file__).parent / "output" / "careercorpus-prep.json"
 

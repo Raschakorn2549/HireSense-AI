@@ -42,7 +42,7 @@ class EmbedModel:
     num_ctx: int = 8192
 
 
-# Prompt formats from the model cards (checked 2026-12-08, docs/phase-3-plan.md §7):
+# Prompt formats from the model cards (checked 2026-12-08):
 #   Qwen3-Embedding: "Instruct: {task}\nQuery:{query}" for queries, nothing for documents
 #   bge-m3: no instruction on either side
 MODELS = {

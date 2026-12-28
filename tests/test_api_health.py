@@ -6,8 +6,8 @@ import re
 import subprocess
 import sys
 import threading
-from importlib import metadata
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from importlib import metadata
 from pathlib import Path
 
 import pytest

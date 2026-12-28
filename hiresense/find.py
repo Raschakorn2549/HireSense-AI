@@ -1,7 +1,7 @@
 """Step 6.7 — "who has used X?" answered by looking for X in every resume, without a model.
 
 The retrieval of Phase 4 reads the 10 closest passages, so a question that 27 people fit could
-never name them all: a review found 16 of 90 (docs/review-web.md §3.1). A skill's name is
+never name them all: a review found 16 of 90. A skill's name is
 something code can look for, everywhere, in milliseconds. The model keeps the questions that
 need reading.
 

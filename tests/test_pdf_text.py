@@ -13,8 +13,8 @@ import yaml
 
 from hiresense.pdf_text import (
     IDENTITY_SECTIONS,
-    ResumeText,
     Line,
+    ResumeText,
     contact_lines,
     extract,
     heading_section,

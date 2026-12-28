@@ -1,4 +1,4 @@
-"""Step 5.1 — choose k for the agent's search tool again, on NEW questions (phase-5-plan §4.3).
+"""Step 5.1 — choose k for the agent's search tool again, on NEW questions.
 
     .venv/Scripts/python.exe -I -X utf8 experiments/06-agent/choose_k.py
 

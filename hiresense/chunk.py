@@ -4,7 +4,7 @@ Input is always `judge.private_view(...)`: identity sections removed, personal d
 numbered again from 1 (findings #54), hidden text already left out by pdf_text. A chunk keeps the
 range of those line numbers, so an answer can cite them and the checker can verify the quote.
 
-Two schemes (docs/phase-4-plan.md §6 step 4.3):
+Two schemes:
 
   section  one chunk per section; the experience section is cut once more, one chunk per job
   window   N lines at a time, moving N/2 lines: every pair of neighbouring lines shares a window,

@@ -5,7 +5,7 @@ Answer keys:
                Known by construction, so exact — but synthetic text is easier than real text.
   human      — dataset/labels/resumes/E-*.yaml marked done (5 resumes, guidelines v1.2).
 
-Splits (docs/phase-2-plan.md §5): tune on `dev`, report on `test`. Never tune on `test`.
+Splits: tune on `dev`, report on `test`. Never tune on `test`.
 
 Every metric is micro-averaged over (resume, item) pairs. A field an extractor did not
 attempt (None) is reported as "not attempted", not as zero.

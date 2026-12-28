@@ -7,7 +7,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints, field_validator
 
-from hiresense.agent_tools import JOB_ID, RESUME_ID
+from hiresense.agent_tools import RESUME_ID
 from hiresense.api.engine import DEFAULT_TOP
 from hiresense.find import Change
 from hiresense.schema import Degree, Extraction

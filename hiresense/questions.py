@@ -11,7 +11,7 @@ A question lists:
 
 Skills, job titles and degree fields are each assigned to dev or test once, and a question goes to
 the split its conditions belong to (a question mixing a dev and a test condition is dropped). Tuning
-on dev therefore never sees a test skill's answers (docs/phase-4-plan.md §4.2).
+on dev therefore never sees a test skill's answers.
 """
 
 from __future__ import annotations

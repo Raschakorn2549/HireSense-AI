@@ -1,7 +1,7 @@
 # RAG corpus (Phase 4, step 4.1)
 
 150 synthetic resumes with an exact answer key, for asking questions like "who has used Docker at work?"
-(`docs/phase-4-plan.md` §4.1). Everything here is generated. Do not edit it by hand: change
+([phase-4-plan.md](https://github.com/Raschakorn2549/HireSense-AI/blob/35618f0/docs/phase-4-plan.md) §4.1, in Thai). Everything here is generated. Do not edit it by hand: change
 `hiresense/ragcorpus.py` and rebuild.
 
 ```bash

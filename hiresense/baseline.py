@@ -11,7 +11,7 @@ Two versions:
   rules-v1 — no idea of intent: "eager to learn Rust" yields `rust`.
   rules-v2 — drops skills that follow an intent cue ("currently learning", "interested in",
              "no experience with") up to the end of that sentence, even across a line wrap.
-             The cue list comes from the decision table in docs/03-annotation-guidelines.md §4.3
+             The cue list comes from the decision table in docs/annotation-guidelines.md §4.3
              and the dev set. ⚠️ The test set's trap sentences had already been seen while
              analysing rules-v1, so v2's trap score on `test` is not a clean held-out number.
 v2 is the baseline the LLM must beat: a weak baseline flatters any model.

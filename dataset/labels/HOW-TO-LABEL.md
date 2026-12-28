@@ -1,6 +1,6 @@
 # วิธี label ทีละขั้น (pilot 5 ใบ)
 
-> กฎฉบับเต็มอยู่ที่ `docs/03-annotation-guidelines.md` · ไฟล์นี้คือขั้นตอนปฏิบัติ
+> กฎฉบับเต็มอยู่ที่ `docs/annotation-guidelines.md` · ไฟล์นี้คือขั้นตอนปฏิบัติ
 > เวลาที่ใช้โดยประมาณ: ตั้งค่าครั้งแรก 5 นาที · label ใบละ ~22 นาที (วัดจาก pilot)
 > ปรับตามคู่มือ v2.0 แล้ว (2026-12-01) · ใช้ `guidelines_version: "2.0"` และ `taxonomy_version: "0.3"` กับใบใหม่
 
@@ -17,12 +17,12 @@
 ## ขั้นที่ 0 — เตรียม (ทำครั้งเดียว)
 
 1. เปิด **VS Code**
-2. เมนู **File → Open Folder…** → เลือก `C:\HR-Project` → กด **Select Folder**
+2. เมนู **File → Open Folder…** → เลือกโฟลเดอร์โปรเจกต์ → กด **Select Folder**
    (ถ้าถามว่า "Do you trust the authors" ให้กด **Yes, I trust the authors**)
 3. แถบซ้ายจะเห็นรายการไฟล์ — โฟลเดอร์เฉลยถูกซ่อนไว้ให้แล้ว
 4. เปิดไฟล์ 2 ไฟล์นี้ค้างไว้เป็นแท็บ:
    - `dataset/taxonomy/skill-ids.md` — รายการ id ทักษะ
-   - `docs/03-annotation-guidelines.md` — ไปที่ §4.3 **ตารางตัดสิน** (ใช้บ่อยที่สุด)
+   - `docs/annotation-guidelines.md` — ไปที่ §4.3 **ตารางตัดสิน** (ใช้บ่อยที่สุด)
 
 ## ขั้นที่ 1 — เลือก 5 ใบแบบสุ่ม
 
@@ -32,7 +32,7 @@
 ## ขั้นที่ 2 — ทำทีละใบ (ทำซ้ำ 5 รอบ)
 
 ### 2.1 เปิดไฟล์
-- **PDF:** ใน File Explorer ของ Windows ไปที่ `C:\HR-Project\dataset\pdf\eval\` → ดับเบิลคลิก `E-00X.pdf` (จะเปิดใน Edge)
+- **PDF:** ใน File Explorer ของ Windows ไปที่ `dataset\pdf\eval\` ในโฟลเดอร์โปรเจกต์ → ดับเบิลคลิก `E-00X.pdf` (จะเปิดใน Edge)
 - **ไฟล์ label:** ใน VS Code เปิด `dataset/labels/resumes/E-00X.yaml`
 - วางสองหน้าต่างซ้าย–ขวา (กด `Windows + ←` และ `Windows + →`)
 - **เริ่มจับเวลา** (นาฬิกามือถือก็ได้)

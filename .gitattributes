@@ -11,3 +11,9 @@
 *.jpg  binary
 *.jpeg binary
 *.zip  binary
+
+# GitHub: leave data and generated files out of the language bar and fold them in diffs.
+dataset/**                  linguist-vendored
+experiments/**/output/**    linguist-generated
+web/src/api-types.ts        linguist-generated
+web/package-lock.json       linguist-generated

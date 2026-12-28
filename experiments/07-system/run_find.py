@@ -3,7 +3,7 @@
     .venv/Scripts/python.exe -I -B -X utf8 experiments/07-system/run_find.py            # the rules, ~10 s, no model
     .venv/Scripts/python.exe -I -B -X utf8 experiments/07-system/run_find.py --model    # also asks the model (Ollama, ~1.5 min)
 
-docs/review-web.md §3.1 found that Ask named 16 of 90 people for 8 skills. Measured here on the 150
+A review as a recruiter found that Ask named 16 of 90 people for 8 skills. Measured here on the 150
 synthetic resumes, whose answer key says which skills each person used at work and which they only state:
 
   skills   "Who has used X at work?" for every skill in the pool, by rules

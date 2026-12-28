@@ -78,7 +78,7 @@ class SqliteVecStore:
     """A vec0 table (cosine distance) plus a table mapping our string ids to SQLite rowids."""
 
     def __init__(self, dim: int, path: Path | str = ":memory:"):
-        import sqlite_vec            # imported here: the rest of hiresense does not need it
+        import sqlite_vec  # imported here: the rest of hiresense does not need it
 
         self.dim = dim
         if path != ":memory:":

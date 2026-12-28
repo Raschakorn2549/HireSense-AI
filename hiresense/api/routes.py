@@ -34,7 +34,14 @@ from hiresense.find import ask as read_question
 from hiresense.judge import private_view
 from hiresense.pdf_text import ResumeText, extract
 from hiresense.store_pg import (
-    AlreadyStored, InUse, ThreadBusy, delete_resume, insert_upload, load_resumes, pg_agent, set_decision,
+    AlreadyStored,
+    InUse,
+    ThreadBusy,
+    delete_resume,
+    insert_upload,
+    load_resumes,
+    pg_agent,
+    set_decision,
 )
 from hiresense.taxonomy import load_taxonomy
 

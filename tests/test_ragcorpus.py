@@ -7,15 +7,12 @@ import itertools
 import sys
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from resumegen import personal_details, validate_identity, validate_profile  # noqa: E402
 
-from hiresense.ragcorpus import (FAMILIES, TemplateWriter, bullet_problems, build_entry,  # noqa: E402
-                                 fallback_bullet, sample_identity, sample_profile, write_bullets)
+from hiresense.ragcorpus import FAMILIES, TemplateWriter, build_entry, bullet_problems, fallback_bullet, sample_identity, sample_profile, write_bullets  # noqa: E402
 from hiresense.taxonomy import load_taxonomy  # noqa: E402
 
 _, TAX = load_taxonomy()
