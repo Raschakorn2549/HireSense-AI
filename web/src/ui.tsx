@@ -1,9 +1,12 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import type { Resume } from "./api-types";
-import { useWords } from "./i18n";
+import { useWords, type Words } from "./i18n";
 import { usePeople } from "./people";
 
 // The pieces every page is made of: words on the left, the paper they are about on the desk to the right.
+
+/** "Power BI or Tableau", in the page's language. The names themselves stay as they are. */
+export const eitherOf = (name: string, t: Words) => name.split(" or ").join(t.ask.or);
 
 export const isWide = () => matchMedia("(min-width: 64rem)").matches;
 export const showDesk = () => document.getElementById("desk")?.scrollIntoView({ behavior: "smooth" });
@@ -11,7 +14,7 @@ export const showDesk = () => document.getElementById("desk")?.scrollIntoView({ 
 /** `short`: on a narrow screen the desk follows at once, because it is what the page is for. */
 export function Split({ label, children, foot, desk, short }: { label: string; children: ReactNode; foot?: ReactNode; desk: ReactNode; short?: boolean }) {
   return (
-    <main tabIndex={-1} className="grid outline-none flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <main tabIndex={-1} className="grid grid-cols-[minmax(0,1fr)] outline-none flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       {/* A narrow screen shows the desk below: a full screen of height keeps it from jumping while this side loads. */}
       <section aria-label={label} className={`relative flex flex-col lg:min-h-0 ${short ? "" : "min-h-[calc(100dvh-6rem)]"}`}>
         <div className="flex-1 px-5 sm:px-10 lg:overflow-y-auto">
@@ -30,7 +33,7 @@ export function Split({ label, children, foot, desk, short }: { label: string; c
 
 export function DeskSide({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <aside id="desk" aria-label={label} className="relative flex scroll-mt-24 flex-col bg-desk px-5 py-8 sm:px-10 lg:min-h-0 lg:overflow-y-auto lg:py-10">
+    <aside id="desk" aria-label={label} className="relative flex scroll-mt-24 flex-col bg-desk px-5 py-6 sm:px-10 sm:py-8 lg:min-h-0 lg:overflow-y-auto lg:py-10">
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col">{children}</div>
     </aside>
   );
@@ -87,6 +90,24 @@ export function More<T>({ items, of, step = 20, children }: { items: T[]; of?: s
 export const Writing = ({ widths = [92, 78, 45] }: { widths?: number[] }) => (
   <div aria-hidden="true">{widths.map((w) => <div key={w} className="writing mt-4" style={{ width: `${w}%` }} />)}</div>
 );
+
+/** How long the work has taken, so that a slow model does not look like a stuck page. */
+export function Elapsed({ since }: { since: string | null | undefined }) {
+  const { t } = useWords();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const seconds = since ? Math.max(0, Math.floor((now - Date.parse(since)) / 1000)) : 0;
+  return (
+    <p className="text-small text-soft">
+      {/* Not read out: it changes every second. */}
+      {since && <span aria-hidden="true" className="mr-3 tabular-nums">{t.elapsed(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`)}</span>}
+      {t.mayLeave}
+    </p>
+  );
+}
 
 type ComposerProps = {
   label: string; placeholder: string; send: string; help: ReactNode; max: number; min?: number;

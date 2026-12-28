@@ -12,7 +12,10 @@ from hiresense.api.engine import DEFAULT_TOP
 from hiresense.schema import Degree, Extraction
 
 Place = Literal["work", "other", "learning"]
-Status = Literal["shortlist", "hold", "rejected"]
+Status = Literal["new", "hold", "shortlist", "interview", "offer", "hired", "rejected", "withdrawn"]
+JobState = Literal["draft", "open", "closed"]
+# Why somebody is out. All about the job: age, sex or looks are not on the list on purpose.
+Reason = Literal["", "skills", "experience", "education", "interview", "salary", "filled", "other_offer", "no_reply", "other"]
 
 
 class Request(BaseModel):
@@ -123,7 +126,18 @@ class Accepted(BaseModel):
 class Decision(BaseModel):
     job: str
     applied: bool = Field(description="HR says that they applied for this job.")
-    status: Status | None = Field(description="null: not decided.")
+    status: Status | None = Field(description="null: not a candidate for this job, there is only a note.")
+    reason: Reason
+    note: str = Field(description="HR's own words about this person and this job.")
+
+
+class Event(BaseModel):
+    """One change of where somebody stands."""
+    job: str
+    status: Status | None = Field(description="null: no longer a candidate for this job.")
+    reason: Reason
+    actor: Literal["hr", "assistant"] | None = Field(description="assistant: HR approved its shortlist. null: not recorded.")
+    at: datetime
 
 
 class ResumeItem(BaseModel):
@@ -191,6 +205,7 @@ class UnreadJob(BaseModel):
 
 
 class Resume(ResumeItem):
+    history: list[Event] = Field(description="Every change of where they stand, newest first.")
     lines: list[ResumeLine]
     hidden: list[Hidden] = Field(description="Text a person cannot see on the page. No model gets it.")
     profile: Extraction | None = Field(description="What was read, before any correction.")
@@ -208,18 +223,25 @@ class Uploaded(BaseModel):
 class JobItem(BaseModel):
     id: str
     title: str
-    shortlisted: int = Field(description="Candidates on its shortlist.")
+    state: JobState
+    openings: int | None = Field(description="How many people to hire. null: not said.")
+    counts: dict[str, int] = Field(description="Candidates by status. A status nobody has is left out.")
 
 
 class Needs(BaseModel):
-    """What a job requires, as code can check it. Skills by name."""
+    """What a job requires, as code can check it. Skills by name; "X or Y" is met by either."""
     model_config = ConfigDict(extra="forbid")
-    required: list[text(1, 60)] = Field(max_length=30)
-    preferred: list[text(1, 60)] = Field(max_length=30)
+    required: list[text(1, 200)] = Field(max_length=30)
+    preferred: list[text(1, 200)] = Field(max_length=30)
     min_years: float | None = Field(ge=0, le=50)
     max_years: float | None = Field(ge=0, le=50)
     min_degree: Degree | None
     fields: list[text(1, 100)] = Field(max_length=20, description="Fields of study the posting names. Shown, not checked.")
+
+
+class PostingRead(BaseModel):
+    title: str | None
+    needs: Needs
 
 
 class JobPosting(JobItem):
@@ -234,7 +256,7 @@ class Check(BaseModel):
     state: Literal["met", "listed", "learning", "missing", "unknown"] = Field(description=(
         "Skill: met = in the work history, listed = only elsewhere. unknown: the page has nothing to judge it by."))
     lines: list[int]
-    value: str = Field(description="Years worked, or the degree found.")
+    value: str = Field(description="Years worked, the degree found, or which of \"X or Y\".")
 
 
 class Screened(BaseModel):
@@ -245,6 +267,8 @@ class Screened(BaseModel):
     checks: list[Check]
     applied: bool
     status: Status | None
+    reason: Reason
+    note: str
 
 
 # ---- requests ----
@@ -253,6 +277,8 @@ class JobRequest(Request):
     title: text(2, 120)
     text: text(20, 20_000)
     needs: Needs
+    state: JobState = "open"
+    openings: int | None = Field(default=None, ge=1, le=999)
 
 
 class PostingRequest(Request):
@@ -260,9 +286,12 @@ class PostingRequest(Request):
 
 
 class DecisionRequest(Request):
-    """Both values are stored as given."""
+    """Stored as given, except that a missing note leaves the old one, and so does a missing reason
+    as long as the status is the same. Somebody who applied is a candidate: null becomes "new"."""
     applied: StrictBool
-    status: Status | None = Field(description="null: not decided.")
+    status: Status | None = Field(description="null: not a candidate for this job.")
+    reason: Reason | None = Field(default=None, description="Why somebody is out: only with rejected or withdrawn.")
+    note: text(0, 1000) | None = Field(default=None, description="HR's own words. null: leave the note as it is.")
 
 
 class LetterRequest(Request):

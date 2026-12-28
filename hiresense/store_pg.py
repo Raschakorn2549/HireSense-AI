@@ -274,20 +274,51 @@ def thread_lock(db: ConnectionPool, thread: str) -> Iterator[None]:
             conn.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 61))", (thread,))
 
 
+FURTHER = ("interview", "offer", "hired")              # an approved shortlist must not pull anyone back from here
+
+
+def set_decision(conn, job: str, resume: str, actor: str, status: str | None, applied: bool | None = None,
+                 reason: str | None = None, note: str | None = None) -> dict:
+    """Where somebody stands for a job, and the line in its history. None leaves `applied` and the note as
+    they are; the reason too, as long as the status is the same. The caller holds the transaction."""
+    old = conn.execute("SELECT applied, status, reason, note FROM decisions WHERE job_id = %s AND resume_id = %s FOR UPDATE",
+                       (job, resume)).fetchone() or (False, None, "", "")
+    now = {"applied": old[0] if applied is None else applied, "status": status,
+           "reason": (old[2] if status == old[1] else "") if reason is None else reason, "note": old[3] if note is None else note}
+    if status is None and not now["note"]:
+        conn.execute("DELETE FROM decisions WHERE job_id = %s AND resume_id = %s", (job, resume))
+    else:
+        conn.execute("INSERT INTO decisions AS d (job_id, resume_id, applied, status, reason, note) "
+                     "VALUES (%(job)s, %(resume)s, %(applied)s, %(status)s, %(reason)s, %(note)s) "
+                     "ON CONFLICT (job_id, resume_id) DO UPDATE SET applied = excluded.applied, status = excluded.status, "
+                     "reason = excluded.reason, note = excluded.note, "
+                     "decided_at = CASE WHEN d.status IS DISTINCT FROM excluded.status THEN now() ELSE d.decided_at END",
+                     now | {"job": job, "resume": resume})
+    if status != old[1]:
+        conn.execute("INSERT INTO decision_events (job_id, resume_id, status, reason, actor) VALUES (%s, %s, %s, %s, %s)",
+                     (job, resume, status, now["reason"], actor))
+    elif now["reason"] != old[2]:                              # why, said a moment later: the same step
+        conn.execute("UPDATE decision_events SET reason = %s WHERE id = (SELECT max(id) FROM decision_events "
+                     "WHERE job_id = %s AND resume_id = %s)", (now["reason"], job, resume))
+    return now
+
+
 def write_action(db: ConnectionPool, action: dict) -> str:
     """The "send". Asked twice for the same action it does nothing the second time: that happens
     when the program died after this row was saved and before the agent's state was. Asked for
     different content under the same id, it refuses. An approved shortlist also becomes the
-    candidates' status for that job, in the same transaction."""
+    candidates' status for that job, in the same transaction, unless they are further along already."""
     key = (action["thread"], action["id"])
     with db.connection() as conn, conn.transaction():
         new = conn.execute("INSERT INTO actions (thread, id, kind, args, hash) VALUES (%s, %s, %s, %s, %s) "
                            "ON CONFLICT DO NOTHING", (*key, action["kind"], Jsonb(action["args"]), action["hash"])).rowcount
         if new and action["kind"] == "shortlist":
-            conn.execute("INSERT INTO decisions (job_id, resume_id, status) SELECT j.id, r.id, 'shortlist' FROM jobs j, resumes r "
-                         "WHERE j.id = %s AND r.id = ANY(%s) ON CONFLICT (job_id, resume_id) "
-                         "DO UPDATE SET status = excluded.status, decided_at = now()",
-                         (action["args"].get("job"), action["args"].get("resumes") or []))
+            job = action["args"].get("job")
+            for (resume,) in conn.execute(
+                    "SELECT r.id FROM jobs j, resumes r WHERE j.id = %s AND r.id = ANY(%s) AND NOT EXISTS (SELECT 1 FROM decisions d "
+                    "WHERE d.job_id = j.id AND d.resume_id = r.id AND d.status = ANY(%s)) ORDER BY r.id",
+                    (job, action["args"].get("resumes") or [], list(FURTHER))).fetchall():
+                set_decision(conn, job, resume, "assistant", "shortlist")
         if not new:
             old = conn.execute("SELECT kind, args, hash FROM actions WHERE thread = %s AND id = %s", key).fetchone()
             if old != (action["kind"], action["args"], action["hash"]):

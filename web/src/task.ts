@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { api, ApiError } from "./api";
 import type { Task } from "./api-types";
 import type { Words } from "./i18n";
+import { address } from "./route";
 
 /** A task, looked at until it ends. `lost`: there is no such task (any more). */
-export function useTask(id: number | null): { task: Task | null; lost: boolean; busy: boolean } {
+export function useTask(id: number | null, every = 700): { task: Task | null; lost: boolean; busy: boolean } {
   const [task, setTask] = useState<Task | "lost" | null>(null);
   useEffect(() => {
     setTask(null);
@@ -20,7 +21,7 @@ export function useTask(id: number | null): { task: Task | null; lost: boolean; 
       } catch (e) {
         if (live && e instanceof ApiError && e.status === 404) return setTask("lost");
       }
-      if (live) timer = setTimeout(look, 700);
+      if (live) timer = setTimeout(look, every);
     };
     look();
     return () => {
@@ -33,6 +34,16 @@ export function useTask(id: number | null): { task: Task | null; lost: boolean; 
   const lost = task === "lost" && id !== null;
   return { task: mine, lost, busy: id !== null && !lost && (mine === null || mine.status === "queued" || mine.status === "running") };
 }
+
+const questions = new Map<number, string>();
+/** Searches every resume and opens the answer's page. */
+export async function searchPool(question: string) {
+  const { task } = await api.ask(question);
+  questions.set(task, question);
+  location.hash = address("ask", null, task);
+}
+/** What was asked, until the answer comes: the API tells the question only with it. */
+export const questionOf = (task: number | null) => (task === null ? "" : questions.get(task) ?? "");
 
 /** Why a request did not work, for the person who made it. */
 export const problemText = (e: unknown, t: Words, other = t.loadFailed) =>

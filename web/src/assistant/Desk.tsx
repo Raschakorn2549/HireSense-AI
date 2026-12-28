@@ -39,17 +39,17 @@ function Content({ action }: { action: Action }) {
         {t.to} <button type="button" className="press-text" onClick={() => open({ resume: to })}><Who id={to} /></button>
       </p>
       <h3 className="mt-1 text-lead font-semibold">{subject}</h3>
-      <p className="mt-6 max-w-prose whitespace-pre-line break-words">{body}</p>
-      {based_on.length > 0 && (
-        <section className="mt-8">
-          <h4 className="text-small text-soft">{t.evidence}</h4>
-          <ul className="mt-2 space-y-1">
+      {/* Above the letter: below it nobody saw it before they approved. */}
+      {!based_on.length ? <p className="mt-3 text-small text-soft">{t.noEvidence}</p> : (
+        <section className="mt-4 rounded-sheet bg-desk px-4 py-3">
+          <h4 className="text-small font-medium">{t.evidence}</h4>
+          <ul className="mt-1">
             {based_on.map((quote) => {
               const [, line, words] = quote.match(/^L(\d+): (.*)$/s) ?? [null, "", quote];
               return (
                 <li key={quote}>
                   <button type="button" onClick={() => open({ resume: to, seen: line ? Number(line) : undefined })}
-                    className="-mx-3 block w-[calc(100%+1.5rem)] rounded-lg px-3 py-2 text-left text-small transition-colors duration-200 hover:bg-pen-wash">
+                    className="-mx-2 block w-[calc(100%+1rem)] rounded-lg px-2 py-1.5 text-left text-small transition-colors duration-200 hover:bg-pen-wash">
                     <span lang="en">“{words}”</span>
                     {line && <span className="ml-2 whitespace-nowrap font-medium text-pen">{t.seeInResume}</span>}
                   </button>
@@ -59,6 +59,7 @@ function Content({ action }: { action: Action }) {
           </ul>
         </section>
       )}
+      <p className="mt-6 max-w-prose whitespace-pre-line break-words">{body}</p>
     </>
   );
 }
@@ -97,13 +98,13 @@ function Sheet({ action, answer, signed, busy, onAnswer, alone, onEdit }: SheetP
       {/* The assistant's own letters open like this (hiresense/drafts.py); one that HR rewrote needs no warning. */}
       {email && !signed && String(action.args.body).startsWith("Dear candidate,") && <p className="mb-5 border-b border-line pb-4">{t.checkLetter}</p>}
       <Content action={action} />
-      {email && !signed && <button type="button" className="press-text mt-5 py-2" disabled={busy} onClick={() => setEditing(true)}>{t.letter.edit}</button>}
       <div className={`-mx-6 mt-6 flex min-h-12 flex-wrap items-center justify-end gap-3 rounded-b-sheet border-t border-line bg-paper px-6 py-4 sm:-mx-10 sm:px-10 ${alone ? "sticky bottom-0 lg:-bottom-10" : ""}`}>
         {signed ? (
           <p role="status" className="flex items-center gap-3 font-medium text-pen"><Tick />{t.signed}</p>
         ) : (
           <>
             <p className="basis-full text-small">{email ? t.outboxNote : t.shortlistNote}</p>
+            {email && <button type="button" className="press mr-auto border border-line hover:bg-desk" disabled={busy} onClick={() => setEditing(true)}>{t.letter.edit}</button>}
             <button type="button" disabled={busy} aria-pressed={alone ? undefined : answer === false}
               className={look(false)} onClick={() => onAnswer(false)}>{email ? t.rejectEmail : t.rejectList}</button>
             <button type="button" disabled={busy} aria-pressed={alone ? undefined : answer === true}

@@ -1,4 +1,4 @@
-import { type DragEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { type DragEvent, type FormEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, ApiError } from "./api";
 import type { Decision, Edits, Education, Extraction, Job, JobItem, Resume, Skill, EditedJob } from "./api-types";
 import { useWords } from "./i18n";
@@ -6,10 +6,13 @@ import { HideNames, usePeople, Who } from "./people";
 import { asJob, current, ProfileForm } from "./ProfileForm";
 import { useOpenResume } from "./ResumeDrawer";
 import { address, type Route } from "./route";
-import { problemText, useTask } from "./task";
-import { DeskSide, EmptyDesk, isWide, More, Opening, ResumeLines, Sheet, Split, Writing } from "./ui";
+import { isOut, tone } from "./stages";
+import { problemText, searchPool, useTask } from "./task";
+import { DeskSide, Elapsed, EmptyDesk, isWide, More, Opening, ResumeLines, Sheet, Split, Writing } from "./ui";
 
 const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_FILES = 20;                      // the queue takes 50 tasks, and each file is read by the model
+type Sent = { name: string; resume?: string; task?: number; problem?: { text: string; stored?: string } };
 
 export function Resumes({ route: { item, task } }: { route: Route }) {
   return item ? <OneResume key={item} id={item} taskId={task} /> : <AllResumes />;
@@ -23,6 +26,7 @@ function useUploadProblem() {
     if (!(e instanceof ApiError)) return { text: errors.other };
     if (e.status === 409) return { text: errors.stored, stored: e.message.match(/R-\d+/)?.[0] };
     if (e.status === 413) return { text: errors.size };
+    if (e.status === 429) return { text: errors.queue };
     const why = ([["in Thai", errors.thai], ["not a PDF", errors.type], ["pages", errors.pages], ["cannot be opened", errors.damaged], ["no resume text", errors.empty]])
       .find(([words]) => e.message.includes(words));
     return { text: why?.[1] ?? errors.other };
@@ -38,79 +42,142 @@ function useJobs(): JobItem[] {
 /** Where somebody stands, in one line per job. */
 function Standing({ decisions }: { decisions: Decision[] }) {
   const { t } = useWords();
-  const tone = { shortlist: "text-done", hold: "text-ink", rejected: "text-no" };
-  return decisions.map((d) => (
+  return decisions.flatMap((d) => (!d.status ? [] : (
     <span key={d.job} className="block whitespace-nowrap">
-      {d.job} <span className={`font-medium ${d.status ? tone[d.status] : "text-ink"}`}>{d.status ? t.match.statuses[d.status] : t.match.applied}</span>
+      {d.job} <span className={`font-medium ${tone(d.status)}`}>{t.match.statuses[d.status]}</span>
     </span>
-  ));
+  )));
 }
 
-function Upload() {
+type ForJob = { id: string; onChange: () => void; onStored: (resume: string) => void };
+
+/** `into`: on a job's page, where the files are its applicants' and the page stays open. */
+export function Upload({ into }: { into?: ForJob }) {
   const { t } = useWords();
   const explain = useUploadProblem();
   const { reload } = usePeople();
-  const jobs = useJobs();
-  const [job, setJob] = useState("");
+  const jobs = useJobs().filter((x) => x.state !== "closed");
+  const [chosenJob, setJob] = useState("");
+  const job = into?.id ?? chosenJob;
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [sending, setSending] = useState(false);
-  const [problem, setProblem] = useState<{ text: string; stored?: string } | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [files, setFiles] = useState<Sent[]>([]);
 
-  const add = async (file: File | undefined) => {
-    if (!file || sending) return;
-    setProblem(null);
-    if (file.size > MAX_BYTES) return setProblem({ text: t.resumes.errors.size });
+  // One file opens its page; several stay here, each with how it went. They are sent one after the other.
+  const add = async (list: FileList | null) => {
+    const chosen = [...(list ?? [])];
+    if (!chosen.length || sending) return;
+    setProblem(chosen.length > MAX_FILES ? t.resumes.tooMany(MAX_FILES) : null);
+    setFiles([]);
+    if (chosen.length > MAX_FILES) return;
     setSending(true);
-    try {
-      const { resume, task } = await api.upload(file, job || null);
-      reload();
-      location.hash = address("resumes", resume, task);
-    } catch (e) {
-      setProblem(explain(e));
-      setSending(false);
+    const done: Sent[] = [];
+    for (const file of chosen) {
+      let one: Sent = { name: file.name };
+      try {
+        if (file.size > MAX_BYTES) one.problem = { text: t.resumes.errors.size };
+        else one = { ...one, ...await api.upload(file, job || null) };
+      } catch (e) {
+        one.problem = explain(e);
+      }
+      done.push(one);
+      if (chosen.length > 1 || one.problem || into) setFiles([...done]);
     }
+    setSending(false);
+    reload();
+    into?.onChange();
+    if (!into && chosen.length === 1 && done[0].resume) location.hash = address("resumes", done[0].resume, done[0].task);
   };
   const drop = (e: DragEvent) => {
     e.preventDefault();
     setOver(false);
-    add(e.dataTransfer.files[0]);
+    add(e.dataTransfer.files);
   };
   return (
-    <div className="mt-8">
-      <p className="mb-4 font-medium">{t.resumes.englishOnly}</p>
-      <label className="mb-4 block"><span className="text-small text-soft">{t.resumes.forJob}</span>
+    <div className={into ? "" : "mt-8"}>
+      <p className={into ? "mb-3 text-small" : "mb-4 font-medium"}>{t.resumes.englishOnly}</p>
+      {!into && <label className="mb-4 block"><span className="text-small text-soft">{t.resumes.forJob}</span>
         <select className="field w-full" value={job} onChange={(e) => setJob(e.target.value)}>
           <option value="">{t.resumes.noJob}</option>
           {jobs.map((x) => <option key={x.id} value={x.id}>{x.title} ({x.id})</option>)}
-        </select></label>
+        </select></label>}
       <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}
-        className={`flex flex-wrap items-center justify-between gap-4 rounded-field px-6 py-6 transition-colors duration-200 ${over ? "bg-pen-wash" : "bg-desk"}`}>
+        className={`flex flex-wrap items-center justify-between gap-4 rounded-field px-6 py-6 transition-colors duration-200 ${over ? "bg-pen-wash" : into ? "border border-line bg-paper" : "bg-desk"}`}>
         <p role="status" className="font-medium">{sending ? t.resumes.sending : t.resumes.drop}</p>
-        <input ref={input} type="file" accept="application/pdf,.pdf" className="hidden" aria-label={t.resumes.choose}
-          onChange={(e) => { add(e.target.files?.[0]); e.target.value = ""; }} />
+        <input ref={input} type="file" multiple accept="application/pdf,.pdf" className="hidden" aria-label={t.resumes.choose}
+          onChange={async (e) => { const box = e.target; await add(box.files); box.value = ""; }} />
         <button type="button" className="press-main" disabled={sending} onClick={() => input.current?.click()}>{t.resumes.choose}</button>
       </div>
-      <p className="mt-3 px-6 text-small text-soft">{t.resumes.limits}</p>
-      {problem && (
-        <p role="alert" className="mt-3 px-6 text-no">
-          {problem.text} {problem.stored && <a className="press-text ml-1" href={address("resumes", problem.stored)}>{t.resumes.errors.open(problem.stored)}</a>}
-        </p>
+      <p className="mt-3 px-6 text-small text-soft">{t.resumes.limits(MAX_FILES)}</p>
+      {problem && <p role="alert" className="mt-3 px-6 text-no">{problem}</p>}
+      {files.length > 0 && (
+        <div className="mt-4 px-6">
+          {files.length > 1 && !sending && <p role="status" className="font-medium">{t.resumes.added(files.filter((x) => x.resume).length, files.length)}</p>}
+          <ul className="divide-y divide-line">{files.map((x, i) => <SentFile key={i} file={x} into={into} />)}</ul>
+        </div>
       )}
     </div>
   );
 }
 
-function AllResumes() {
+function SentFile({ file, into }: { file: Sent; into?: ForJob }) {
+  const { t } = useWords();
+  const w = t.resumes;
+  const { task } = useTask(file.task ?? null, 3000);
+  const { reload } = usePeople();
+  const status = task?.status;
+  useEffect(() => {
+    if (status !== "done") return;
+    reload();
+    into?.onChange();
+  }, [status, reload]);
+  return (
+    <li className="py-2 text-small">
+      <span className="break-words font-medium">{file.name}</span>
+      {file.problem ? (
+        <span role="alert" className="block text-no">
+          {file.problem.text} {file.problem.stored && <a className="press-text ml-1" href={address("resumes", file.problem.stored)}>{w.errors.open(file.problem.stored)}</a>}
+          {into && file.problem.stored && <button type="button" className="press-text ml-3" onClick={() => into.onStored(file.problem!.stored!)}>{t.match.addToJob}</button>}
+        </span>
+      ) : (
+        <span className="block text-soft">
+          {status === "done" ? w.readOne : status === "failed" ? <span className="text-no">{w.readFailed}</span> : status === "queued" && task?.ahead ? t.queued(task.ahead) : w.readingOne}
+          {file.resume && <a className="press-text ml-3" href={address("resumes", file.resume, status === "done" ? undefined : file.task)}>{w.errors.open(file.resume)}</a>}
+        </span>
+      )}
+    </li>
+  );
+}
+
+export function AllResumes() {
   const { t } = useWords();
   const { items, reload, hideNames } = usePeople();
   const [words, setWords] = useState("");
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   useEffect(reload, [reload]);
+  const search = async (question: string) => {
+    setSending(true);
+    setProblem(null);
+    await searchPool(question).catch((e) => {
+      setProblem(problemText(e, t));
+      setSending(false);
+    });
+  };
 
   // Those HR added come first: the newest are what HR is working on.
   const all = Array.isArray(items) ? [...items.filter((x) => x.origin === "upload").reverse(), ...items.filter((x) => x.origin !== "upload")] : [];
   const wanted = words.trim().toLowerCase();
   const shown = all.filter((x) => `${x.id} ${hideNames ? "" : `${x.name ?? ""} ${x.source}`} ${x.title ?? ""}`.toLowerCase().includes(wanted));
+  const long = wanted.length >= 3;
+  // Enter after a name or an id must not send it to the slow search: the list below has found it.
+  const isPerson = long && shown.some((x) => `${x.id} ${hideNames ? "" : x.name ?? ""}`.toLowerCase().includes(wanted));
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (long && !isPerson && !sending) search(words.trim());
+  };
   return (
     <Split short label={t.nav.resumes} desk={
       <DeskSide label={t.resumes.title}>
@@ -119,12 +186,25 @@ function AllResumes() {
         {Array.isArray(items) && !items.length && <EmptyDesk>{t.resumes.empty}</EmptyDesk>}
         {all.length > 0 && (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <h2 className="text-title font-semibold" role="status">{t.resumes.count(shown.length)}</h2>
-              <input type="search" value={words} onChange={(e) => setWords(e.target.value)} aria-label={t.people.find} placeholder={t.people.find} className="field w-full sm:w-72" />
+            <form role="search" onSubmit={submit}>
+              <input type="search" value={words} maxLength={300} onChange={(e) => setWords(e.target.value)} aria-label={t.ask.find} aria-describedby="search-help" placeholder={t.ask.find} className="field w-full" />
+              <div id="search-help" className="mt-2 px-1 text-small">
+                {long ? (
+                  <button type={isPerson ? "button" : "submit"} disabled={sending} onClick={isPerson ? () => search(words.trim()) : undefined}
+                    className={shown.length ? "press-text break-words py-1.5 text-left" : "press-main my-2 max-w-full break-words text-left"}>{sending ? t.ask.starting : t.ask.inside(words.trim())}</button>
+                ) : (
+                  <p className="py-1.5 text-soft">{t.ask.findHint}{" "}
+                    {t.ask.examples.map((x) => <button key={x} type="button" lang="en" className="press-text mr-4" disabled={sending} onClick={() => search(x)}>{x}</button>)}
+                  </p>
+                )}
+              </div>
+            </form>
+            {problem && <p role="alert" className="text-no">{problem}</p>}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6">
+              <h2 className="text-lead font-semibold" role="status">{t.resumes.count(shown.length)}</h2>
+              <HideNames />
             </div>
-            <HideNames />
-            {!shown.length && <p className="py-10 text-soft">{t.resumes.none}</p>}
+            {!shown.length && <p className="py-6 text-soft">{t.resumes.none}</p>}
             <More items={shown} of={wanted} step={30}>
               {(part) => part.length > 0 && (
                 <div className="mt-3"><Sheet><ul className="-my-6 divide-y divide-line">
@@ -148,7 +228,13 @@ function AllResumes() {
         )}
       </DeskSide>
     }>
-      <Opening title={t.resumes.title} text={t.resumes.text}><Upload /></Opening>
+      {isWide() ? <Opening title={t.resumes.title} text={t.resumes.text}><Upload /></Opening> : (
+        // On a narrow screen the search comes first: it is used more often than the upload.
+        <>
+          <h1 className="text-title font-semibold tracking-tight">{t.resumes.title}</h1>
+          <details className="mt-2"><summary className="press-text w-fit cursor-pointer py-2">{t.resumes.add}</summary><p className="mt-2 text-soft">{t.resumes.text}</p><Upload /></details>
+        </>
+      )}
     </Split>
   );
 }
@@ -224,6 +310,7 @@ function OneResume({ id, taskId }: { id: string; taskId: number | null }) {
         <div className="mt-8">
           <p role="status">{task?.status === "queued" && task.ahead ? t.queued(task.ahead) : t.resumes.reading}</p>
           <p className="text-small text-soft">{t.waitHint}</p>
+          {task && <Elapsed since={task.created_at} />}
           <Writing widths={[70, 90, 55, 80]} />
         </div>
       )}
@@ -253,16 +340,19 @@ function OneResume({ id, taskId }: { id: string; taskId: number | null }) {
 
 /** The jobs this person applied for or was considered for. */
 function Jobs({ resume, onChange }: { resume: Resume; onChange: () => void }) {
-  const { t } = useWords();
+  const { t, language } = useWords();
   const w = t.resumes;
   const jobs = useJobs();
+  const title = (job: string) => jobs.find((x) => x.id === job)?.title ?? job;
+  const time = new Intl.DateTimeFormat(language === "th" ? "th-TH" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
   const [problem, setProblem] = useState<string | null>(null);
   const put = (job: string, applied: boolean) => {
     const old = resume.decisions.find((d) => d.job === job);
     setProblem(null);
-    api.decide(job, resume.id, { applied, status: old?.status ?? null }).then(onChange, (e) => setProblem(problemText(e, t, t.saveFailed)));
+    // Taken back before anything was decided: they are no candidate at all.
+    api.decide(job, resume.id, { applied, status: !applied && old?.status === "new" ? null : old?.status ?? null }).then(onChange, (e) => setProblem(problemText(e, t, t.saveFailed)));
   };
-  const others = jobs.filter((x) => !resume.decisions.some((d) => d.job === x.id && d.applied));
+  const others = jobs.filter((x) => x.state !== "closed" && !resume.decisions.some((d) => d.job === x.id && d.applied));
   return (
     <section className="mt-5">
       <h2 className="text-small text-soft">{w.jobs}</h2>
@@ -270,12 +360,28 @@ function Jobs({ resume, onChange }: { resume: Resume; onChange: () => void }) {
         <ul>
           {resume.decisions.map((d) => (
             <li key={d.job} className="flex flex-wrap items-baseline gap-x-4 py-1">
-              <a className="press-text" href={address("match", d.job)}>{jobs.find((x) => x.id === d.job)?.title ?? d.job}</a>
-              <span className="text-small">{[d.applied && t.match.applied, d.status && t.match.statuses[d.status]].filter(Boolean).join(" · ")}</span>
+              <a className="press-text" href={address("match", d.job)}>{title(d.job)}</a>
+              {d.status && <span className={`text-small font-medium ${tone(d.status)}`}>{t.match.statuses[d.status]}{isOut(d.status) && d.reason && ` · ${t.match.reasons[d.reason]}`}</span>}
+              {d.status && <span className="text-small text-soft">{d.applied ? t.match.applied : t.match.addedByHr}</span>}
               {d.applied && <button type="button" className="press-text text-small" onClick={() => put(d.job, false)}>{w.notApplied}</button>}
+              {d.note && <span className="basis-full whitespace-pre-line break-words text-small"><span className="text-soft">{t.match.note}:</span> {d.note}</span>}
             </li>
           ))}
         </ul>
+      )}
+      {resume.history.length > 0 && (
+        <details>
+          <summary className="press-text w-fit cursor-pointer py-1.5 text-small">{w.history(resume.history.length)}</summary>
+          <ol className="mb-2 space-y-1 border-l-2 border-line pl-4 text-small">
+            {resume.history.map((e, i) => (
+              <li key={i}>
+                <time dateTime={e.at} className="text-soft">{time.format(new Date(e.at))}</time> · {title(e.job)} ·{" "}
+                <span className={e.status ? `font-medium ${tone(e.status)}` : ""}>{e.status ? t.match.statuses[e.status] : w.takenOff}</span>
+                {e.reason && ` · ${t.match.reasons[e.reason]}`}{e.actor === "assistant" && <span className="text-soft"> · {w.byList}</span>}
+              </li>
+            ))}
+          </ol>
+        </details>
       )}
       <select aria-label={w.addApplied} className="field mt-2 w-full" value="" onChange={(e) => e.target.value && put(e.target.value, true)}>
         <option value="">{w.addApplied}</option>

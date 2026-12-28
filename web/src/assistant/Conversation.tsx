@@ -1,6 +1,7 @@
 import type { Action, Message, Task, Thread, ToolUse } from "../api-types";
 import { useWords } from "../i18n";
 import { AgentText } from "../ResumeDrawer";
+import { Elapsed } from "../ui";
 
 function Step({ tool }: { tool: ToolUse }) {
   const { t } = useWords();
@@ -46,7 +47,8 @@ function Working({ messages, task }: { messages: Message[]; task: Task | null })
   const text = task?.status === "queued" ? t.queued(task.ahead) : label ? t.doing(label) : t.thinking;
   return (
     <div className="pt-2">
-      <p role="status" className="text-small text-soft">{text}</p>
+      <p role="status" className="font-medium">{text}</p>
+      <Elapsed since={task?.created_at} />
       {[92, 78, 45].map((w) => <div key={w} className="writing mt-4" style={{ width: `${w}%` }} />)}
     </div>
   );

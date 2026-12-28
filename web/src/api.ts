@@ -1,5 +1,5 @@
 import type {
-  Accepted, DecisionRequest, Done, Edits, Health, JobItem, JobPosting, JobRequest, LetterRequest, Needs, Resume, ResumeItem,
+  Accepted, DecisionRequest, Done, Edits, Health, JobItem, JobPosting, JobRequest, LetterRequest, PostingRead, Resume, ResumeItem,
   ResumeResult, Screened, Task, Thread, ThreadItem, Uploaded, WaitingThread,
 } from "./api-types";
 
@@ -32,7 +32,7 @@ export const api = {
   job: (id: string) => call<JobPosting>(`/jobs/${id}`),
   newJob: (job: JobRequest) => call<JobPosting>("/jobs", job),
   changeJob: (id: string, job: JobRequest) => call<JobPosting>(`/jobs/${id}`, job, "PUT"),
-  readPosting: (text: string) => call<Needs>("/postings", { text }),
+  readPosting: (text: string) => call<PostingRead>("/postings", { text }),
   skills: () => call<string[]>("/skills"),
   candidates: (job: string) => call<Screened[]>(`/jobs/${job}/candidates`),
   decide: (job: string, resume: string, decision: DecisionRequest) => call<DecisionRequest>(`/jobs/${job}/candidates/${resume}`, decision, "PUT"),

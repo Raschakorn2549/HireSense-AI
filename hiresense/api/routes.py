@@ -33,7 +33,7 @@ from hiresense.find import ask as read_question
 from hiresense.judge import private_view
 from hiresense.pdf_text import ResumeText, extract
 from hiresense.store_pg import (
-    AlreadyStored, InUse, ThreadBusy, delete_resume, insert_upload, load_resumes, pg_agent,
+    AlreadyStored, InUse, ThreadBusy, delete_resume, insert_upload, load_resumes, pg_agent, set_decision,
 )
 from hiresense.taxonomy import load_taxonomy
 
@@ -134,8 +134,7 @@ def spec_of(title: str, needs: s.Needs, old: dict | None = None) -> dict:
     taxonomy = load_taxonomy()[1]
 
     def ids(names: list[str]) -> list[str]:
-        terms = (screen.term(n, taxonomy) for n in names)
-        return list(dict.fromkeys(t.skill or t.name for t in terms))
+        return list(dict.fromkeys(screen.key(screen.term(n, taxonomy)) for n in names))
     required = ids(needs.required)
     return {**(old or {}), "title": title, "required_skills": required,
             "preferred_skills": [x for x in ids(needs.preferred) if x not in required],
@@ -193,7 +192,7 @@ def make_router(service: Service) -> APIRouter:
     def known() -> dict[str, dict]:
         """What the lists show about each person, on top of the stored row."""
         decided: dict[str, list] = {}
-        for d in service.rows("SELECT resume_id, job_id AS job, applied, status FROM decisions ORDER BY job_id"):
+        for d in service.rows("SELECT resume_id, job_id AS job, applied, status, reason, note FROM decisions ORDER BY job_id"):
             decided.setdefault(d.pop("resume_id"), []).append(d)
         return {rid: {"name": p.card.name, "title": p.title, "years": p.years, "decisions": decided.get(rid, [])}
                 for rid, p in service.people.all().items()}
@@ -218,6 +217,8 @@ def make_router(service: Service) -> APIRouter:
         names = load_taxonomy()[1]
         skills = [x["id"] for x in (row["extraction"] or {}).get("skills", [])]
         return s.Resume(**{k: row[k] for k in s.ResumeItem.model_fields}, profile=row["extraction"],
+                        history=service.rows("SELECT job_id AS job, status, reason, actor, at FROM decision_events "
+                                             "WHERE resume_id = %s ORDER BY id DESC", (resume_id,)),
                         edits=person.edits, unread=[s.UnreadJob.model_validate(vars(x)) for x in unread], thai=is_thai(resume),
                         skill_names={x: names[x]["canonical"] if x in names else x for x in skills},
                         lines=[s.ResumeLine(no=li.no, page=li.page, section=li.section, text=li.text,
@@ -285,8 +286,9 @@ def make_router(service: Service) -> APIRouter:
 
     # ---- F2: jobs and ranking ----
 
-    jobs = ("SELECT id, coalesce(spec ->> 'title', id) AS title, text, spec, (SELECT count(*) FROM decisions d "
-            "WHERE d.job_id = jobs.id AND d.status = 'shortlist') AS shortlisted FROM jobs ")
+    jobs = ("SELECT id, coalesce(spec ->> 'title', id) AS title, text, spec, state, openings, (SELECT coalesce(jsonb_object_agg(status, n), '{}') "
+            "FROM (SELECT status, count(*) AS n FROM decisions d WHERE d.job_id = jobs.id AND status IS NOT NULL GROUP BY status) c) "
+            "AS counts FROM jobs ")
 
     @r.get("/jobs")
     def list_jobs() -> list[s.JobItem]:
@@ -298,11 +300,11 @@ def make_router(service: Service) -> APIRouter:
         return sorted({x["canonical"] for x in load_taxonomy()[1].values()}, key=str.lower)
 
     @r.post("/postings")
-    def read_posting(body: s.PostingRequest) -> s.Needs:
-        """The requirements a pasted posting seems to state, for HR to correct. Stores nothing."""
+    def read_posting(body: s.PostingRequest) -> s.PostingRead:
+        """The title and requirements a pasted posting seems to state, for HR to correct. Stores nothing."""
         n = screen.read_posting(body.text, load_taxonomy()[1])
-        return s.Needs(required=[t.name for t in n.required][:30], preferred=[t.name for t in n.preferred][:30],
-                       min_years=n.min_years, max_years=n.max_years, min_degree=n.min_degree, fields=[])
+        return s.PostingRead(title=screen.posting_title(body.text), needs=s.Needs(required=[t.name for t in n.required][:30], preferred=[t.name for t in n.preferred][:30],
+                       min_years=n.min_years, max_years=n.max_years, min_degree=n.min_degree, fields=list(n.fields)[:20]))
 
     @r.post("/jobs", status_code=201)
     def new_job(body: s.JobRequest) -> s.JobPosting:
@@ -313,16 +315,16 @@ def make_router(service: Service) -> APIRouter:
             if number > 999:
                 raise HTTPException(422, "there is no room for more jobs (999)")
             job_id = f"job-{number:03d}"
-            conn.execute("INSERT INTO jobs (id, text, spec) VALUES (%s, %s, %s)",
-                         (job_id, body.text, Jsonb(spec_of(body.title, body.needs))))
+            conn.execute("INSERT INTO jobs (id, text, spec, state, openings) VALUES (%s, %s, %s, %s, %s)",
+                         (job_id, body.text, Jsonb(spec_of(body.title, body.needs)), body.state, body.openings))
         return get_job(job_id)
 
     @r.put("/jobs/{job_id}")
     def change_job(job_id: JobId, body: s.JobRequest) -> s.JobPosting:
         old = one(jobs + "WHERE id = %s", job_id, "job")
         with service.db.connection() as conn:
-            conn.execute("UPDATE jobs SET text = %s, spec = %s WHERE id = %s",
-                         (body.text, Jsonb(spec_of(body.title, body.needs, old["spec"])), job_id))
+            conn.execute("UPDATE jobs SET text = %s, spec = %s, state = %s, openings = %s WHERE id = %s",
+                         (body.text, Jsonb(spec_of(body.title, body.needs, old["spec"])), body.state, body.openings, job_id))
         return get_job(job_id)
 
     @r.get("/jobs/{job_id}/candidates")
@@ -336,23 +338,21 @@ def make_router(service: Service) -> APIRouter:
             d = decided.get(rid, {})
             rows.append((*screen.order(checks), rid, s.Screened(
                 resume=rid, name=p.card.name, title=p.title, years=p.years, checks=[s.Check(**vars(c)) for c in checks],
-                applied=d.get("applied", False), status=d.get("status"))))
+                applied=d.get("applied", False), status=d.get("status"), reason=d.get("reason", ""), note=d.get("note", ""))))
         return [x[-1] for x in sorted(rows, key=lambda x: x[:-1])]
 
     @r.put("/jobs/{job_id}/candidates/{resume_id}")
     def decide(job_id: JobId, resume_id: ResumeId, body: s.DecisionRequest) -> s.DecisionRequest:
         """HR's own decision about a candidate. It is a note on this machine: nothing is sent."""
-        with service.db.connection() as conn:
-            if body.status is None and not body.applied:
-                conn.execute("DELETE FROM decisions WHERE job_id = %s AND resume_id = %s", (job_id, resume_id))
-                return body
-            try:
-                conn.execute("INSERT INTO decisions (job_id, resume_id, applied, status) VALUES (%s, %s, %s, %s) "
-                             "ON CONFLICT (job_id, resume_id) DO UPDATE SET applied = excluded.applied, status = excluded.status, "
-                             "decided_at = now()", (job_id, resume_id, body.applied, body.status))
-            except errors.ForeignKeyViolation as e:
-                raise HTTPException(404, f"there is no job {job_id} or no resume {resume_id}") from e
-        return body
+        status = body.status or ("new" if body.applied else None)
+        if body.reason and status not in ("rejected", "withdrawn"):
+            raise HTTPException(422, "a reason goes with rejected or withdrawn")
+        try:
+            with service.db.connection() as conn, conn.transaction():
+                now = set_decision(conn, job_id, resume_id, "hr", status, body.applied, body.reason, body.note)
+        except errors.ForeignKeyViolation as e:
+            raise HTTPException(404, f"there is no job {job_id} or no resume {resume_id}") from e
+        return s.DecisionRequest(**now)
 
     @r.get("/jobs/{job_id}")
     def get_job(job_id: JobId) -> s.JobPosting:

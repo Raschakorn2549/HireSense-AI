@@ -92,6 +92,10 @@ def main() -> int:
 
         show(f"resumes/{best}")
         shot("resume")
+        # A job in the middle of hiring: the page shows nobody until somebody applied or was added.
+        for person, status in zip(ok("/jobs/job-002/candidates"), ("interview", "shortlist", "new", "new", "rejected")):
+            body = {"applied": True, "status": status} | ({"reason": "skills"} if status == "rejected" else {})
+            ok(f"/jobs/job-002/candidates/{person['resume']}", body, method="PUT")
         show("match/job-002")
         shot("match")
         show(f"ask/{asked}")
@@ -101,9 +105,9 @@ def main() -> int:
         show("assistant")
         frames: list = []
         film(page, frames, lambda: True)
-        page.get_by_role("button", name="Invite R-047 to an interview").click()          # sends it at once
+        page.get_by_role("button", name="Invite R-041 to an interview").click()          # sends it at once
         sent = time.time()
-        approve = page.get_by_role("button", name="Approve sending")
+        approve = page.get_by_role("button", name="Approve letter", exact=True)
         film(page, frames, lambda: approve.count() > 0, 90)
         answered = time.time()
         until = time.time() + 4                        # time to read the letter

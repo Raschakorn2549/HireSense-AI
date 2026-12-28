@@ -192,18 +192,44 @@ def unread_dates(spans: Sequence[Span], used: Sequence[int]) -> list[Span]:
 # ---- a job's requirements ------------------------------------------------------------------------
 
 @dataclass(frozen=True)
+class Either:
+    """"Power BI or Tableau": one of them is enough."""
+    terms: tuple[Term, ...]
+
+    @property
+    def name(self) -> str:
+        return " or ".join(t.name for t in self.terms)
+
+
+@dataclass(frozen=True)
 class Requirements:
-    required: tuple[Term, ...] = ()
-    preferred: tuple[Term, ...] = ()
+    required: tuple[Term | Either, ...] = ()
+    preferred: tuple[Term | Either, ...] = ()
     min_years: float | None = None
     max_years: float | None = None
     min_degree: str | None = None
     fields: tuple[str, ...] = ()                     # shown to HR, not judged
 
 
-def term(name: str, taxonomy: dict[str, dict]) -> Term:
-    """A skill as HR typed it: the taxonomy's, by id or by any of its names, else the word itself."""
+_OR = re.compile(r"\s+or\s+|\s*หรือ\s*", re.I)
+
+
+def either(terms: Sequence[Term]) -> Term | Either:
+    once = tuple(dict.fromkeys(terms))
+    return once[0] if len(once) == 1 else Either(once)
+
+
+def key(t: Term | Either) -> str:
+    """How a requirement is stored: taxonomy ids where there is one, else HR's words."""
+    return " or ".join(map(key, t.terms)) if isinstance(t, Either) else t.skill or t.name
+
+
+def term(name: str, taxonomy: dict[str, dict]) -> Term | Either:
+    """A skill as HR typed it: the taxonomy's, by id or by any of its names, else the word itself.
+    "X or Y" is met by either."""
     name = re.sub(r"\s+", " ", name).strip()
+    if len(parts := [p for p in _OR.split(name) if p]) > 1:
+        return either([term(p, taxonomy) for p in parts])
     if name in taxonomy:
         return Term(taxonomy[name]["canonical"], name)
     for m in all_mentions(name, taxonomy):
@@ -230,7 +256,7 @@ class Check:
     required: bool
     state: State                                     # unknown: nothing on the page to judge it by
     lines: tuple[int, ...] = ()                      # the PDF's
-    value: str = ""                                  # years worked, or the degree found
+    value: str = ""                                  # years worked, the degree found, or which of "X or Y"
 
 
 _SKILL_STATE: dict[str | None, State] = {"work": "met", "other": "listed", "learning": "learning", None: "missing"}
@@ -242,10 +268,13 @@ def check(c: Card, need: Requirements, today: date, corrected: Sequence | None =
     out = []
     for terms, required in ((need.required, True), (need.preferred, False)):
         for t in terms:
-            found = term_uses(t, c.private, c.skills)
+            options = t.terms if isinstance(t, Either) else (t,)
+            each = {o.name: term_uses(o, c.private, c.skills) for o in options}
+            found = [u for uses_ in each.values() for u in uses_]
             place = best(found)
+            named = ", ".join(n for n, u in each.items() if best(u) == place) if place and len(options) > 1 else ""
             lines = sorted({c.original[u.line] for u in found if u.place == place})
-            out.append(Check("skill", t.name, required, _SKILL_STATE[place], tuple(lines[:3])))
+            out.append(Check("skill", t.name, required, _SKILL_STATE[place], tuple(lines[:3]), named))
     if need.min_years:
         jobs = c.spans if corrected is None else corrected
         worked = years(jobs, today)
@@ -276,17 +305,102 @@ _YEARS = re.compile(r"(\d{1,2})\s*(?:(?:-|–|to|ถึง)\s*(\d{1,2}))?\s*\+?\
 _THAI_DEGREE = (("phd", "ปริญญาเอก"), ("master", "ปริญญาโท"), ("bachelor", "ปริญญาตรี"), ("vocational", "ปวส"), ("vocational", "ปวช"))
 
 
+# "Bachelor's degree or higher in Statistics, Economics or a related field": what was studied, up to
+# where the line goes on to something else.
+_STUDY = re.compile(r"(?:\bdegrees?|\bbachelor\S*|\bmaster\S*|\bph\.?d\.?|\bdiploma|\b[bm]\.?sc\.?)(?=\s)"
+                    r"(?:(?!experience|years?|\d)[^.;:]){0,30}?\s(?:in|of)\s+|สาขา(?:วิชา)?\s*", re.I)
+_STUDY_END = re.compile(r"[.;()]|\b(?:with|from|plus|preferred|required|strong|solid|good|proficien\w*|experienced?|knowledge|"
+                        r"skills?|abilit\w*|familiar\w*|hands-on|fluen\w*|equivalent|minimum|at least)\b|\d|ที่|เทียบเท่า|ประสบการณ์", re.I)
+_LIST = re.compile(r"\s*[,/]\s*")
+_LIST_OR = re.compile(r"\s*,?\s*(?:\b(?:and/or|or)\b|หรือ)\s*(?:an?\s+)?", re.I)
+_LIST_AND = re.compile(r"\s*,?\s*(?:and|และ)\s*", re.I)
+_OR_OTHERS = re.compile(r"\s*,?\s*(?:and/or|or)\s+(?:an?\s+)?(?:similar|equivalent|other|another|comparable|related|any)\b", re.I)
+_ONE_OF = re.compile(r"\b(?:one|any|either)(?: or more)?(?: of)?(?: the following| these)?\s*:?\s*$", re.I)
+
+
+def _fields(row: str) -> tuple[int, int, list[str]]:
+    """Where a line names fields of study, and which."""
+    if not (m := _STUDY.search(row)):
+        return 0, 0, []
+    stop = _STUDY_END.search(row, m.end())
+    end = stop.start() if stop else len(row)
+    parts = re.split(r"\s*[,/]\s*|\s+(?:or|and)\b\s*|^(?:or|and)\s+|\s*(?:หรือ|และ)\s*", row[m.end():end])
+    names = (re.sub(r"^(?:an?|the)\s+", "", p.split(" in ")[-1].strip(" -–"), flags=re.I) for p in parts)
+    return m.end(), end, [n for n in names if 1 < len(n) <= 100 and n.lower() not in ("or", "and")]
+
+
+def _alternatives(row: str, found: Sequence) -> list[list]:
+    """The mentions of a line, those joined by "or" together: "AWS, GCP or Azure" is one requirement,
+    "SQL, Python and Excel" are three."""
+    out: list[list] = []
+    group: list = []
+    chosen = one_of = False
+
+    def close() -> None:
+        nonlocal group, chosen
+        if len(group) > 1 and (chosen or one_of or _OR_OTHERS.match(row, group[-1].end)):
+            out.append(group)
+        else:
+            out.extend([m] for m in group)
+        group, chosen = [], False
+    for m in found:
+        gap = row[group[-1].end:m.start] if group else ""
+        joined = bool(group) and (_LIST_OR.fullmatch(gap) or not chosen and (
+            _LIST.fullmatch(gap) or one_of and _LIST_AND.fullmatch(gap)))
+        if not joined:
+            close()
+            one_of = _ONE_OF.search(row[:m.start]) is not None
+        elif _LIST_OR.fullmatch(gap):
+            chosen = True
+        group.append(m)
+    close()
+    return out
+
+
+_LABEL = re.compile(r"^(?:job title|position|role|ตำแหน่ง(?:งาน)?)\s*[:：]\s*(.+)$", re.I)
+
+
+def posting_title(text: str) -> str | None:
+    """The job's title, if a line near the top says it. A guess for HR's form, like the rest."""
+    rows = [r.strip() for r in text.splitlines() if r.strip()][:5]
+    named = next((m[1] for r in rows if (m := _LABEL.match(r.replace("*", "")))), None)
+    if named is None and rows:
+        first = re.sub(r"^#+\s*", "", rows[0]).replace("*", "")
+        heading = _MUST.search(first) or _NICE.search(first)
+        if len(first) <= 80 and not heading and not re.search(r"[.!?:,]$|\b(?:we|our|you|your|is|are)\b", first, re.I) and (
+                rows[0].startswith("# ") or _ROLE.search(first)):
+            named = first
+    if named is None:
+        return None
+    title = re.sub(r"\s*\([^()]*\)\s*$", "", named).strip(" -–|")
+    return title if 2 <= len(title) <= 120 else None
+
+
+def _rows(text: str) -> list[str]:
+    """The lines of a posting. A bullet that goes on, indented, on the next line is one."""
+    rows: list[str] = []
+    for line in text.splitlines():
+        bullet = re.match(r"\s*[-•*]", line)
+        if rows and re.match(r"\s{2,}\S", line) and not bullet and re.match(r"[-•*]", rows[-1]):
+            rows[-1] += " " + line.strip()
+        elif line.strip():
+            rows.append(line.strip())
+    return rows
+
+
 def read_posting(text: str, taxonomy: dict[str, dict]) -> Requirements:
     """A first guess. With headings, only the requirements part gives must-haves; without any,
-    every skill named is taken as one. The lowest degree named is the minimum."""
-    rows = [r.strip() for r in text.splitlines() if r.strip()]
+    every skill named is taken as one. The lowest degree named is the minimum. "Statistics" after
+    "degree in" is a field of study, not a skill."""
+    rows = _rows(text)
 
     def heading(row: str) -> bool:
         return row.startswith("#") or (len(row) < 60 and (row.endswith(":") or not re.search(r"[.,;]|^[-•*]", row)))
     has_must = any(heading(r) and _MUST.search(r) and not _NICE.search(r) for r in rows)
     part = "about" if has_must else "must"
-    must: dict[Term, None] = {}
-    nice: dict[Term, None] = {}
+    must: dict[Term | Either, None] = {}
+    nice: dict[Term | Either, None] = {}
+    fields: dict[str, None] = {}
     low = high = None
     levels = []
     for row in rows:
@@ -300,10 +414,14 @@ def read_posting(text: str, taxonomy: dict[str, dict]) -> Requirements:
         kind = "nice" if part != "about" and _NICE.search(row) else part
         if kind == "about":
             continue
-        for m in all_mentions(row, taxonomy, case_rules=True):
-            if m.gated and m.text.islower() and m.text != taxonomy[m.skill]["canonical"]:
-                continue
-            (nice if kind == "nice" else must)[Term(taxonomy[m.skill]["canonical"], m.skill)] = None
+        start, end, studied = _fields(row)
+        fields.update(dict.fromkeys(studied))
+        found = [m for m in all_mentions(row, taxonomy, case_rules=True)
+                 if not (m.gated and m.text.islower() and m.text != taxonomy[m.skill]["canonical"])
+                 and not (start <= m.start < end and taxonomy[m.skill].get("category") == "concept")]
+        for group in _alternatives(row, found):
+            need = either([Term(taxonomy[m.skill]["canonical"], m.skill) for m in group])
+            (nice if kind == "nice" else must)[need] = None
         if kind == "must":
             if low is None and (y := _YEARS.search(row)):
                 low, high = float(y.group(1)), float(y.group(2)) if y.group(2) else None
@@ -311,4 +429,4 @@ def read_posting(text: str, taxonomy: dict[str, dict]) -> Requirements:
             if level:
                 levels.append(level)
     return Requirements(tuple(must), tuple(t for t in nice if t not in must), low, high,
-                        min(levels, key=DEGREE_RANK.__getitem__, default=None))
+                        min(levels, key=DEGREE_RANK.__getitem__, default=None), tuple(fields))

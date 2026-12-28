@@ -13,7 +13,8 @@ from hiresense.judge import private_view
 from hiresense.pdf_text import Line, ResumeText, extract
 from hiresense.questions import RAG, load_corpus, read_jsonl
 from hiresense.scenarios import pdf_path
-from hiresense.screen import card, check, order, read_name, read_posting, requirements, term, unread_dates, years
+from hiresense.screen import (card, check, key, order, posting_title, read_name, read_posting, requirements, term, unread_dates,
+                              years)
 from hiresense.taxonomy import load_taxonomy
 
 T = load_taxonomy()[1]
@@ -211,6 +212,47 @@ def test_a_posting_is_read_nearly_as_it_was_labelled(job_id):
     assert set(got.required) <= set(key.required) and len(key.required) - len(got.required) <= 1
     assert set(got.preferred) <= set(key.preferred) and len(key.preferred) - len(got.preferred) <= 1
     assert (got.min_years, got.max_years, got.min_degree) == (key.min_years, key.max_years, key.min_degree)
+
+
+@pytest.mark.parametrize("line, want", [
+    ("Experience with Power BI or Tableau", ["Power BI or Tableau"]),
+    ("AWS, GCP or Azure", ["AWS or Google Cloud Platform or Microsoft Azure"]),
+    ("At least one of AWS, GCP, and Azure", ["AWS or Google Cloud Platform or Microsoft Azure"]),
+    ("BI tools (Tableau, Power BI, or similar)", ["Tableau or Power BI"]),
+    ("ใช้ Power BI หรือ Tableau ได้", ["Power BI or Tableau"]),
+    ("SQL, Python and Excel", ["SQL", "Python", "Microsoft Excel"]),
+    ("Python, SQL, and Power BI or Tableau", ["Python", "SQL", "Power BI or Tableau"]),
+    ("Python or R, SQL", ["Python or R", "SQL"]), ("SQL (PostgreSQL or MySQL)", ["SQL", "PostgreSQL or MySQL"]),
+    ("Kafka\n  or Docker", ["Apache Kafka or Docker"])])
+def test_one_of_several_is_one_requirement(line, want):
+    assert [t.name for t in read_posting(f"Requirements:\n- {line}", T).required] == want
+
+
+@pytest.mark.parametrize("line, skills, fields", [
+    ("Bachelor's degree in Statistics, Computer Science or a related field", [], ("Statistics", "Computer Science", "related field")),
+    ("Degree in Statistics and strong Python skills", ["Python"], ("Statistics",)),
+    ("Bachelor's degree and 3 years of experience in Statistics with SQL", ["Statistics", "SQL"], ()),
+    ("Good Statistics", ["Statistics"], ())])
+def test_a_field_of_study_is_not_a_skill(line, skills, fields):
+    got = read_posting(f"Requirements:\n- {line}", T)
+    assert ([t.name for t in got.required], got.fields) == (skills, fields)
+
+
+@pytest.mark.parametrize("text, title", [
+    ("Data Analyst (Bangkok)\nRequirements:\n- SQL", "Data Analyst"), ("# Senior Baker\n\nBread.", "Senior Baker"),
+    ("ตำแหน่ง: นักวิเคราะห์ข้อมูล\nคุณสมบัติ", "นักวิเคราะห์ข้อมูล"), ("**Position:** Web Developer (Remote)", "Web Developer"),
+    ("We are looking for an analyst.", None), ("Requirements\n- SQL", None), ("Our team needs a developer", None)])
+def test_the_title_of_a_posting(text, title):
+    assert posting_title(text) == title
+
+
+def test_either_skill_meets_the_requirement():
+    need = requirements({"required_skills": ["power_bi or tableau", "git"]}, T)
+    assert [key(t) for t in need.required] == ["power_bi or tableau", "git"] == [key(term(t.name, T)) for t in need.required]
+    for text, state, named in (("Reports in Tableau", "met", "Tableau"), ("Reports in Tableau and Power BI", "met", "Power BI, Tableau"),
+                               ("Reports in Looker", "missing", "")):
+        got = check(card(resume(("experience", text)), T), need, TODAY)[0]
+        assert (got.state, got.value, got.name) == (state, named, "Power BI or Tableau")
 
 
 def test_a_thai_posting():

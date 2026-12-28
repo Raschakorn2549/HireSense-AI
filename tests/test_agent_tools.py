@@ -17,7 +17,7 @@ from hiresense.agent_tools import (EmailArgs, Readers, SendArgs, ShortlistArgs, 
                                    send_email_action)
 from hiresense.answer import Candidate, LLMAnswer
 from hiresense.drafts import (EMAILS, HonestDrafter, LiarDrafter, LLMPoints, LLMQuestions, draft_email,
-                              draft_questions, render, unsupported)
+                              draft_questions, overstated, render, unsupported)
 from hiresense.judge import CRITERIA, LLMCriterion, LLMJudgement, Quote
 from hiresense.llm import Prompt
 from hiresense.match import Job
@@ -243,6 +243,16 @@ def test_invented_specifics_and_fake_quotes_are_cut_and_counted():
 ])
 def test_unsupported_specifics(sentence, ok):
     assert (unsupported(sentence, "Built REST APIs in Python and FastAPI, Fictional Co", JOB_TEXT, TAXONOMY) == []) is ok
+
+
+@pytest.mark.parametrize("sentence,ok", [
+    ("Your certification in Power BI stood out.", True),
+    ("Your advanced certification in Power BI stood out.", False),
+    ("Your Power BI certification fits this role perfectly.", False),
+    ("Your expert knowledge of Power BI stood out.", False)])
+def test_words_of_rank_need_the_line_to_say_so(sentence, ok):
+    assert (overstated(sentence, "Certified: Power BI Data Analyst Associate") == []) is ok
+    assert overstated("Your advanced work in SQL stood out.", "Advanced SQL for reporting") == []
 
 
 def test_an_email_is_the_template_plus_checked_sentences_only():

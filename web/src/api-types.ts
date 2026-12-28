@@ -52,12 +52,16 @@ export type Citation = {
 export type Decision = {
   job: string;
   applied: boolean;
-  status: "shortlist" | "hold" | "rejected" | null;
+  status: "new" | "hold" | "shortlist" | "interview" | "offer" | "hired" | "rejected" | "withdrawn" | null;
+  reason: "" | "skills" | "experience" | "education" | "interview" | "salary" | "filled" | "other_offer" | "no_reply" | "other";
+  note: string;
 };
 
 export type DecisionRequest = {
   applied: boolean;
-  status: "shortlist" | "hold" | "rejected" | null;
+  status: "new" | "hold" | "shortlist" | "interview" | "offer" | "hired" | "rejected" | "withdrawn" | null;
+  reason?: "" | "skills" | "experience" | "education" | "interview" | "salary" | "filled" | "other_offer" | "no_reply" | "other" | null;
+  note?: string | null;
 };
 
 export type Done = {
@@ -100,6 +104,14 @@ export type Education = {
   lines: number[];
 };
 
+export type Event = {
+  job: string;
+  status: "new" | "hold" | "shortlist" | "interview" | "offer" | "hired" | "rejected" | "withdrawn" | null;
+  reason: "" | "skills" | "experience" | "education" | "interview" | "salary" | "filled" | "other_offer" | "no_reply" | "other";
+  actor: "hr" | "assistant" | null;
+  at: string;
+};
+
 export type Extraction = {
   resume_id: string;
   system: string;
@@ -135,13 +147,17 @@ export type Job = {
 export type JobItem = {
   id: string;
   title: string;
-  shortlisted: number;
+  state: "draft" | "open" | "closed";
+  openings: number | null;
+  counts: Record<string, number>;
 };
 
 export type JobPosting = {
   id: string;
   title: string;
-  shortlisted: number;
+  state: "draft" | "open" | "closed";
+  openings: number | null;
+  counts: Record<string, number>;
   text: string;
   needs: Needs;
 };
@@ -150,6 +166,8 @@ export type JobRequest = {
   title: string;
   text: string;
   needs: Needs;
+  state?: "draft" | "open" | "closed";
+  openings?: number | null;
 };
 
 export type LetterRequest = {
@@ -202,6 +220,11 @@ export type Part = {
   detail: string;
 };
 
+export type PostingRead = {
+  title: string | null;
+  needs: Needs;
+};
+
 export type PostingRequest = {
   text: string;
 };
@@ -240,6 +263,7 @@ export type Resume = {
   origin: "synthetic" | "upload";
   has_profile: boolean;
   created_at: string;
+  history: Event[];
   lines: ResumeLine[];
   hidden: Hidden[];
   profile: Extraction | null;
@@ -280,7 +304,9 @@ export type Screened = {
   years: number | null;
   checks: Check[];
   applied: boolean;
-  status: "shortlist" | "hold" | "rejected" | null;
+  status: "new" | "hold" | "shortlist" | "interview" | "offer" | "hired" | "rejected" | "withdrawn" | null;
+  reason: "" | "skills" | "experience" | "education" | "interview" | "salary" | "filled" | "other_offer" | "no_reply" | "other";
+  note: string;
 };
 
 export type Skill = {

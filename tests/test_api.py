@@ -133,6 +133,7 @@ def start(seeded):
         conn.execute("DELETE FROM resumes WHERE origin = 'upload'")
         conn.execute("DELETE FROM deleted_resumes")
         conn.execute("DELETE FROM decisions")
+        conn.execute("DELETE FROM decision_events")
         conn.execute("DELETE FROM profile_edits")
         conn.execute("DELETE FROM jobs WHERE id > 'job-006'")
 
@@ -620,7 +621,9 @@ def test_corrections_are_shown_kept_and_undone(api):
 
 
 def test_a_new_job_is_checked_against_everyone(api):
-    needs = api.post("/postings", json={"text": "Requirements\n- 1 to 3 years with Docker\n- Kafka and Qlik"}).json()
+    read = api.post("/postings", json={"text": "Stream Engineer\nRequirements\n- 1 to 3 years with Docker\n- Kafka and Qlik"}).json()
+    needs = read["needs"]
+    assert read["title"] == "Stream Engineer"
     assert needs["required"] == ["Docker", "Apache Kafka"] and (needs["min_years"], needs["max_years"]) == (1, 3)
     needs["required"].append("Qlik")                                # a word no list knows
     r = api.post("/jobs", json={"title": "Stream engineer", "text": "Requirements: see the list below.", "needs": needs})
@@ -630,8 +633,10 @@ def test_a_new_job_is_checked_against_everyone(api):
     assert {c["name"]: c["state"] for c in people[0]["checks"] if c["kind"] == "skill"} == {
         "Docker": "met", "Apache Kafka": "met", "Qlik": "missing"}
     changed = api.put("/jobs/job-007", json={"title": "Other", "text": "Requirements: see the list below.",
-                                             "needs": {**needs, "required": ["docker"]}}).json()
-    assert (changed["title"], changed["needs"]["required"]) == ("Other", ["Docker"])
+                                             "needs": {**needs, "required": ["docker", "tableau หรือ kafka"]}}).json()
+    assert (changed["title"], changed["needs"]["required"]) == ("Other", ["Docker", "Tableau or Apache Kafka"])
+    found = next(p for p in api.get("/jobs/job-007/candidates").json() if p["resume"] == "R-002")["checks"][1]
+    assert (found["name"], found["state"], found["value"]) == ("Tableau or Apache Kafka", "met", "Apache Kafka")
     assert [j["id"] for j in api.get("/jobs").json()][-1] == "job-007"
 
 
@@ -639,18 +644,19 @@ def test_a_decision_is_the_same_on_every_page(api):
     def status(rid):
         return next(p["status"] for p in api.get("/jobs/job-001/candidates").json() if p["resume"] == rid)
     assert api.put("/jobs/job-001/candidates/R-001", json={"applied": True, "status": "hold"}).status_code == 200
-    assert status("R-001") == "hold" and api.get("/resumes/R-001").json()["decisions"] == [{"job": "job-001", "applied": True, "status": "hold"}]
+    assert status("R-001") == "hold" and api.get("/resumes/R-001").json()["decisions"] == [
+        {"job": "job-001", "applied": True, "status": "hold", "reason": "", "note": ""}]
     t = ask_agent(api, "shortlist R-001 R-002")
     assert status("R-001") == "hold"                                # proposed is not decided
     assert answer(api, t["id"], {"a1": True, "a2": False}) == 200
     assert (status("R-001"), status("R-002")) == ("shortlist", None)
-    assert api.get("/jobs").json()[0]["shortlisted"] == 1
+    assert api.get("/jobs").json()[0]["counts"] == {"shortlist": 1}
     api.put("/jobs/job-001/candidates/R-001", json={"applied": True, "status": None})
-    assert status("R-001") is None and api.get("/resumes/R-001").json()["decisions"][0]["applied"]      # still an applicant
+    assert status("R-001") == "new" and api.get("/resumes/R-001").json()["decisions"][0]["applied"]      # still an applicant
     api.put("/jobs/job-001/candidates/R-001", json={"applied": False, "status": None})
     assert api.get("/resumes/R-001").json()["decisions"] == []
     assert api.put("/jobs/job-001/candidates/R-999", json={"applied": False, "status": "hold"}).status_code == 404
-    assert api.put("/jobs/job-001/candidates/R-001", json={"applied": False, "status": "hired"}).status_code == 422
+    assert api.put("/jobs/job-001/candidates/R-001", json={"applied": False, "status": "promoted"}).status_code == 422
 
 
 def test_an_upload_can_belong_to_a_job(start):
@@ -658,7 +664,59 @@ def test_an_upload_can_belong_to_a_job(start):
     files = {"file": ("a.pdf", pdf_path("R-012").read_bytes())}
     assert api.post("/resumes", files=files, data={"job": "job-999"}).status_code == 404
     rid = api.post("/resumes", files=files, data={"job": "job-002"}).json()["resume"]
-    assert api.get(f"/resumes/{rid}").json()["decisions"] == [{"job": "job-002", "applied": True, "status": None}]
+    assert api.get(f"/resumes/{rid}").json()["decisions"] == [{"job": "job-002", "applied": True, "status": "new", "reason": "", "note": ""}]
+    assert next(j for j in api.get("/jobs").json() if j["id"] == "job-002")["counts"] == {"new": 1}
+
+
+def test_the_history_says_who_moved_whom_and_why(api):
+    def put(status, code=200, **more):
+        r = api.put("/jobs/job-001/candidates/R-001", json={"applied": False, "status": status} | more)
+        assert r.status_code == code
+        return r.json()
+    def history():
+        return [(e["status"], e["reason"], e["actor"]) for e in api.get("/resumes/R-001").json()["history"]]
+    put("new")
+    put("rejected")
+    assert put("rejected", reason="salary")["reason"] == "salary"                # why, said a moment later
+    put("rejected", note="call again in May")                                    # not a step
+    assert history() == [("rejected", "salary", "hr"), ("new", "", "hr")]
+    put("interview", 422, reason="salary")                                       # a reason to go on is not one
+    put("rejected", 422, reason="too old")
+    assert put("interview") == {"applied": False, "status": "interview", "reason": "", "note": "call again in May"}
+    t = ask_agent(api, "shortlist R-001 R-002")
+    assert answer(api, t["id"], {"a1": True, "a2": True}) == 200
+    assert history()[0] == ("interview", "", "hr")                               # not pulled back by a list
+    assert [(e["status"], e["actor"]) for e in api.get("/resumes/R-002").json()["history"]] == [("shortlist", "assistant")]
+    assert api.get("/jobs").json()[0]["counts"] == {"interview": 1, "shortlist": 1}
+    put(None)
+    assert history()[0] == (None, "", "hr") and api.get("/jobs").json()[0]["counts"] == {"shortlist": 1}
+
+
+def test_a_job_goes_from_draft_to_closed(api):
+    needs = {"required": ["SQL"], "preferred": [], "min_years": None, "max_years": None, "min_degree": None, "fields": []}
+    body = {"title": "Analyst", "text": "We need an analyst who knows SQL.", "needs": needs}
+    plain = api.post("/jobs", json=body).json()
+    assert (plain["state"], plain["openings"], plain["counts"]) == ("open", None, {})
+    job = api.post("/jobs", json=body | {"state": "draft", "openings": 2}).json()
+    assert (job["state"], job["openings"]) == ("draft", 2)
+    closed = api.put(f"/jobs/{job['id']}", json=body | {"state": "closed", "openings": 2}).json()
+    assert closed["state"] == "closed" and next(j for j in api.get("/jobs").json() if j["id"] == job["id"])["state"] == "closed"
+    for bad in ({"state": "paused"}, {"openings": 0}):
+        assert api.post("/jobs", json=body | bad).status_code == 422
+
+
+def test_a_note_stays_until_hr_removes_it(api):
+    def put(**body):
+        assert api.put("/jobs/job-001/candidates/R-002", json={"applied": False, "status": None} | body).status_code == 200
+        return [(d["status"], d["note"]) for d in api.get("/resumes/R-002").json()["decisions"]]
+    assert put(note="  ask about SQL ") == [(None, "ask about SQL")]             # without a decision
+    assert put(status="hold") == [("hold", "ask about SQL")]                      # not mentioned: kept
+    t = ask_agent(api, "shortlist R-002")
+    assert answer(api, t["id"], {"a1": True}) == 200
+    assert next(p["note"] for p in api.get("/jobs/job-001/candidates").json() if p["resume"] == "R-002") == "ask about SQL"
+    assert put() == [(None, "ask about SQL")] and put(note="") == []
+    assert put(applied=True, note="x") == [("new", "x")]                          # an applicant is a candidate
+    assert api.put("/jobs/job-001/candidates/R-002", json={"applied": False, "status": None, "note": "x" * 1001}).status_code == 422
 
 
 def test_delete_takes_everything_and_never_gives_the_id_again(start):

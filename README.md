@@ -10,17 +10,17 @@ I built it to learn **LLM engineering, RAG and agents**, and to measure each par
 ![The assistant drafts an invitation, waits for approval, and records it as done](docs/images/approval.gif)
 
 *A real run on a synthetic resume; the wait for the model plays 5 times faster.
-Look at "advanced certification": the resume says "Associate". The checks compare quotes, numbers, skills
-and names, not adjectives. That is what the approval is for.*
+The lines the letter rests on stand above it. The checks compare quotes, numbers, skills, names and words of rank
+such as "advanced"; other overstatements can still pass. That is what the approval is for.*
 
 ## What it does
 
 | | |
 |---|---|
-| **Reads a resume** into jobs, skills and education. Choose a value to see its line. Name, contact and other personal lines (faint) are hidden from the models that search and score. | ![A resume beside the values read from it](docs/images/resume.png) |
-| **Checks everyone against a job**: which requirements each person meets, and on which line. HR shortlists, holds or rejects. By rules, without a model. Paste your own posting. | ![Candidates beside the requirements of a job](docs/images/match.png) |
-| **Answers questions** about the pool. A question that names skills is searched in every resume; others go to a model, and the page says that people may be missing. A quote opens the resume at that line. | ![A quote opened in its resume](docs/images/ask.png) |
-| **Does multi-step work**: searches, compares, drafts emails and shortlists, then stops and waits for approval. HR can rewrite a letter first. | ![An email that waits for approval](docs/images/approval.png) |
+| **Reads a resume**, or up to 20 files at once, into jobs, skills and education. Choose a value to see its line. Name, contact and other personal lines (faint) are hidden from the models that search and score. | ![A resume beside the values read from it](docs/images/resume.png) |
+| **Follows a job from draft to hired**: applicants come in by upload, others are found in the pool by which requirements they meet, and on which line. HR moves each person from new to interview, offer and hired, or records why not; every step is kept. Up to three people side by side, notes, and a list as CSV. By rules, without a model. Paste your own posting. | ![Candidates beside the requirements of a job](docs/images/match.png) |
+| **Searches the pool** and answers questions about it. A question that names skills is searched in every resume; others go to a model, and the page says that people may be missing. A quote opens the resume at that line. | ![A quote opened in its resume](docs/images/ask.png) |
+| **Does multi-step work**: searches, compares, drafts emails and shortlists, then stops and waits for approval. What the letter rests on stands above it, and HR can rewrite it first. | ![An email that waits for approval](docs/images/approval.png) |
 
 All people, employers and resumes in the pictures are invented.
 
@@ -200,7 +200,7 @@ python -m venv .venv
 hiresense/     the library: reading, matching, RAG, assistant; hiresense/api/ is the server
 web/           the page
 db/ docker/    database migrations · images
-tests/         700 tests with mock models
+tests/         845 tests with mock models
 tools/         resume generator, dataset checker, seeding
 dataset/       skills list, job descriptions, synthetic resumes and their answer keys
 experiments/   one folder per phase: scripts, results, what they mean

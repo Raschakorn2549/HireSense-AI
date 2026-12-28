@@ -6,7 +6,8 @@ The rule: every sentence about the candidate carries a quote, and is shown only 
   1. the quote is really on the line it cites (Phase 2/3's check, hiresense.evidence), and
   2. the sentence adds no specifics that neither that line nor the job text has: no number,
      no skill (taxonomy) and no capitalised name that is not there. A cheap check, not a proof
-     of meaning, but it catches the usual invention ("led 12 engineers at Google").
+     of meaning, but it catches the usual invention ("led 12 engineers at Google"). Nor does it
+     call them more than the line does ("advanced", "expert").
 What fails is cut and counted, so the model's own rate (before the cut) can be reported.
 
 Emails are a fixed template written here, plus at most two checked sentences from the LLM.
@@ -128,6 +129,18 @@ def unsupported(sentence: str, line: str, job_text: str, taxonomy: dict[str, dic
     return problems
 
 
+# How good somebody is, or how sure we are of them: only if their own line says so. "Associate"
+# became "your advanced certification" in a letter that passed the check above (finding #79).
+_LEVEL = re.compile(r"\b(?:advanced|expert(?:ise|ly|s)?|extensive(?:ly)?|exceptional(?:ly)?|perfect(?:ly)?|ideal(?:ly)?|proven|"
+                    r"master(?:y|ed)|senior|seasoned|in-depth|deep(?:ly)?|world-class|unmatched|certified)\b", re.I)
+
+
+def overstated(sentence: str, line: str) -> list[str]:
+    """Words of rank in `sentence` that the quoted line does not have. The job text is no excuse:
+    that a job asks for an expert does not make the candidate one."""
+    return [f"level:{w}" for w in dict.fromkeys(m.group().lower() for m in _LEVEL.finditer(sentence)) if w not in line.lower()]
+
+
 def _check(items: list[tuple[Quote, str]], resume: ResumeText, job_text: str,
            taxonomy: dict[str, dict]) -> tuple[list[dict], Counter]:
     text = {line.no: line.text for line in resume.lines}
@@ -143,7 +156,7 @@ def _check(items: list[tuple[Quote, str]], resume: ResumeText, job_text: str,
             check["cut:quote_not_on_line"] += 1
             continue
         check["quotes_verified"] += 1
-        extra = unsupported(sentence, text[quote.line], job_text, taxonomy)
+        extra = unsupported(sentence, text[quote.line], job_text, taxonomy) + overstated(sentence, text[quote.line])
         for p in extra:
             check[f"unsupported:{p.split(':', 1)[0]}"] += 1
         if extra:
