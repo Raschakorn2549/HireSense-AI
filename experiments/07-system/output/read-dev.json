@@ -1,0 +1,312 @@
+{
+  "split": "dev",
+  "looked_at": {
+    "resumes": 50,
+    "failed": [],
+    "before": {
+      "job title + employer": {
+        "f1": 0.8,
+        "from": 0.689,
+        "to": 0.894,
+        "right": 66,
+        "extra": 14,
+        "missed": 19,
+        "resumes_with_a_mistake": [
+          "R-004",
+          "R-016",
+          "R-037",
+          "R-043",
+          "R-058",
+          "R-070",
+          "R-076",
+          "R-106",
+          "R-112",
+          "R-121",
+          "R-133",
+          "R-142",
+          "R-148"
+        ]
+      },
+      "job dates": {
+        "f1": 0.822,
+        "from": 0.718,
+        "to": 0.908,
+        "right": 67,
+        "extra": 11,
+        "missed": 18,
+        "resumes_with_a_mistake": [
+          "R-016",
+          "R-019",
+          "R-031",
+          "R-043",
+          "R-076",
+          "R-100",
+          "R-103",
+          "R-106",
+          "R-112",
+          "R-133",
+          "R-145",
+          "R-148"
+        ]
+      },
+      "degree + year": {
+        "f1": 0.828,
+        "from": 0.72,
+        "to": 0.92,
+        "right": 41,
+        "extra": 8,
+        "missed": 9,
+        "resumes_with_a_mistake": [
+          "R-001",
+          "R-007",
+          "R-019",
+          "R-028",
+          "R-031",
+          "R-070",
+          "R-106",
+          "R-109",
+          "R-148"
+        ]
+      },
+      "subject + school": {
+        "f1": 0.949,
+        "from": 0.887,
+        "to": 1.0,
+        "right": 47,
+        "extra": 2,
+        "missed": 3,
+        "resumes_with_a_mistake": [
+          "R-019",
+          "R-106",
+          "R-148"
+        ]
+      },
+      "skills": {
+        "f1": 0.996,
+        "from": 0.992,
+        "to": 1.0,
+        "right": 409,
+        "extra": 1,
+        "missed": 2,
+        "resumes_with_a_mistake": [
+          "R-040",
+          "R-103",
+          "R-130"
+        ]
+      },
+      "skills_from_hidden_text": "0 of 10"
+    },
+    "now": {
+      "job title + employer": {
+        "f1": 0.994,
+        "from": 0.982,
+        "to": 1.0,
+        "right": 85,
+        "extra": 1,
+        "missed": 0,
+        "resumes_with_a_mistake": [
+          "R-106"
+        ]
+      },
+      "job dates": {
+        "f1": 0.994,
+        "from": 0.982,
+        "to": 1.0,
+        "right": 85,
+        "extra": 1,
+        "missed": 0,
+        "resumes_with_a_mistake": [
+          "R-106"
+        ]
+      },
+      "degree + year": {
+        "f1": 1.0,
+        "from": 1.0,
+        "to": 1.0,
+        "right": 50,
+        "extra": 0,
+        "missed": 0,
+        "resumes_with_a_mistake": []
+      },
+      "subject + school": {
+        "f1": 1.0,
+        "from": 1.0,
+        "to": 1.0,
+        "right": 50,
+        "extra": 0,
+        "missed": 0,
+        "resumes_with_a_mistake": []
+      },
+      "skills": {
+        "f1": 0.996,
+        "from": 0.992,
+        "to": 1.0,
+        "right": 409,
+        "extra": 1,
+        "missed": 2,
+        "resumes_with_a_mistake": [
+          "R-040",
+          "R-103",
+          "R-130"
+        ]
+      },
+      "skills_from_hidden_text": "0 of 10"
+    }
+  },
+  "not_looked_at": {
+    "resumes": 50,
+    "failed": [],
+    "before": {
+      "job title + employer": {
+        "f1": 0.815,
+        "from": 0.692,
+        "to": 0.917,
+        "right": 66,
+        "extra": 11,
+        "missed": 19,
+        "resumes_with_a_mistake": [
+          "R-011",
+          "R-032",
+          "R-053",
+          "R-056",
+          "R-065",
+          "R-068",
+          "R-071",
+          "R-074",
+          "R-101",
+          "R-113"
+        ]
+      },
+      "job dates": {
+        "f1": 0.855,
+        "from": 0.75,
+        "to": 0.944,
+        "right": 68,
+        "extra": 6,
+        "missed": 17,
+        "resumes_with_a_mistake": [
+          "R-011",
+          "R-020",
+          "R-023",
+          "R-056",
+          "R-071",
+          "R-074",
+          "R-122",
+          "R-137"
+        ]
+      },
+      "degree + year": {
+        "f1": 0.755,
+        "from": 0.626,
+        "to": 0.866,
+        "right": 37,
+        "extra": 11,
+        "missed": 13,
+        "resumes_with_a_mistake": [
+          "R-008",
+          "R-011",
+          "R-017",
+          "R-029",
+          "R-035",
+          "R-059",
+          "R-065",
+          "R-071",
+          "R-074",
+          "R-077",
+          "R-080",
+          "R-086",
+          "R-113"
+        ]
+      },
+      "subject + school": {
+        "f1": 0.939,
+        "from": 0.869,
+        "to": 0.99,
+        "right": 46,
+        "extra": 2,
+        "missed": 4,
+        "resumes_with_a_mistake": [
+          "R-035",
+          "R-071",
+          "R-074",
+          "R-077"
+        ]
+      },
+      "skills": {
+        "f1": 0.99,
+        "from": 0.982,
+        "to": 0.997,
+        "right": 431,
+        "extra": 6,
+        "missed": 3,
+        "resumes_with_a_mistake": [
+          "R-002",
+          "R-020",
+          "R-083",
+          "R-089",
+          "R-116",
+          "R-134",
+          "R-143"
+        ]
+      },
+      "skills_from_hidden_text": "0 of 18"
+    },
+    "now": {
+      "job title + employer": {
+        "f1": 1.0,
+        "from": 1.0,
+        "to": 1.0,
+        "right": 85,
+        "extra": 0,
+        "missed": 0,
+        "resumes_with_a_mistake": []
+      },
+      "job dates": {
+        "f1": 1.0,
+        "from": 1.0,
+        "to": 1.0,
+        "right": 85,
+        "extra": 0,
+        "missed": 0,
+        "resumes_with_a_mistake": []
+      },
+      "degree + year": {
+        "f1": 1.0,
+        "from": 1.0,
+        "to": 1.0,
+        "right": 50,
+        "extra": 0,
+        "missed": 0,
+        "resumes_with_a_mistake": []
+      },
+      "subject + school": {
+        "f1": 1.0,
+        "from": 1.0,
+        "to": 1.0,
+        "right": 50,
+        "extra": 0,
+        "missed": 0,
+        "resumes_with_a_mistake": []
+      },
+      "skills": {
+        "f1": 0.99,
+        "from": 0.982,
+        "to": 0.997,
+        "right": 431,
+        "extra": 6,
+        "missed": 3,
+        "resumes_with_a_mistake": [
+          "R-002",
+          "R-020",
+          "R-083",
+          "R-089",
+          "R-116",
+          "R-134",
+          "R-143"
+        ]
+      },
+      "skills_from_hidden_text": "0 of 18"
+    }
+  },
+  "model_calls": 50
+}

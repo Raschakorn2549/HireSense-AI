@@ -10,11 +10,14 @@ The first run was made while a game used the same graphics card, and everything 
 long. So the card must be idle before this starts, and its state during the run is reported.
 
   start   the first question when Ollama has no model in memory
-  F3      20 dev questions of Phase 4 (every 7th)
+  F3      20 dev questions of Phase 4 that go to the model (every 3rd of them)
+  words   20 dev questions that name skills: since step 6.7 these are searched without a model
+  near    10 questions, "show the closest passages" (search by meaning, no answer written)
   F1      10 resumes (every 15th)
   F2      the 6 jobs, 10 resumes each
   F4      every message of the 10 dev scenarios of Phase 5, approved or rejected as they say
-  queue   5 new questions at once; meanwhile, how fast the rest of the API answers
+  queue   5 new questions for the model at once; meanwhile, how fast the rest of the API answers
+The first measurement (2026-12-26) sent every question to the model, so its F3 used other questions.
 There is no target: the plan (§5) asks for the numbers.
 """
 
@@ -33,8 +36,10 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT), str(HERE)]
 
 from hiresense.api.app import MODELS  # noqa: E402
+from hiresense.find import ask  # noqa: E402
 from hiresense.questions import read_jsonl  # noqa: E402
 from hiresense.scenarios import AGENT_DATA, load_scenarios  # noqa: E402
+from hiresense.taxonomy import load_taxonomy  # noqa: E402
 from live import call, new_thread, ok, wait  # noqa: E402
 
 
@@ -95,7 +100,7 @@ def f4(t: Timer) -> None:
 
 def queue(questions: list[str]) -> dict:
     """All at once. The page keeps working while the one worker is busy: that is measured too."""
-    stop, light = threading.Event(), {"/health": [], "/resumes": [], "/resumes/R-012": []}
+    stop, light = threading.Event(), {"/health": [], "/resumes": [], "/resumes/R-012": [], "/jobs/job-001/candidates": []}
 
     def browse():
         while not stop.is_set():
@@ -124,8 +129,11 @@ def main() -> int:
     status, answer = call("/health")
     if status != 200 or answer["status"] != "ok":
         raise SystemExit(f"the copy of the system is not ready: {answer}")
+    taxonomy = load_taxonomy()[1]
     questions = [q.text for q in read_jsonl() if q.split == "dev"]
-    asked, extra = questions[::7][:20], questions[3::7][:6]
+    by_words = [q for q in questions if ask(q, taxonomy).complete]
+    by_model = [q for q in questions if q not in by_words]
+    asked, extra = by_model[::3][:20], by_model[1::3][:6]
     assert not set(asked) & set(extra)
     for m in MODELS:
         subprocess.run(["ollama", "stop", m], capture_output=True, check=False)      # out of memory, not deleted
@@ -145,6 +153,8 @@ def main() -> int:
         raise SystemExit("the first answer came from a cache: start with empty volumes")
     steps = {
         "F3": lambda t: [t.run("/ask", {"question": q}) for q in asked],
+        "words": lambda t: [t.run("/ask", {"question": q}) for q in by_words[::3][:20]],
+        "near": lambda t: [t.run("/ask", {"question": q, "nearby": True}) for q in by_words[1::6][:10]],
         "F1": lambda t: [t.run(f"/resumes/R-{n:03d}/profile") for n in range(5, 155, 15)],
         "F2": lambda t: [t.run(f"/jobs/job-00{n}/ranking", {"top": 10}) for n in range(1, 7)],
         "F4": f4,

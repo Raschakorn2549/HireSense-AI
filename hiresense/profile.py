@@ -5,17 +5,19 @@ read_resume stays as Phase 2 measured it; the repairs are here, for the system o
 
 Before the model: contact details are redacted in every line, wherever the layout puts them.
 In its answer, before the evidence check, which is unchanged:
-  1. An end_line that cannot be (before the line, or a whole job's block of lines) is taken out,
-     and a quote with line breaks in it is checked line by line.
+  1. An end_line that cannot be (before the line, or a whole job's block of lines), or that the quote
+     does not need, is taken out, and a quote with line breaks in it is checked line by line.
   2. A quote that is not on the line it cites, but is word for word on exactly one other line,
      is moved to that line.
   3. A title, employer, school or subject that no quote holds, but that is word for word on a line
-     next to one, gets that line as evidence. So do a job's dates, if both ends are as claimed.
+     next to one, gets that line as evidence. So do a job's dates, if both ends are as claimed, and
+     the year of a degree, if it is on one of its lines or up to two lines below them.
 After the check:
   4. A project is not a job, and the first year of "2024 – Present" is not a year of graduation.
   5. An entry without dates in the text of a job is a project of that job, not a job. When the
      line of an employer also gives a role, that role is the title, not a project's.
-  6. When nothing is left of the jobs, or of the degrees, the rules fill in what they can read.
+  6. A degree whose level did not pass the check gets the one that its own lines name ("Diploma in").
+  7. When nothing is left of the jobs, or of the degrees, the rules fill in what they can read.
 Every value still has to be on the lines it cites.
 """
 
@@ -43,6 +45,8 @@ _OPEN_FROM = re.compile(rf"(\d{{4}})\s*(?:–|—|-|to)\s*{_OPEN}\b", re.I)
 _MIN_MOVED = 8          # characters: a shorter quote ("2026", "Intern") may be on another line by chance
 _COMPANY = re.compile(r"\b(?:co|ltd|inc|corp|llc|plc|gmbh|company|limited|corporation|university|institute|college|school|"
                       r"bank|hospital|agency|group|studio|foundation|ministry)\b", re.I)
+_DIPLOMA = re.compile(r"\bdiploma\b", re.I)
+_GRADUATE = re.compile(r"graduate (?:diploma|certificate)", re.I)
 _PROJECTS = frozenset({"projects", "achievements"})
 
 
@@ -74,6 +78,8 @@ class _Repaired:
                 if ev.end_line is not None and not ev.line <= ev.end_line <= ev.line + MAX_EXTRA_LINES:
                     ev.end_line = None
                 quote = canon(ev.quote)
+                if ev.end_line is not None and quote in canon(resume.span(ev.line)):
+                    ev.end_line = None                               # it may point past what the model was shown
                 if len(quote) >= _MIN_MOVED and quote not in canon(resume.span(ev.line, ev.end_line)):
                     if len(there := [no for no, text in shown.items() if quote in text]) == 1:
                         ev.line, ev.end_line = there[0], None
@@ -91,7 +97,41 @@ class _Repaired:
                     dates = ((resume.span(n), n, d) for n in near for d in screen.date_ranges(resume.span(n)))
                     if found := next(((t[slice(*d.at)], n) for t, n, d in dates if (d.start, d.end) == (start, end)), None):
                         item.evidence.append(Evidence(line=found[1], end_line=None, quote=found[0]))
+            if year := getattr(item, "end_year", None):
+                held = [ev for ev in item.evidence if canon(ev.quote) in canon(resume.span(ev.line, ev.end_line))]
+                if not any(str(year) in ev.quote for ev in held):
+                    lines = {n for ev in held for n in range(ev.line, (ev.end_line or ev.line) + 1)}
+                    if (at := _year_line(year, lines & shown.keys(), resume)) is not None:
+                        item.evidence.append(Evidence(line=at, end_line=None, quote=resume.span(at)))
         return raw
+
+
+def _year_line(year: int, cited: set[int], resume: ResumeText) -> int | None:
+    """The line of this degree that has the year the model gave: one it cited, or one of the two after
+    them, before the next degree or school. Not a line where a course began that year."""
+    text = {x.no: x for x in resume.lines if x.section == "education"}
+    if not cited or not cited <= text.keys():
+        return None
+    for n in range(min(cited), max(cited) + 3):
+        if n not in text or n not in cited and (_level(text[n].text) or _SCHOOL.search(text[n].text)):
+            return None
+        began = any(d.start[:4] == str(year) != (d.end or "")[:4] for d in screen.date_ranges(text[n].text))
+        if re.search(rf"(?<!\d){year}(?!\d)", text[n].text) and not began:
+            return n
+    return None
+
+
+def _level(text: str) -> str | None:
+    """As HR's check reads it, and "Diploma, Computer Science" too. A postgraduate diploma has no level here."""
+    if _GRADUATE.search(text):
+        return None
+    return screen.degree_level(text) or ("vocational" if _DIPLOMA.search(text) else None)
+
+
+def _with_level(e: Education, resume: ResumeText) -> Education:
+    """The level the degree's own lines name, if the model's did not pass the check and they name one."""
+    levels = {level for n in e.lines if (level := _level(resume.span(n)))}
+    return e.model_copy(update={"degree": levels.pop()}) if e.degree is None and len(levels) == 1 else e
 
 
 def _redacted(resume: ResumeText) -> ResumeText:
@@ -213,6 +253,6 @@ def read_profile(resume_id: str, resume: ResumeText, reader: Reader, taxonomy: d
     result = read_resume(resume_id, resume, _Repaired(reader), taxonomy, version)
     ext = result.extraction
     jobs = _whole_jobs([j for j in ext.experience or [] if _is_job(j, resume)] or _jobs(resume), resume)
-    degrees = [_without_start_year(e, resume) for e in ext.education or []] or _degrees(resume)
+    degrees = [_with_level(_without_start_year(e, resume), resume) for e in ext.education or []] or _degrees(resume)
     result.extraction = ext.model_copy(update={"experience": jobs, "education": degrees})
     return result

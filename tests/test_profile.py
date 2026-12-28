@@ -229,6 +229,49 @@ def test_the_year_a_course_began_is_not_the_year_it_ends():
     assert (read(2, 2024), read(3, 2022)) == (None, 2022)
 
 
+def degree(rows, quotes, year=2020, level="bachelor", **more):
+    """What HR sees when the model quotes (line, end_line) of `rows`, which start at line 1."""
+    r = lines(*((t, "education") for t in rows), ("LANGUAGES", "languages"), ("Thai 2020", "languages"))
+    mine = LLMEducation(evidence=[Evidence(line=a, end_line=b, quote=q) for a, b, q in quotes], degree=level, field=None,
+                        institution=None, end_year=year, expected=False, **more)
+    found = read_profile("R", r, Says(education=[mine]), TAXONOMY, "prompt-v4").extraction.education
+    return [(e.degree, e.end_year, e.lines) for e in found]
+
+
+ENG, SCHOOL = "B.Eng. Computing", "Example University"
+
+
+@pytest.mark.parametrize("rows, quotes, want", [
+    ([ENG, SCHOOL, "2020"], [(1, None, ENG), (2, None, SCHOOL)], (2020, [1, 2, 3])),             # not quoted
+    ([ENG, "Example Institute of", "Technology", "(2020)"], [(1, None, ENG), (2, 3, "Example Institute of Technology")], (2020, [1, 2, 4])),
+    ([f"{ENG}, {SCHOOL} (2020)"], [(1, None, ENG)], (2020, [1])),                                # on the line, not in the quote
+    ([f"{ENG}, {SCHOOL} (2020)"], [(1, 2, f"{ENG}, {SCHOOL} (2020)")], (2020, [1])),             # end_line in another section
+    ([ENG, SCHOOL, "2016 - 2020"], [(1, None, ENG), (2, None, SCHOOL)], (2020, [1, 2, 3])),
+    ([ENG, SCHOOL, "2020 - 2024"], [(1, None, ENG), (2, None, SCHOOL)], (None, [1, 2])),         # the year it began
+    ([ENG, SCHOOL, "2019"], [(1, None, ENG), (2, None, SCHOOL)], (None, [1, 2])),                # another year
+    ([ENG, "M.Eng. Computing 2020"], [(1, None, ENG)], (None, [1])),                             # the next degree's
+    ([ENG, "Other Example College", "2020"], [(1, None, ENG)], (None, [1])),                     # the next school's
+    ([ENG, SCHOOL, "GPA 3.5", "Dean's list", "2020"], [(1, None, ENG), (2, None, SCHOOL)], (None, [1, 2])),   # too far
+    ([ENG, SCHOOL], [(1, None, ENG), (2, None, SCHOOL)], (None, [1, 2])),                        # "Thai 2020" is no degree
+])
+def test_the_year_of_a_degree_is_kept_if_it_stands_with_it(rows, quotes, want):
+    assert degree(rows, quotes) == [("bachelor", *want)]
+
+
+@pytest.mark.parametrize("line, said, want", [
+    ("Diploma in Computer Science", "bachelor", "vocational"), ("Diploma, Computer Science", "bachelor", "vocational"),
+    ("High School Diploma", "bachelor", "high_school"), ("Postgraduate Diploma in Law", "bachelor", None),
+    ("Computer Science", "bachelor", None), ("M.Eng. Computing", "bachelor", "master"), (ENG, "bachelor", "bachelor"),
+])
+def test_a_wrong_level_is_replaced_by_the_one_on_the_line(line, said, want):
+    assert degree([f"{line} 2020"], [(1, None, f"{line} 2020")], level=said) == [(want, 2020, [1])]
+
+
+def test_a_line_that_names_two_levels_gives_none():
+    rows = ["Diploma in Design 2020", "M.Eng. Computing"]
+    assert degree(rows, [(1, None, rows[0]), (2, None, rows[1])], level="bachelor") == [(None, 2020, [1, 2])]
+
+
 def test_the_title_beside_the_dates():
     (a, b, c) = screen.spans(lines(
         ("Ambassador | Fictional Corp Dec 2025 - Present", "experience"), ("Ran four events for students.", "experience"),

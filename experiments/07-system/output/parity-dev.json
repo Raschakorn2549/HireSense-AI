@@ -3,13 +3,14 @@
   "split": "dev",
   "F3": {
     "questions": 144,
-    "same": 144,
+    "same": 75,
+    "by_words": 69,
     "different": []
   },
   "F4": {
     "scenarios": 10,
     "same": 10,
-    "same_replies_as_recorded_in_phase_5": 10,
+    "same_replies_as_recorded_in_phase_5": 9,
     "actions": 3,
     "audit_problems": 0,
     "different": []
@@ -27,7 +28,7 @@
     "bias_pairs": 144,
     "bias_same_score": 144
   },
-  "model_calls_not_in_cache_direct": 0,
+  "model_calls_not_in_cache_direct": 2,
   "model_calls_not_in_cache_api": 0,
   "passed": true
 }

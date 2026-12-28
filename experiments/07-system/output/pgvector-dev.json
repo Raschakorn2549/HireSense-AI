@@ -13,7 +13,7 @@
   "same_search_top10": 144,
   "largest_similarity_gap": 1.322060744102238e-06,
   "ms_per_vector_search": {
-    "files": 4.8,
-    "db": 19.3
+    "files": 2.6,
+    "db": 13.3
   }
 }

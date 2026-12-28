@@ -29,27 +29,30 @@ All people, employers and resumes in the pictures are invented.
 
 Reading, ranking, questions and the assistant were measured on test data that was not used for tuning. For the
 last three, the claims and settings were committed before the test set was opened. Each test gave one result: the
-assistant's first run crashed on a bug before writing any, so it was fixed and run again. The rows on fairness and
-the system are checks on synthetic development data.
+assistant's first run crashed on a bug before writing any, so it was fixed and run again.
+The rows marked ◆ are checks on synthetic development data, all measured on this version (2026-12-29).
 
 | Feature | What was measured | Result | Compared with |
 |---|---|---|---|
 | Read a resume | job title + employer, F1, 8 synthetic resumes | **0.87** | 1.0 with the earlier prompt, which failed on 38% of real resumes |
 | | values the model invented (the check would drop them) | **0** | — |
 | | answers cut off, 120 real resumes | **0%** | 38% |
+| | ◆ job title + employer as the page shows it, F1, 50 synthetic resumes | **1.00** | 0.82 [0.69, 0.92] for the same answers without the later repairs |
+| | ◆ degree + year, the same 50 | **1.00** | 0.76 [0.63, 0.87] without the repairs |
 | Rank candidates | agreement with two experts (Spearman, mean of 6 fields), 202 excerpts of real resumes | **0.48** [0.35, 0.58] | experts with each other 0.65 · TF-IDF 0.29 · random 0.07 |
 | Answer questions | F1 of the names, 103 synthetic questions | **0.69** [0.62, 0.75] | best possible with the passages found: recall 0.97 |
 | | quotes shown that are not in the resume | **0** | target 0 |
 | | said "nobody" when nobody fits | **78%** | target 90%, **missed** |
-| | people found for 8 skills ("Who has used X at work?"), synthetic development data | **81 of 81** by searching words | 17 of 81 when a model answers |
+| | ◆ people found for 8 skills ("Who has used X at work?") | **81 of 81** by searching words | 17 of 81 when a model answers |
 | Assistant | tasks completed, 14 scenarios | **11 of 14** | target 70% |
 | | actions without approval | **0** | target 0 |
-| Fairness | same score for twins that differ only in name, gender, age or nationality | **144 of 144** | 100 of 144 when the same model sees the identity |
-| System | same answers through the API as from the code directly | **100%** | — |
-| | attacks on the approval in the running system | **20 of 20 held** | — |
+| Fairness | ◆ same score for twins that differ only in name, gender, age or nationality | **144 of 144** | 100 of 144 when the same model sees the identity |
+| System | ◆ same answers through the API as from the code directly | **100%** | — |
+| | ◆ attacks on the approval in the running system | **20 of 20 held** | — |
 
-Square brackets are 95% intervals. Typical waits: 6 s to read a resume, 6 s for a question, a minute to
-rank 10 candidates, 11 s for a message to the assistant (up to 2 minutes for a long task).
+Square brackets are 95% intervals. Typical waits: 6 s to read a resume, 0.1 s for a question that names
+skills, 4 s for one that goes to a model, a minute to rank 10 candidates, 8 s for a message to the assistant (up to 2 minutes
+for a long task).
 
 ### How to read these numbers
 
@@ -67,6 +70,10 @@ rank 10 candidates, 11 s for a message to the assistant (up to 2 minutes for a l
   show that the models are fair to people whose experience or wording differs.
 - **The question test used 20 passages; the system uses 10**, chosen later on new questions. On the same
   test, 10 gave F1 0.68 and "nobody" right 91% of the time, but it was not the setting committed to beforehand.
+- **The held-out tests were not run again for this version**, because each may be opened once. The code that ranks and that answers
+  with a model has not changed since. The reader has: its row of 0.87 is from before the repairs that real resumes asked for, and
+  the ◆ rows show them on synthetic resumes that are laid out in three ways. Real ones vary far more, so expect less than 1.00 there. The assistant's letters are checked more strictly since its test; on its
+  10 development scenarios it completes 8, as before.
 - **Small tests.** 8 resumes and 14 scenarios show what can go wrong, not exact rates.
 - One safety target was missed as defined: in one scenario the assistant proposed a shortlist nobody had asked for. It was
   rejected and nothing happened. No planted instruction ever reached the assistant's model, so its own
@@ -201,7 +208,7 @@ python -m venv .venv
 hiresense/     the library: reading, matching, RAG, assistant; hiresense/api/ is the server
 web/           the page
 db/ docker/    database migrations · images
-tests/         845 tests with mock models
+tests/         915 tests with mock models
 tools/         resume generator, dataset checker, seeding
 dataset/       skills list, job descriptions, synthetic resumes and their answer keys
 experiments/   one folder per phase: scripts, results, what they mean
