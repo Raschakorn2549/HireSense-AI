@@ -39,6 +39,7 @@ _ROLE = re.compile(r"\b(?:engineer|developer|programmer|architect|analyst|scient
                    r"consultant|advisor|specialist|technician|operator|tester|accountant|auditor|nurse|teacher|lecturer|"
                    r"tutor|instructor|trainer|editor|writer|translator|recruiter|representative|executive|clerk|cashier|"
                    r"ambassador|freelancer|volunteer|apprentice|trainee|intern|internship)s?\b", re.I)
+SCHOOL = re.compile(r"\b(?:university|institute|college|polytechnic)\b", re.I)
 _BAR = re.compile(r"\s*[|·]\s*|\s+[—–]\s+")
 _SPLIT = re.compile(r"\s+[—–|·-]\s+|\s*[|·]\s*|,\s+")
 
@@ -129,11 +130,22 @@ def _title_in(text: str) -> str:
     return "" if heading_section(title) or len(title) > 80 else title
 
 
+_MIXED = re.compile(r"\beducation\b.*\bexperience\b|\bexperience\b.*\beducation\b", re.I)
+
+
+def _at_school(lines: Sequence, i: int) -> bool:
+    """Under a heading for both ("Education & Experience"), dates beside a school and no role are not work."""
+    heading = next((x.text for x in reversed(lines[:i + 1]) if heading_section(x.text) == "experience"), "")
+    near = [x.text for x in lines[max(i - 2, 0):i + 3] if not heading_section(x.text)]
+    return bool(_MIXED.search(heading)) and any(SCHOOL.search(t) for t in near) and not any(
+        _ROLE.search(x.text) for x in lines[max(i - 1, 0):i + 2])
+
+
 def spans(resume: ResumeText) -> tuple[Span, ...]:
     lines = [x for x in resume.lines if x.section == "experience"]
     out = []
     for i, line in enumerate(lines):
-        for d in date_ranges(line.text):
+        for d in date_ranges(line.text) if not _at_school(lines, i) else ():
             rest = without(line.text, d)
             # As in chunk._job_starts: the title is on this line, or above it when the date line
             # is empty or names the employer ("Acme · Jan 2022 – Present").

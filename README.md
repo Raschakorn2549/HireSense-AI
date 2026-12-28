@@ -208,7 +208,7 @@ python -m venv .venv
 hiresense/     the library: reading, matching, RAG, assistant; hiresense/api/ is the server
 web/           the page
 db/ docker/    database migrations · images
-tests/         915 tests with mock models
+tests/         936 tests with mock models
 tools/         resume generator, dataset checker, seeding
 dataset/       skills list, job descriptions, synthetic resumes and their answer keys
 experiments/   one folder per phase: scripts, results, what they mean

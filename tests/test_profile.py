@@ -3,12 +3,14 @@ Every resume here is invented."""
 
 from __future__ import annotations
 
+from datetime import date
 from types import SimpleNamespace
 
 import pytest
 
 from hiresense import screen
 from hiresense.api.people import Person
+from hiresense.judge import private_view
 from hiresense.llm import build_prompt, read_resume
 from hiresense.pdf_text import Line, ResumeText, extract, heading_section
 from hiresense.profile import read_profile
@@ -342,3 +344,114 @@ def test_a_job_without_dates_that_names_a_company_is_kept():
 def test_the_rules_read_the_whole_job_when_the_model_reads_none():
     assert jobs_of()[0][:4] == ("Software Intern", "Example Machine Co., Ltd.", "2024-04", "2024-06")
     assert screen.card(INTERN, TAXONOMY).title == "Software Intern"
+
+
+# ---- a student's resume in two columns, with a transcript behind it (finding #83) ----------------
+
+LEFT = ["EDUCATION", "EXAMPLE COLLEGE", "2018 - 2024", "EXAMPLE INSTITUTE", "OF TECHNOLOGY", "Department of Computing", "2024 - Present",
+        "SKILLS", "Programming : Python, SQL", "Tools : Git, Docker", "LANGUAGES", "Thai, English"]
+RIGHT = ["PROJECT EXPERIENCE", "Plant Watering Helper", "Role: Backend Developer | 2026", "Wrote the FastAPI service that waters the plants",
+         "Kept the readings of ten sensors in SQLite", "Bus Stop Finder", "Role: Data Science | 2025", "Predicted the next bus with pandas",
+         "Showed the result on a small Flask page"]
+TRANSCRIPT = ["( Unofficial Transcript )", "Name Mr. Nok Example Student ID 99012345", "Date of Birth March 13, 2005 Date of Admission 2024",
+              "Degree Bachelor of Engineering Date of Graduation N/A", "Program Computing Systems", "COURSE TITLE CREDIT GRADE",
+              "01006012 COMPUTER PROGRAMMING 3 B", "01006021 PHYSICS LABORATORY 1 C+", "01236200 ENGINEERING STATISTICS 3 C+",
+              "9 0 6 4 T E A M - P R O J E C T 1 S", "GPS : 2.90 GPA : 2.90"]
+
+
+def two_columns(left=LEFT, right=RIGHT):
+    top = [(40, 780, "NOK EXAMPLE"), (40, 764, "nok@example.com"), (40, 740, "ABOUT ME"),
+           (40, 726, "A student who has built small services from the first sketch to the page that people use every day")]
+    a, b = ([(x, 690 - 16 * i, t) for i, t in enumerate(column)] for x, column in ((40, left), (300, right)))
+    return top, a, b
+
+
+@pytest.fixture
+def student(tmp_path):
+    """The lines of the left column are stored in another order than printed, as in the file it is modelled on."""
+    top, a, b = two_columns()
+    page = extract(pdf(tmp_path / "s.pdf", [*top, a[0], b[0], *a[7:10], a[1], a[2], a[6], *a[3:6], *a[10:], *b[1:]]))
+    back = extract(pdf(tmp_path / "t.pdf", [(40, 780 - 16 * i, t) for i, t in enumerate(TRANSCRIPT)]))
+    n = len(page.lines)
+    return ResumeText("s", page.lines + tuple(Line(n + x.no, 2, x.text, x.section) for x in back.lines))
+
+
+def test_columns_out_of_order_are_read_one_after_the_other(student):
+    texts = [x.text for x in student.lines if x.page == 1]
+    assert texts[4:] == LEFT + RIGHT
+    section = {x.text: x.section for x in student.lines}
+    assert (section["2024 - Present"], section["Tools : Git, Docker"], section["Bus Stop Finder"]) == ("education", "skills", "projects")
+
+
+def test_a_label_column_and_columns_in_order_stay_as_they_are(tmp_path):
+    _, a, b = two_columns()
+    assert [x.text for x in extract(pdf(tmp_path / "o.pdf", a + b)).lines] == LEFT + RIGHT
+    labels = [(40, 700, "SKILLS"), (40, 640, "EDUCATION"), (40, 580, "LANGUAGES")]
+    text = [(300, 700 - 16 * i, f"content line number {i}") for i in range(9)]
+    stored = [text[0], labels[0], *text[1:4], labels[1], *text[4:], labels[2]]
+    read = " ".join(x.text for x in extract(pdf(tmp_path / "l.pdf", stored)).lines)
+    assert [read.index(t) for _, _, t in text] == sorted(read.index(t) for _, _, t in text)
+    assert read.index("SKILLS") < read.index("number 1") < read.index("EDUCATION") < read.index("number 8")      # beside their text
+
+
+def test_years_at_school_are_not_years_of_work(student):
+    card = screen.card(student, TAXONOMY)
+    assert (card.spans, card.title, screen.years(card.spans, date(2026, 12, 29))) == ((), None, None)
+    mixed = lines(("EDUCATION & EXPERIENCE", "experience"), ("Example College", "experience"), ("2018 - 2022", "experience"),
+                  ("Fictional Apps", "experience"), ("Moved boxes", "experience"), ("Tutor, Example College 2022 - 2023", "experience"))
+    assert [s.start for s in screen.spans(mixed)] == ["2022"]
+
+
+def test_a_transcript_is_hidden_from_the_models_except_the_degree(student):
+    shown = [x.text for x in private_view(student).resume.lines]
+    assert shown[-2:] == ["Degree Bachelor of Engineering Date of Graduation N/A", "Program Computing Systems"]
+    seen = " ".join(shown) + build_prompt(student, "prompt-v4").user
+    assert not any(word in seen for word in ("Nok Example", "NOK EXAMPLE", "99012345", "March 13", "PHYSICS", "GPA"))
+    skills = screen.card(student, TAXONOMY).skills
+    assert "python" in skills and not {"r_lang", "c_lang", "statistics"} & skills.keys()
+
+
+def test_a_resume_that_lists_courses_is_not_a_transcript(tmp_path):
+    rows = ["NOK EXAMPLE", "SKILLS", "Python", "EXPERIENCE", "Tutor, Example College 2022 - 2023", "Transcript of records on request",
+            *(f"CS{100 + i} INVENTED COURSE 3" for i in range(9))]
+    assert "transcript" not in extract(pdf(tmp_path / "c.pdf", [(40, 760 - 20 * i, t) for i, t in enumerate(rows)])).sections()
+
+
+@pytest.mark.parametrize("text, hidden", [
+    ("Date of Birth March 13, 2005", True), ("Student ID 99012345", True), ("Passport No. AB1234567", True),
+    ("Built a national ID reader for 12 branches", False), ("Student number prediction with pandas", False)])
+def test_personal_lines_without_a_colon(tmp_path, text, hidden):
+    r = extract(pdf(tmp_path / "p.pdf", [(40, 760, "NOK EXAMPLE"), (40, 740, "SKILLS"), (40, 720, text)]))
+    assert (r.lines[-1].section == "personal") is hidden
+
+
+@pytest.mark.parametrize("text, found", [
+    ("PHYSICS LABORATORY 1 C+", set()), ("T E A M - P R O J E C T", set()), ("C, C++ and R", {"c_lang", "cpp", "r_lang"}),
+    ("C | R | Python", {"c_lang", "r_lang", "python"}), ("C/C++", {"c_lang", "cpp"})])
+def test_grades_and_spaced_letters_are_not_languages(text, found):
+    assert {m.skill for m in all_mentions(text, TAXONOMY, case_rules=True)} == found
+
+
+@pytest.mark.parametrize("text, section", [("PROJECT EXPERIENCE", "projects"), ("Academic Project Experience", "projects"),
+                                           ("Work & Project Experience", "experience"), ("Projects & Experience", "experience")])
+def test_project_experience_is_not_work(text, section):
+    assert heading_section(text) == section
+
+
+def test_the_name_of_a_project_is_not_an_employer(student):
+    at = next(x.no for x in student.lines if x.text == "Plant Watering Helper")
+    mine = LLMJob(evidence=[Evidence(line=at, quote="Plant Watering Helper"), Evidence(line=at + 1, quote="Role: Backend Developer | 2026")],
+                  title="Backend Developer", employer="Plant Watering Helper", start="2026", end=None, current=False)
+    assert read_profile("R", student, Says([mine]), TAXONOMY, "prompt-v4").extraction.experience == []
+
+
+def test_the_degree_of_a_student_from_both_pages(student):
+    at = next(x.no for x in student.lines if x.text == "EXAMPLE INSTITUTE")
+    mine = LLMEducation(evidence=[Evidence(line=at, end_line=at + 3, quote="EXAMPLE INSTITUTE OF TECHNOLOGY")], degree="bachelor",
+                        field="Computing Systems", institution="EXAMPLE INSTITUTE OF TECHNOLOGY", end_year=None, expected=False)
+    now, school = read_profile("R", student, Says(education=[mine]), TAXONOMY, "prompt-v4").extraction.education
+    assert (now.degree, now.field, now.institution, now.end_year) == ("bachelor", "Computing Systems", "EXAMPLE INSTITUTE OF TECHNOLOGY", None)
+    assert (school.institution, school.degree, school.end_year) == ("EXAMPLE COLLEGE", None, 2024)       # the model left it out
+    wrong = mine.model_copy(update={"degree": "master", "field": "Marine Biology"})
+    now = read_profile("R", student, Says(education=[wrong]), TAXONOMY, "prompt-v4").extraction.education[0]
+    assert (now.degree, now.field) == (None, None)                    # the transcript does not say so

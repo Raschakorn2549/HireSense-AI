@@ -49,6 +49,7 @@ SPACE_GAP_EM = 0.15
 # right of the margin. See _has_columns.
 MIN_COLUMN_LINES = 4
 MIN_COLUMN_SHARE = 0.08
+MIN_GUTTER_PT = 12.0            # the empty strip between two columns is at least this wide. See _columns.
 _SAMPLE_OFFSET_PT = 2.0
 _LIGHT_SAMPLES_NEEDED = 3       # of 4 (left, right, above, below)
 
@@ -94,7 +95,7 @@ for section, names in {
         HEADINGS[name] = section
 
 # Sections the matching stage must not see.
-IDENTITY_SECTIONS = frozenset({"header", "personal"})
+IDENTITY_SECTIONS = frozenset({"header", "personal", "transcript"})
 
 # Lines that are identity wherever the layout puts them. In template T2 the pronouns are
 # read AFTER the experience section, so position alone cannot find them.
@@ -103,7 +104,15 @@ _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 _PHONE = re.compile(r"\+?\d[\d\s().-]{7,}\d")
 _MIN_PHONE_DIGITS = 9   # so "2018-2022" or "Jan 2019 - May 2019" is not a phone number
 _PERSONAL_LABEL = re.compile(
-    r"^(date of birth|dob|gender|sex|marital status|nationality|religion|age)\s*:", re.I)
+    r"^(?:date of birth|dob|gender|sex|marital status|nationality|religion|age)\s*:|^date of birth\b.*\d{4}|"
+    r"\b(?:student|citizen|national|passport) (?:id|no\.?|number)(?: card)?\s*:?\s*[A-Z]{0,2}\d{5,}", re.I)
+
+# A transcript of records attached to a resume. It has a name, a date of birth and an ID in places
+# where a resume has none, and a grade "C+" is no skill. The lines that name the degree are kept.
+_TRANSCRIPT = re.compile(r"\btranscript\b|\bacademic record\b|\b(?:grade|marks?) (?:report|sheet)\b|ใบแสดงผลการ|ใบรายงานผลการ|ระเบียนผลการ", re.I)
+_COURSE = re.compile(r"(?<!\w)(?:\d{6,8}|[A-Z]{2,4}[ -]?\d{3,4})(?!\w).*[^\W\d_]{3,}.*(?<!\S)\d(?:\.\d)?(?!\S)")      # code, title, credits
+_DEGREE_LINE = re.compile(r"^(?:degree|program(?:me)?|major|field of study)\b(?!.*\b(?:birth|student|name)\b)", re.I)
+_MIN_COURSES_TITLED, _MIN_COURSES, _MIN_COURSE_SHARE = 3, 8, 0.3
 
 _CONTROL = dict.fromkeys(c for c in range(32) if c not in (9,))
 _SPACES = re.compile(r"[ \t  -​  　]+")
@@ -181,6 +190,7 @@ _HEADING_WORDS = frozenset().union(*(words for _, words in _HEADING_NOUNS), {
     "laboratory", "languages", "leadership", "management", "notable", "other", "personal", "professional",
     "programs", "project", "relevant", "research", "selected", "soft", "teaching", "technical", "training",
     "work"})
+_WORK_WORDS = frozenset({"work", "professional", "industry", "internship", "internships", "employment"})
 _MAX_HEADING_WORDS = 6
 
 
@@ -191,6 +201,8 @@ def _combined_heading(text: str) -> str | None:
     lower = {w.lower() for w in words}
     if not lower <= _HEADING_WORDS:
         return None
+    if [w.lower() for w in words[-2:]] == ["project", "experience"] and not lower & _WORK_WORDS:
+        return "projects"
     return next((section for section, nouns in _HEADING_NOUNS if lower & nouns), None)
 
 
@@ -327,6 +339,7 @@ def _page_lines(textpage, background: _Background) -> list[list[tuple[str, str |
 
 
 _Box = tuple[float, float, float, float]          # left, right, low, high
+_Piece = tuple[list["_Char"], _Box]
 _DATES = re.compile(r"(?:[\d\s/.,:()–—-]|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|"
                     r"\b(?:to|present|current|now|today|ongoing|expected)\b)+", re.I)
 
@@ -356,6 +369,77 @@ def _has_columns(pieces: list[tuple[list[_Char], _Box]]) -> bool:
     return most >= MIN_COLUMN_LINES and most >= MIN_COLUMN_SHARE * len(shown)
 
 
+def _cut(line: list[_Char], x: float) -> tuple[list[_Char], list[_Char]] | None:
+    """The line on both sides of a gutter at `x` that it was joined across. None if it was not."""
+    last = None
+    for i, c in enumerate(line):
+        if c.left is None:
+            continue
+        if last is not None and last.right <= x <= c.left and c.left - last.right >= MIN_GUTTER_PT:
+            return line[:i], line[i:]
+        last = c
+    return None
+
+
+def _columns(pieces: list[_Piece]) -> list[list[_Char]] | None:
+    """Two columns whose lines are out of order in the file: what is above them, the left one, the
+    right one, what is below. None if the file's own order can stand, or there is no clear gutter.
+
+    A real resume stored the lines of its left column in another order than printed, and the
+    headings "EDUCATION" and "PROJECT EXPERIENCE" as one line. The years at school then counted as work.
+    """
+    def text(line: list[_Char]) -> str:
+        return normalize("".join(c.char for c in line))
+
+    def side(x: float) -> tuple[list[_Piece], bool]:
+        out, joined = [], False
+        for line, box in pieces:
+            if box[0] < x < box[1] and (both := _cut(line, x)):
+                out += [(part, _box(part)) for part in both]
+                joined = joined or all(heading_section(text(part)) for part in both)
+            else:
+                out.append((line, box))
+        return out, joined
+
+    best: tuple[int, float, list[_Piece], bool] | None = None
+    lefts = {round(c.left, 1) for line, _ in pieces for a, c in zip([None, *(d for d in line if d.left is not None)],
+             (d for d in line if d.left is not None)) if a is None or c.left - a.right >= MIN_GUTTER_PT}
+    for x in sorted(lefts):
+        parts, joined = side(x - 0.5)
+        run: list[_Piece] = []
+        for piece in [*sorted(parts, key=lambda p: -(p[1][2] + p[1][3])), None]:
+            if piece is not None and not piece[1][0] < x - 0.5 < piece[1][1]:
+                run.append(piece)
+                continue
+            if run and (best is None or len(run) > best[0]) and _two_columns(run, x - 0.5, text):
+                best = len(run), x - 0.5, parts, joined
+                band = run
+            run = []
+    if best is None:
+        return None
+    _, x, parts, joined = best
+    inside = {id(p) for p in band}
+    left, right = ([p for p in parts if id(p) in inside and (p[1][0] < x) is is_left] for is_left in (True, False))
+    stored = [[b for line, b in column if not _PRONOUNS.match(text(line))] for column in (left, right)]     # T2 stores them last
+    if not joined and all(b[2] < a[3] for column in stored for a, b in zip(column, column[1:])):
+        return None                                                  # each column is in order
+    top, bottom = max(p[1][3] for p in band), min(p[1][2] for p in band)
+    rest = [p for p in parts if id(p) not in inside]
+    above = [p for p in rest if p[1][2] + p[1][3] > top + bottom]
+    return [*_rows(above), *_rows(left), *_rows(right), *_rows([p for p in rest if p not in above])]
+
+
+def _two_columns(run: list[_Piece], x: float, text) -> bool:
+    """Real columns on both sides: not labels, dates or places that belong to the row beside them."""
+    sides: dict[bool, list[str]] = {True: [], False: []}
+    for line, box in run:
+        shown = text(line)
+        if not _DATES.fullmatch(shown) and not heading_section(shown):
+            sides[box[0] < x].append(shown)
+    size = {k: sum(map(len, v)) for k, v in sides.items()}
+    return min(map(len, sides.values())) >= MIN_COLUMN_LINES and min(size.values()) >= MIN_COLUMN_SHARE * sum(size.values())
+
+
 def _reading_order(lines: list[list[_Char]]) -> list[list[_Char]]:
     """On a page with one column whose file stores lines out of order, the lines as printed.
 
@@ -363,8 +447,8 @@ def _reading_order(lines: list[list[_Char]]) -> list[list[_Char]]:
     page: real resumes stored the name and contact lines after the projects, a job's title after
     its description, all dates at the end, and headings before everything. PDFium also joins what
     is stored together, even when it is printed on different rows. Pages with columns stay as
-    PDFium reads them (there, a line higher up is often the start of the next column), and so do
-    pages that are in order already.
+    PDFium reads them (there, a line higher up is often the start of the next column), unless the
+    lines of a column are out of order themselves (see _columns), and so do pages that are in order already.
     """
     pieces: list[tuple[list[_Char], _Box]] = []
     for line in lines:
@@ -378,8 +462,15 @@ def _reading_order(lines: list[list[_Char]]) -> list[list[_Char]]:
             parts[-1].append(c)
         pieces += [(part, b) for part in parts if (b := _box(part))]
     in_order = all(b[2] < a[3] for (_, a), (_, b) in zip(pieces, pieces[1:]))
-    if in_order or _has_columns(pieces):
+    if in_order:
         return lines
+    if _has_columns(pieces):
+        return _columns(pieces) or lines
+    return _rows(pieces)
+
+
+def _rows(pieces: list[_Piece]) -> list[list[_Char]]:
+    """From top to bottom, and what stands on one row from left to right."""
     rows: list[list[tuple[list[_Char], _Box]]] = []
     for piece in sorted(pieces, key=lambda p: -(p[1][2] + p[1][3])):
         row = next((r for r in reversed(rows[-2:]) if all(
@@ -448,6 +539,8 @@ def extract(path: str | Path) -> ResumeText:
         pdf.close()
 
     lines: list[Line] = []
+    records = _transcript_pages(visible)
+    first = next((text for page, text in visible if page not in records), "")
     current = "header"
     # Hanging headings are only looked for while no heading has been found, and then for the
     # rest of a document that uses them. A resume with headings on their own lines never
@@ -455,8 +548,12 @@ def extract(path: str | Path) -> ResumeText:
     # this, a T3 resume was header from top to bottom and the matchers saw none of it).
     hanging = False
     for no, (page, text) in enumerate(visible, start=1):
+        if page in records:
+            degree = _DEGREE_LINE.match(text) and not _forced_section(text)
+            lines.append(Line(no=no, page=page, text=text, section="education" if degree else "transcript"))
+            continue
         heading = heading_section(text)
-        name = visible[0][1].lower() if no > 1 and " " in visible[0][1] else None
+        name = first.lower() if no > 1 and " " in first else None
         if heading is None and (hanging or current == "header"):
             heading = hanging_heading(text)
             hanging = hanging or heading is not None
@@ -465,6 +562,26 @@ def extract(path: str | Path) -> ResumeText:
         section = _forced_section(text, name) or current
         lines.append(Line(no=no, page=page, text=text, section=section))
     return ResumeText(source=str(path), lines=tuple(lines), hidden=tuple(hidden))
+
+
+def names_degree(text: str) -> bool:
+    """A line of a transcript that names the degree: "Program Computer Engineering"."""
+    return _DEGREE_LINE.match(text) is not None
+
+
+def _transcript_pages(visible: list[tuple[int, str]]) -> set[int]:
+    pages: dict[int, list[str]] = {}
+    for page, text in visible:
+        pages.setdefault(page, []).append(text)
+    out = set()
+    for page, texts in pages.items():
+        courses = sum(_COURSE.search(t) is not None for t in texts)
+        titled = any(_TRANSCRIPT.search(t) and len(t.split()) <= 8 for t in texts)
+        if len({heading_section(t) for t in texts} & {"experience", "skills", "projects", "summary"}) > 1:
+            continue                                                 # a resume that lists its courses
+        if titled and courses >= _MIN_COURSES_TITLED or courses >= max(_MIN_COURSES, _MIN_COURSE_SHARE * len(texts)):
+            out.add(page)
+    return out
 
 
 def contact_lines(resume: ResumeText) -> list[Line]:

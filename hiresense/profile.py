@@ -6,18 +6,21 @@ read_resume stays as Phase 2 measured it; the repairs are here, for the system o
 Before the model: contact details are redacted in every line, wherever the layout puts them.
 In its answer, before the evidence check, which is unchanged:
   1. An end_line that cannot be (before the line, or a whole job's block of lines), or that the quote
-     does not need, is taken out, and a quote with line breaks in it is checked line by line.
+     does not need, is taken out, and a quote with line breaks in it is checked line by line. A quote
+     that runs over two or three lines gets the end_line it needs.
   2. A quote that is not on the line it cites, but is word for word on exactly one other line,
      is moved to that line.
   3. A title, employer, school or subject that no quote holds, but that is word for word on a line
      next to one, gets that line as evidence. So do a job's dates, if both ends are as claimed, and
-     the year of a degree, if it is on one of its lines or up to two lines below them.
+     the year of a degree, if it is on one of its lines or up to two lines below them, and a level or
+     subject that is on a line of an attached transcript that names the degree.
 After the check:
-  4. A project is not a job, and the first year of "2024 – Present" is not a year of graduation.
+  4. A project is not a job, nor is its name an employer ("Role: Backend Developer" under it), and the first year of "2024 – Present" is not a year of graduation.
   5. An entry without dates in the text of a job is a project of that job, not a job. When the
      line of an employer also gives a role, that role is the title, not a project's.
   6. A degree whose level did not pass the check gets the one that its own lines name ("Diploma in").
-  7. When nothing is left of the jobs, or of the degrees, the rules fill in what they can read.
+  7. A school with dates that no entry names is added by rules, as it is written.
+  8. When nothing is left of the jobs, or of the degrees, the rules fill in what they can read.
 Every value still has to be on the lines it cites.
 """
 
@@ -32,12 +35,12 @@ from hiresense import screen
 from hiresense.baseline import _OPEN, parse_date
 from hiresense.evidence import MAX_EXTRA_LINES, canon
 from hiresense.llm import Prompt, Reader, Result, read_resume
-from hiresense.pdf_text import IDENTITY_SECTIONS, ResumeText
+from hiresense.pdf_text import IDENTITY_SECTIONS, ResumeText, heading_section, names_degree
 from hiresense.redact import redact
 from hiresense.schema import Education, Evidence, Job, LLMStructure
 
 _FIELD = re.compile(r"\b(?:in|of)\s+(?:(?:Science|Arts|Engineering)\s+in\s+)?([^|,·—–()]+)")
-_SCHOOL = re.compile(r"\b(?:university|institute|college|polytechnic)\b", re.I)
+_SCHOOL = screen.SCHOOL
 _PARTS = re.compile(r"\s*[|·,]\s*|\s+[—–-]\s+")
 
 
@@ -46,7 +49,9 @@ _MIN_MOVED = 8          # characters: a shorter quote ("2026", "Intern") may be 
 _COMPANY = re.compile(r"\b(?:co|ltd|inc|corp|llc|plc|gmbh|company|limited|corporation|university|institute|college|school|"
                       r"bank|hospital|agency|group|studio|foundation|ministry)\b", re.I)
 _DIPLOMA = re.compile(r"\bdiploma\b", re.I)
+_PLACE = re.compile(rf"{_SCHOOL.pattern}|\b(?:high |secondary )?school\b", re.I)
 _GRADUATE = re.compile(r"graduate (?:diploma|certificate)", re.I)
+_PROJECT_ROLE = re.compile(r"\W*(?:my )?role\s*:", re.I)
 _PROJECTS = frozenset({"projects", "achievements"})
 
 
@@ -83,6 +88,9 @@ class _Repaired:
                 if len(quote) >= _MIN_MOVED and quote not in canon(resume.span(ev.line, ev.end_line)):
                     if len(there := [no for no, text in shown.items() if quote in text]) == 1:
                         ev.line, ev.end_line = there[0], None
+                    elif not there:
+                        ends = range(ev.line + 1, ev.line + MAX_EXTRA_LINES + 1)
+                        ev.end_line = next((n for n in ends if quote in canon(resume.span(ev.line, n))), ev.end_line)
             names = ("title", "employer") if hasattr(item, "employer") else ("field", "institution")
             cited = [ev.line for ev in item.evidence if canon(ev.quote) in shown.get(ev.line, "")]
             near = [n + d for d in (0, 1, -1) for n in cited if section.get(n + d) == section[n] and n + d in shown]
@@ -97,6 +105,12 @@ class _Repaired:
                     dates = ((resume.span(n), n, d) for n in near for d in screen.date_ranges(resume.span(n)))
                     if found := next(((t[slice(*d.at)], n) for t, n, d in dates if (d.start, d.end) == (start, end)), None):
                         item.evidence.append(Evidence(line=found[1], end_line=None, quote=found[0]))
+            if hasattr(item, "end_year"):
+                for no in (x.no for x in resume.lines if x.section == "education" and names_degree(x.text)):
+                    text, said = resume.span(no), " ".join(ev.quote for ev in item.evidence)
+                    if (item.degree and _level(said) is None and _level(text) == item.degree
+                            or item.field and canon(item.field) not in canon(said) and canon(item.field) in canon(text)):
+                        item.evidence.append(Evidence(line=no, end_line=None, quote=text))
             if year := getattr(item, "end_year", None):
                 held = [ev for ev in item.evidence if canon(ev.quote) in canon(resume.span(ev.line, ev.end_line))]
                 if not any(str(year) in ev.quote for ev in held):
@@ -146,7 +160,10 @@ def _is_job(job: Job, resume: ResumeText) -> bool:
     section = {x.no: x.section for x in resume.lines}
     if not {section[n] for n in job.lines} <= _PROJECTS:
         return True
-    return job.employer is not None and "experience" not in section.values()
+    if job.employer is None or "experience" in section.values():
+        return False
+    alone = any(canon(x.text) == canon(job.employer) for x in resume.lines if x.no in job.lines)
+    return not (alone and not _COMPANY.search(job.employer) or any(_PROJECT_ROLE.match(resume.span(n)) for n in job.lines))
 
 
 @dataclass(frozen=True)
@@ -224,7 +241,8 @@ def _degrees(resume: ResumeText) -> list[Education]:
     lines = [x for x in resume.lines if x.section == "education"]
     out = []
     for i, line in enumerate(lines):
-        level = screen.degree_level(line.text)
+        text = re.split(r"\s+Date of\b", line.text)[0]                # a transcript's next column
+        level = screen.degree_level(text)
         if level is None:
             continue
         cited, school = [line.no], None
@@ -235,10 +253,42 @@ def _degrees(resume: ResumeText) -> list[Education]:
             if school:
                 cited.append(near.no)
                 break
-        field = _FIELD.search(line.text)
+        field = _FIELD.search(text)
         out.append(Education(degree=level, field=field.group(1).strip() if field else None, institution=school,
                              end_year=None, expected=False, lines=sorted(set(cited))))
     return out
+
+
+def _schools(found: list[Education], resume: ResumeText) -> list[Education]:
+    """Schools with dates that the model left out: "Example High School", "2018 - 2024" below it. The
+    level is given only if the line names one: a "college" may be a high school."""
+    lines = [x for x in resume.lines if x.section == "education" and not names_degree(x.text)]
+    known = canon(" ".join(e.institution or "" for e in found))
+    cited = {n for e in found for n in e.lines}
+    open_ended = {n + d for e in found if not e.institution for n in e.lines for d in (-2, -1, 0, 1, 2)}    # it may be theirs
+    out = []
+    for i, line in enumerate(lines):
+        dates = list(screen.date_ranges(line.text))
+        name = screen.without(line.text, dates[0]) if dates else line.text
+        if (not _PLACE.search(name) or len(name.split()) > 8 or line.no in cited | open_ended or heading_section(line.text) or _level_of_degree(name)
+                or canon(name) in known):
+            continue
+        at = line.no
+        for after in lines[i + 1:i + 3] if not dates else ():
+            if after.no in cited or _PLACE.search(after.text):
+                break
+            if dates := list(screen.date_ranges(after.text)):
+                at = after.no
+                break
+        if len(dates) == 1:
+            end = dates[0].end
+            out.append(Education(degree=_level(name), field=None, institution=name, end_year=int(end[:4]) if end else None,
+                                 expected=False, lines=sorted({line.no, at})))
+    return out
+
+
+def _level_of_degree(text: str) -> bool:
+    return _level(text) not in (None, "high_school")
 
 
 def _jobs(resume: ResumeText) -> list[Job]:
@@ -254,5 +304,6 @@ def read_profile(resume_id: str, resume: ResumeText, reader: Reader, taxonomy: d
     ext = result.extraction
     jobs = _whole_jobs([j for j in ext.experience or [] if _is_job(j, resume)] or _jobs(resume), resume)
     degrees = [_with_level(_without_start_year(e, resume), resume) for e in ext.education or []] or _degrees(resume)
+    degrees += _schools(degrees, resume)
     result.extraction = ext.model_copy(update={"experience": jobs, "education": degrees})
     return result

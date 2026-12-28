@@ -107,9 +107,11 @@ def _forms(taxonomy: dict[str, dict]) -> list[_Form]:
 
 
 # Other names that hold a skill's name as a whole word: Node-RED is not Node.js, and the
-# angular spectrum method is optics, not Angular.
+# angular spectrum method is optics, not Angular. "C+" is a grade, and the letters of a word printed
+# with spaces ("P R O J E C T") are not R or C.
 _OTHER_NAMES = re.compile(r"\bnode-red\b|\bnode red\b|"
-                          r"\bangular (?:spectrum|momentum|velocity|frequency|resolution|acceleration|displacement)\b")
+                          r"\bangular (?:spectrum|momentum|velocity|frequency|resolution|acceleration|displacement)\b|"
+                          r"(?<![\w+])c\+(?!\+)|(?<!\S)(?:[^\W_] ){3,}[^\W_](?!\S)")
 
 
 def all_mentions(text: str, taxonomy: dict[str, dict], *, case_rules: bool = False) -> list[Mention]:
