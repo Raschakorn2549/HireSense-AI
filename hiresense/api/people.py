@@ -7,14 +7,15 @@ kept until its file changes. For HR's pages only: the models get judge.private_v
 from __future__ import annotations
 
 import threading
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from datetime import date
 from types import SimpleNamespace
 
 from psycopg_pool import ConnectionPool
 
 from hiresense import screen
-from hiresense.find import Question, search
+from hiresense.find import Hit, Question, fits, look, nearby
 from hiresense.store_pg import load_resumes
 from hiresense.taxonomy import load_taxonomy
 
@@ -72,13 +73,24 @@ class People:
                     self._cards[rid] = (stored[rid], screen.card(resume, taxonomy))
             return {rid: Person(self._cards[rid][1], edits.get(rid), read.get(rid, ())) for rid in stored if rid in self._cards}
 
-    def find(self, question: Question) -> tuple[int, list[dict]]:
-        """How many resumes were looked through, and everyone who names what the question names."""
-        cards = {rid: p.card for rid, p in self.all().items()}
-        out = []
-        for hit in search(question, {r: c.private for r, c in cards.items()}, {r: c.skills for r, c in cards.items()}):
-            c = cards[hit.rid]
-            text = {line.no: line.text for line in c.private.lines}
-            out.append({"resume": hit.rid, "place": hit.place,
-                        "quotes": [{"line": c.original[n], "quote": text[n]} for n in hit.lines]})
-        return len(cards), out
+    def find(self, q: Question) -> dict:
+        """The part of AskResult that needs no model: everyone the question fits, and what else HR
+        should know. Of a question that asks for more, only what it names is looked for."""
+        if not q.complete:
+            q = replace(q, without=(), without_at_work=False, min_years=None, max_years=None)
+        people = self.all()
+        cards = {rid: p.card for rid, p in people.items()}
+        private, skills = {r: c.private for r, c in cards.items()}, {r: c.skills for r, c in cards.items()}
+        years = {r: p.years for r, p in people.items()}
+        text = {r: {line.no: line.text for line in x.lines} for r, x in private.items()}
+
+        def shown(hits: Sequence[Hit]) -> list[dict]:
+            return [{"resume": h.rid, "place": h.place,
+                     "quotes": [{"line": cards[h.rid].original[n], "quote": text[h.rid][n]} for n in h.lines]} for h in hits]
+        found = look(q, private, skills, years) if q.complete or q.terms else look(q, {}, {})
+        other = nearby(q, private, skills, years, load_taxonomy()[1]) if q.complete and not fits(q, found.hits) else []
+        return {"terms": [t.name for t in q.terms], "any_of": q.any_of, "at_work": q.at_work, "without": [t.name for t in q.without],
+                "without_at_work": q.without_at_work, "min_years": q.min_years, "max_years": q.max_years, "pool": len(cards),
+                "mentions": shown(found.hits), "unsure": shown(found.unsure), "left_out": shown(found.left_out),
+                "nearby": [{"change": x.change, "question": x.question, "terms": [t.name for t in x.asks.terms], "any_of": x.asks.any_of,
+                            "people": x.people} for x in other]}

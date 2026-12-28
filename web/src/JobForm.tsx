@@ -1,6 +1,6 @@
 import { type KeyboardEvent, useEffect, useId, useState } from "react";
 import { api } from "./api";
-import type { JobItem, JobPosting, Needs } from "./api-types";
+import type { JobItem, JobPosting, Needs, Personal } from "./api-types";
 import { useWords } from "./i18n";
 import { problemText } from "./task";
 import { eitherOf } from "./ui";
@@ -45,6 +45,20 @@ function Skills({ label, value, known, onChange, add: hint }: { label: string; v
   );
 }
 
+/** A posting that asks for a sex or an age: HR should see it before anybody else does. */
+export function PersonalNote({ items }: { items: Personal[] }) {
+  const w = useWords().t.match.personal;
+  if (!items.length) return null;
+  const kinds = (["sex", "age"] as const).filter((k) => items.some((x) => x.kind === k)).map((k) => w.kinds[k]);
+  return (
+    <div role="note" className="mt-4 rounded-sheet border border-no px-4 py-3">
+      <p className="font-medium text-no">{w.title(kinds.join(w.and))}</p>
+      <ul className="mt-1">{[...new Set(items.map((x) => x.text))].map((x) => <li key={x} className="break-words text-small">“{x.replace(/^[-•*]\s*/, "")}”</li>)}</ul>
+      <p className="mt-2 text-small text-soft">{w.advice}</p>
+    </div>
+  );
+}
+
 const number = (x: string) => (x === "" ? null : Number(x));
 
 export function JobForm({ job, onDone, onCancel }: { job?: JobPosting; onDone: (job: JobPosting) => void; onCancel: () => void }) {
@@ -55,6 +69,7 @@ export function JobForm({ job, onDone, onCancel }: { job?: JobPosting; onDone: (
   const [openings, setOpenings] = useState(job?.openings ?? null);
   const [state, setState] = useState<JobItem["state"]>(job?.state ?? "open");
   const [needs, setNeeds] = useState<Needs | null>(job?.needs ?? null);       // null: the posting was not read yet
+  const [personal, setPersonal] = useState<Personal[]>(job?.personal ?? []);
   const [known, setKnown] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -74,6 +89,7 @@ export function JobForm({ job, onDone, onCancel }: { job?: JobPosting; onDone: (
   const read = () => run(async () => {
     const found = await api.readPosting(text);
     setNeeds(found.needs);
+    setPersonal(found.personal);
     if (found.title) setTitle((old) => old.trim() || found.title!);             // never over what HR typed
   });
   const save = () => run(async () => {
@@ -87,6 +103,7 @@ export function JobForm({ job, onDone, onCancel }: { job?: JobPosting; onDone: (
       <label className="block"><span className="text-small text-soft">{w.postingText}</span>
         <textarea className="field max-h-96 min-h-48 w-full" required minLength={20} maxLength={20000} value={text} onChange={(e) => setText(e.target.value)} /></label>
       <button type="button" className={needs ? "press-text py-2" : "press-main"} disabled={busy || !longEnough} onClick={read}>{needs ? w.readAgain : w.readPosting}</button>
+      <PersonalNote items={personal.filter((x) => text.includes(x.text))} />
       {!needs && !longEnough && <p className="text-small text-soft">{w.pasteFirst}</p>}
       <label className="block"><span className="text-small text-soft">{w.jobTitle}</span>
         <input className="field w-full" required minLength={2} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></label>

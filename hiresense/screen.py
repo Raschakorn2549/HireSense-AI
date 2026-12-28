@@ -20,6 +20,7 @@ from datetime import date
 from typing import Literal
 
 from hiresense.baseline import _ABBREVIATION_RES, _DEGREES, _MONTH, _OPEN, _RANGE, _point
+from hiresense.fair import without_ages
 from hiresense.find import Term, Use, best, term_uses, uses
 from hiresense.judge import private_view
 from hiresense.match import DEGREE_RANK, _month_index
@@ -423,7 +424,7 @@ def read_posting(text: str, taxonomy: dict[str, dict]) -> Requirements:
             need = either([Term(taxonomy[m.skill]["canonical"], m.skill) for m in group])
             (nice if kind == "nice" else must)[need] = None
         if kind == "must":
-            if low is None and (y := _YEARS.search(row)):
+            if low is None and (y := _YEARS.search(without_ages(row))):
                 low, high = float(y.group(1)), float(y.group(2)) if y.group(2) else None
             level = next((lv for lv, th in _THAI_DEGREE if th in row), None) or degree_level(row)
             if level:

@@ -579,6 +579,42 @@ def test_a_skill_question_needs_no_model_and_names_everyone(start):
     assert api.get(f"/tasks/{nobody}").json()["result"]["mentions"] == []
 
 
+def test_a_search_says_who_it_left_out_and_what_else_to_ask(start):
+    api = start(work=False)
+
+    def ask(text):
+        return api.get(f"/tasks/{api.post('/ask', json={'question': text}).json()['task']}").json()["result"]
+    r = ask("Who has not used Docker?")
+    assert (r["method"], r["terms"], r["without"], r["pool"]) == ("words", [], ["Docker"], 3)
+    assert [m["resume"] for m in r["mentions"]] == ["R-001", "R-003"] and [m["resume"] for m in r["left_out"]] == ["R-002"]
+    lines = {x["no"]: x["text"] for x in api.get("/resumes/R-002").json()["lines"]}
+    shown = next(m for m in r["left_out"] if m["resume"] == "R-002")["quotes"]
+    assert shown and all(lines[q["line"]] == q["quote"] for q in shown)
+    old = ask("Docker, 40+ years")
+    assert (old["mentions"], old["min_years"], old["max_years"]) == ([], 40, None)
+    wider = next(x for x in old["nearby"] if x["change"] == "years")
+    assert len(ask(wider["question"])["mentions"]) == wider["people"] == 1
+    everyone = ask("Who has 0 to 50 years of experience?")
+    assert {m["place"] for m in everyone["mentions"]} == {None} and not everyone["terms"]
+
+
+def test_the_closest_passages_are_shown_as_they_are(api):
+    r = run(api, "/ask", {"question": "Who has used COBOL?", "nearby": True})["result"]
+    assert r["method"] == "near" and r["answers"] and [a["resume"] for a in r["answers"]] == r["searched"] and not r["mentions"]
+    for a in r["answers"]:
+        lines = {x["no"]: x for x in api.get(f"/resumes/{a['resume']}").json()["lines"]}
+        assert a["quotes"] and all(lines[q["line"]]["text"].startswith(q["quote"]) and lines[q["line"]]["seen_as"] for q in a["quotes"])
+
+
+def test_a_posting_that_asks_for_a_sex_or_an_age_is_told_to_hr(api):
+    text = "Analyst\nRequirements\n- Female, age 22-35\n- 2 years of experience with SQL"
+    read = api.post("/postings", json={"text": text}).json()
+    told = [{"kind": "sex", "text": "- Female, age 22-35"}, {"kind": "age", "text": "- Female, age 22-35"}]
+    assert read["personal"] == told and read["needs"]["min_years"] == 2
+    job = api.post("/jobs", json={"title": "Analyst", "text": text, "needs": read["needs"]}).json()
+    assert job["personal"] == told and api.get("/jobs/job-001").json()["personal"] == []
+
+
 def test_an_answer_from_before_step_6_7_still_opens(api):
     old = api.service.queue.add_done("ask", {"question": "x"}, {"question": "x", "searched": ["R-001"], "answers": []})
     assert api.get(f"/tasks/{old}").json()["result"]["method"] == "model"

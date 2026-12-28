@@ -16,16 +16,24 @@ export type ApprovalRequest = {
 
 export type AskRequest = {
   question: string;
+  nearby?: boolean;
 };
 
 export type AskResult = {
   question: string;
-  method: "words" | "model";
+  method: "words" | "model" | "near";
   terms: string[];
   any_of: boolean;
   at_work: boolean;
+  without: string[];
+  without_at_work: boolean;
+  min_years: number | null;
+  max_years: number | null;
   pool: number;
   mentions: Mention[];
+  unsure: Mention[];
+  left_out: Mention[];
+  nearby: Nearby[];
   searched: string[];
   answers: Candidate[];
 };
@@ -160,6 +168,7 @@ export type JobPosting = {
   counts: Record<string, number>;
   text: string;
   needs: Needs;
+  personal: Personal[];
 };
 
 export type JobRequest = {
@@ -178,7 +187,7 @@ export type LetterRequest = {
 export type Mention = {
   resume: string;
   quotes: Citation[];
-  place: "work" | "other" | "learning";
+  place: "work" | "other" | "learning" | null;
 };
 
 export type Message = {
@@ -194,6 +203,14 @@ export type MessageRequest = {
 export type MessageResult = {
   thread: string;
   status: "done" | "waiting";
+};
+
+export type Nearby = {
+  change: "any" | "fewer" | "years" | "without" | "related";
+  question: string;
+  terms: string[];
+  any_of: boolean;
+  people: number;
 };
 
 export type Needs = {
@@ -220,9 +237,15 @@ export type Part = {
   detail: string;
 };
 
+export type Personal = {
+  kind: "sex" | "age";
+  text: string;
+};
+
 export type PostingRead = {
   title: string | null;
   needs: Needs;
+  personal: Personal[];
 };
 
 export type PostingRequest = {

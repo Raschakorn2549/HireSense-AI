@@ -36,7 +36,7 @@ export const api = {
   skills: () => call<string[]>("/skills"),
   candidates: (job: string) => call<Screened[]>(`/jobs/${job}/candidates`),
   decide: (job: string, resume: string, decision: DecisionRequest) => call<DecisionRequest>(`/jobs/${job}/candidates/${resume}`, decision, "PUT"),
-  ask: (question: string) => call<Accepted>("/ask", { question }),
+  ask: (question: string, nearby = false) => call<Accepted>("/ask", { question, nearby }),
   resumes: () => call<ResumeItem[]>("/resumes"),
   resume: (id: string) => call<Resume>(`/resumes/${id}`),
   readProfile: (id: string) => call<Accepted>(`/resumes/${id}/profile`, {}),

@@ -8,7 +8,7 @@ import pytest
 import yaml
 
 from hiresense.agent_tools import load_jobs
-from hiresense.find import Term, ask, best, search, uses, word_uses
+from hiresense.find import Term, ask, best, look, nearby, phrase, search, uses, word_uses
 from hiresense.judge import private_view
 from hiresense.pdf_text import Line, ResumeText, extract
 from hiresense.questions import RAG, load_corpus, read_jsonl
@@ -44,8 +44,9 @@ def test_questions_that_only_name_skills(text, terms, work):
 
 
 @pytest.mark.parametrize("text", [
-    "Who has built Power BI dashboards?", "Who has not used Docker?", "ใครไม่เคยใช้ Docker", "Who has 5 years of Python?",
-    "Who has worked as a Nurse?", "Who has a Master's degree?", "Who is the best candidate?", "Who can go abroad?",
+    "Who has built Power BI dashboards?", "Who has built Power BI dashboards but not in Tableau?", "ใครอายุ 25 ปี",
+    "Who is under 35 years old?", "Who has worked 3 years as a Nurse?", "Not only Docker but Python", "Python and SQL or R, not Java",
+    "Python not Python", "Who can not go abroad?", "Who has worked as a Nurse?", "Who has a Master's degree?", "Who is the best candidate?", "Who can go abroad?",
     "Who has worked as a Data Analyst and knows Excel?", "Who has used Docker and Kubernetes or AWS?", "who?",
     "ใครพูดภาษาญี่ปุ่นได้"])
 def test_questions_that_ask_for_more_go_to_the_model(text):
@@ -127,6 +128,57 @@ def test_all_or_any(corpus):
     both, either = ask("Who has used Docker and Kubernetes?", T), ask("Who has used Docker or Kubernetes?", T)
     assert [(h.rid, h.place, h.lines) for h in search(both, r, skills)] == [("R-002", "other", (1, 2))]
     assert [h.rid for h in search(either, r, skills)] == ["R-001", "R-002"]
+
+
+# ---- what must not be there, and years of work -------------------------------------------------------------------
+
+@pytest.mark.parametrize("text, terms, without, low, high", [
+    ("Python not Java", ["Python"], ["Java"], None, None), ("Python but not Java or PHP", ["Python"], ["Java", "PHP"], None, None),
+    ("not Java but Python", ["Python"], ["Java"], None, None), ("Who has not used Docker?", [], ["Docker"], None, None),
+    ("ใครใช้ Python แต่ไม่ใช้ Java", ["Python"], ["Java"], None, None), ("Python ไม่เอา Java", ["Python"], ["Java"], None, None),
+    ("ใครไม่เคยใช้ Docker", [], ["Docker"], None, None), ("ใครใช้ Docker ได้หรือไม่", ["Docker"], [], None, None),
+    ("Who isn't familiar with Docker?", [], ["Docker"], None, None), ("COBOL not Qlik Sense", ["COBOL"], ["Qlik Sense"], None, None),
+    ("SQL 3+ years", ["SQL"], [], 3, None), ("Python without Java, 3+ years", ["Python"], ["Java"], 3, None),
+    ("Who has 5 years of Python?", ["Python"], [], 5, None), ("Who has 2-5 years of experience?", [], [], 2, 5),
+    ("less than 2 years of experience, Excel", ["Microsoft Excel"], [], None, 2), ("Python 3 ปีขึ้นไป", ["Python"], [], 3, None),
+    ("ใครมีประสบการณ์อย่างน้อย 3 ปี และใช้ SQL", ["SQL"], [], 3, None), ("SQL ไม่เกิน 2 ปี", ["SQL"], [], None, 2),
+    ("SQL ประสบการณ์ไม่น้อยกว่า 3 ปี", ["SQL"], [], 3, None)])
+def test_what_is_left_out_and_years(text, terms, without, low, high):
+    q = ask(text, T)
+    assert q.complete and ([t.name for t in q.terms], [t.name for t in q.without], q.min_years, q.max_years) == (terms, without, low, high)
+    assert ask(phrase(q), T) == q                               # what a button asks is what it says
+
+
+def test_who_is_left_out_is_told(corpus):
+    r = {"R-001": resume(("experience", "Used Docker")), "R-002": resume(("experience", "Used Docker"), ("skills", "Java")),
+         "R-003": resume(("experience", "Used Docker"), ("summary", "Keen to learn Java.")), "R-004": resume(("skills", "Java"))}
+    skills = {k: uses(v, T) for k, v in r.items()}
+    found = look(ask("Docker not Java", T), r, skills)
+    assert [h.rid for h in found.hits] == ["R-001", "R-003"]    # who wants to learn it does not have it
+    assert [(h.rid, h.lines) for h in found.left_out] == [("R-002", (2,))]
+    assert [h.rid for h in search(ask("Docker, but not used Java at work", T), r, skills)] == ["R-001", "R-002", "R-003"]
+    timed = look(ask("Docker, 2 to 3 years", T), r, skills, {"R-001": 2.0, "R-002": None, "R-003": 3.1, "R-004": 2.5})
+    assert ([h.rid for h in timed.hits], [h.rid for h in timed.unsure]) == (["R-001"], ["R-002"])
+
+
+def test_wider_questions_say_how_many_they_find(corpus):
+    _, cards = corpus
+    private, skills = {r: c.private for r, c in cards.items()}, {r: c.skills for r, c in cards.items()}
+    worked = {r: years(c.spans, TODAY) for r, c in cards.items()}
+    seen = set()
+    for text in ("Who has used Kubernetes and TensorFlow and React at work?", "Docker, 40+ years", "Who has used COBOL?", "Docker and COBOL",
+                 "Python not Python3 or SQL or Git or Docker or Excel or Java or Statistics", "Who has used Tally at work?"):
+        q = ask(text, T)
+        for n in nearby(q, private, skills, worked, T):
+            seen.add(n.change)
+            again = ask(n.question, T)
+            hits = look(again, private, skills, worked).hits
+            assert again == n.asks != q and n.people > 0
+            assert n.people == sum(h.place == "work" or h.place in ("other", None) and not again.at_work for h in hits)
+    assert {"any", "fewer", "years"} <= seen
+    r = {"R-001": resume(("experience", "Reports in Looker"))}
+    near = nearby(ask("Who has used Tableau?", T), r, {k: uses(v, T) for k, v in r.items()}, {}, T)
+    assert [(n.change, n.question, n.people) for n in near] == [("related", "Who has used Looker?", 1)]
 
 
 # ---- who it is ------------------------------------------------------------------------------------------------

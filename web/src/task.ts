@@ -36,9 +36,9 @@ export function useTask(id: number | null, every = 700): { task: Task | null; lo
 }
 
 const questions = new Map<number, string>();
-/** Searches every resume and opens the answer's page. */
-export async function searchPool(question: string) {
-  const { task } = await api.ask(question);
+/** `nearby`: the passages closest in meaning. Else searches every resume. Opens the answer's page. */
+export async function searchPool(question: string, nearby = false) {
+  const { task } = await api.ask(question, nearby);
   questions.set(task, question);
   location.hash = address("ask", null, task);
 }

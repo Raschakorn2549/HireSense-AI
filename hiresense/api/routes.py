@@ -29,6 +29,7 @@ from hiresense.api.engine import Engine, Models
 from hiresense.api.people import People
 from hiresense.api.tasks import DB_DOWN, Queue, QueueFull, ThreadHasTask, Worker, log
 from hiresense.chunk import section_chunks
+from hiresense.fair import personal
 from hiresense.find import ask as read_question
 from hiresense.judge import private_view
 from hiresense.pdf_text import ResumeText, extract
@@ -127,6 +128,10 @@ def needs_of(spec: dict | None) -> s.Needs:
     r = screen.requirements(spec, load_taxonomy()[1])
     return s.Needs(required=[t.name for t in r.required], preferred=[t.name for t in r.preferred], min_years=r.min_years,
                    max_years=r.max_years, min_degree=r.min_degree, fields=list(r.fields))
+
+
+def personal_of(posting: str) -> list[s.Personal]:
+    return [s.Personal(kind=p.kind, text=p.text) for p in personal(posting)]
 
 
 def spec_of(title: str, needs: s.Needs, old: dict | None = None) -> dict:
@@ -303,7 +308,7 @@ def make_router(service: Service) -> APIRouter:
     def read_posting(body: s.PostingRequest) -> s.PostingRead:
         """The title and requirements a pasted posting seems to state, for HR to correct. Stores nothing."""
         n = screen.read_posting(body.text, load_taxonomy()[1])
-        return s.PostingRead(title=screen.posting_title(body.text), needs=s.Needs(required=[t.name for t in n.required][:30], preferred=[t.name for t in n.preferred][:30],
+        return s.PostingRead(title=screen.posting_title(body.text), personal=personal_of(body.text), needs=s.Needs(required=[t.name for t in n.required][:30], preferred=[t.name for t in n.preferred][:30],
                        min_years=n.min_years, max_years=n.max_years, min_degree=n.min_degree, fields=list(n.fields)[:20]))
 
     @r.post("/jobs", status_code=201)
@@ -357,7 +362,7 @@ def make_router(service: Service) -> APIRouter:
     @r.get("/jobs/{job_id}")
     def get_job(job_id: JobId) -> s.JobPosting:
         row = one(jobs + "WHERE id = %s", job_id, "job")
-        return s.JobPosting.model_validate(row | {"needs": needs_of(row["spec"])})
+        return s.JobPosting.model_validate(row | {"needs": needs_of(row["spec"]), "personal": personal_of(row["text"])})
 
     @r.post("/jobs/{job_id}/ranking", status_code=202)
     def rank(job_id: JobId, body: s.RankingRequest) -> s.Accepted:
@@ -379,13 +384,13 @@ def make_router(service: Service) -> APIRouter:
 
     @r.post("/ask", status_code=202)
     def ask(body: s.AskRequest) -> s.Accepted:
-        """A question that only names skills is answered here, from every resume. The others go to the model."""
+        """A question about skills and years of work is answered here, from every resume. The others go to the model."""
+        if body.nearby:
+            return s.Accepted(task=add("ask", {"question": body.question, "nearby": True}))
         asked = read_question(body.question, load_taxonomy()[1])
         if not asked.complete:
             return s.Accepted(task=add("ask", {"question": body.question}))
-        pool, mentions = service.people.find(asked)
-        result = s.AskResult(question=body.question, method="words", terms=[t.name for t in asked.terms], any_of=asked.any_of,
-                             at_work=asked.at_work, pool=pool, mentions=mentions, searched=[], answers=[])
+        result = s.AskResult(question=body.question, method="words", searched=[], answers=[], **service.people.find(asked))
         return s.Accepted(task=service.queue.add_done("ask", {"question": body.question}, result.model_dump(mode="json")))
 
     # ---- F4: the assistant ----

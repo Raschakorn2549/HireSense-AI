@@ -2,8 +2,9 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "./api";
 import type { JobItem, JobPosting, Needs, Screened } from "./api-types";
 import { Candidates } from "./Candidates";
+import { rememberJob } from "./AddToJob";
 import { useWords } from "./i18n";
-import { JobForm } from "./JobForm";
+import { JobForm, PersonalNote } from "./JobForm";
 import { useName, usePeople } from "./people";
 import { Failed } from "./Resumes";
 import { Review } from "./Review";
@@ -214,6 +215,9 @@ function OneJob({ id, side, pool, review, person }: { id: string; side: string[]
   useEffect(loadPeople, [loadPeople]);
 
   const posting = job && typeof job === "object" ? job : null;
+  useEffect(() => {
+    if (posting && posting.state !== "closed") rememberJob(posting.id);
+  }, [posting?.id, posting?.state]);
   const about = posting && (
     <>
       <section className="mt-4">
@@ -252,6 +256,7 @@ function OneJob({ id, side, pool, review, person }: { id: string; side: string[]
       {posting && !editing && (
         <>
           <h1 className="mt-2 text-balance text-title font-semibold tracking-tight sm:mt-4 lg:text-hero">{posting.title}</h1>
+          <PersonalNote items={posting.personal} />
           <State job={posting} hired={Array.isArray(people) ? people.filter((x) => x.status === "hired").length : posting.counts.hired ?? 0} onChange={setJob} />
           {isWide() ? about : (
             // One fold on a narrow screen: the candidates come below.

@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StringConstraints
 
 from hiresense.agent_tools import JOB_ID, RESUME_ID
 from hiresense.api.engine import DEFAULT_TOP
+from hiresense.find import Change
 from hiresense.schema import Degree, Extraction
 
 Place = Literal["work", "other", "learning"]
@@ -58,20 +59,38 @@ class Candidate(BaseModel):
 
 
 class Mention(Candidate):
-    place: Place = Field(description="work: in the work history. other: elsewhere, e.g. a skills list. "
-                                     "learning: only as something they learn or say they lack.")
+    place: Place | None = Field(description="work: in the work history. other: elsewhere, e.g. a skills list. "
+                                     "learning: only as something they learn or say they lack. null: the question names nothing to look for.")
+
+
+class Nearby(BaseModel):
+    """Another question, one step wider, that somebody does fit. HR chooses it."""
+    change: Change = Field(description="any: one of the terms is enough. fewer: without one of them. years, without: that "
+                                       "condition is dropped. related: a related skill instead of one that was asked for.")
+    question: str
+    terms: list[str]
+    any_of: bool
+    people: int
 
 
 class AskResult(BaseModel):
     question: str
-    method: Literal["words", "model"] = Field(default="model", description=(
+    method: Literal["words", "model", "near"] = Field(default="model", description=(
         "words: every resume was searched for `terms`, and `mentions` is everyone. "
-        "model: a model read the closest passages; `answers` may be incomplete."))
+        "model: a model read the closest passages; `answers` may be incomplete. "
+        "near: `answers` are the closest passages themselves; nobody checked that they fit."))
     terms: list[str] = Field(default=[], description="The skills or names the question names.")
     any_of: bool = Field(default=False, description="One of the terms is enough.")
     at_work: bool = Field(default=False, description="The question asks for use in a job.")
+    without: list[str] = Field(default=[], description="None of these may be named.")
+    without_at_work: bool = Field(default=False, description="They may be named, but not in a job.")
+    min_years: float | None = Field(default=None, description="Years of work, all jobs together.")
+    max_years: float | None = None
     pool: int = Field(default=0, description="Resumes searched for the terms.")
     mentions: list[Mention] = Field(default=[], description="Everyone who names the terms, work first.")
+    unsure: list[Mention] = Field(default=[], description="They fit, but their years of work could not be read.")
+    left_out: list[Mention] = Field(default=[], description="They would fit, but name one of `without`, on these lines.")
+    nearby: list[Nearby] = Field(default=[], description="Only when nobody fits.")
     searched: list[str] = Field(description="The resumes whose passages the model read, best first.")
     answers: list[Candidate] = Field(description="Empty: no resume shows every condition.")
 
@@ -239,14 +258,21 @@ class Needs(BaseModel):
     fields: list[text(1, 100)] = Field(max_length=20, description="Fields of study the posting names. Shown, not checked.")
 
 
+class Personal(BaseModel):
+    kind: Literal["sex", "age"]
+    text: str = Field(description="The line of the posting that asks for it.")
+
+
 class PostingRead(BaseModel):
     title: str | None
     needs: Needs
+    personal: list[Personal] = Field(description="Where the posting says which sex or age it wants. Never used to compare people.")
 
 
 class JobPosting(JobItem):
     text: str
     needs: Needs
+    personal: list[Personal]
 
 
 class Check(BaseModel):
@@ -314,6 +340,7 @@ class RankingRequest(Request):
 
 class AskRequest(Request):
     question: text(3, 300)
+    nearby: StrictBool = Field(default=False, description="Show the passages closest in meaning instead of an answer.")
 
 
 class MessageRequest(Request):

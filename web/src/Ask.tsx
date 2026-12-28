@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
-import type { AskResult, Candidate, Mention } from "./api-types";
+import type { AskResult, Candidate, Mention, Nearby } from "./api-types";
+import { AddToJob, ChooseJob, JobChoice } from "./AddToJob";
 import { useWords } from "./i18n";
 import { About, HideNames, Who } from "./people";
 import { useOpenResume } from "./ResumeDrawer";
@@ -30,11 +31,11 @@ function Search({ id }: { id: number }) {
     if (done && !isWide()) showDesk();
   }, [done !== null]);
 
-  const ask = async (words: string) => {
+  const ask = async (words: string, nearby = false) => {
     setSending(true);
     setProblem(null);
     try {
-      await searchPool(words);
+      await searchPool(words, nearby);
     } catch (e) {
       setText(words);
       setProblem(problemText(e, t));
@@ -48,7 +49,7 @@ function Search({ id }: { id: number }) {
         value={text} onChange={setText} onSend={() => ask(text.trim())} blocked={busy} />}
       desk={
         <DeskSide label={t.ask.title}>
-          {done ? <Found result={done} onAsk={ask} /> : busy ? <Sheet><Writing widths={[25, 90, 70]} /></Sheet> : null}
+          {done ? <JobChoice><Found result={done} onAsk={ask} /></JobChoice> : busy ? <Sheet><Writing widths={[25, 90, 70]} /></Sheet> : null}
         </DeskSide>
       }>
       <a href={address("resumes")} className="press-text self-start py-2 text-small">{t.resumes.all}</a>
@@ -78,8 +79,13 @@ function Person({ person: { resume, quotes } }: { person: Candidate }) {
   const open = useOpenResume();
   return (
     <li className="py-5">
-      <h4><button type="button" className="press-text text-left text-lead" onClick={() => open({ resume, lines: quotes.map((q) => q.line) })}><Who id={resume} /></button></h4>
-      <About id={resume} />
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1.5">
+        <div className="min-w-0">
+          <h4><button type="button" className="press-text text-left text-lead" onClick={() => open({ resume, lines: quotes.map((q) => q.line) })}><Who id={resume} /></button></h4>
+          <About id={resume} />
+        </div>
+        <AddToJob resume={resume} />
+      </div>
       <ul className="mt-2 space-y-1">
         {quotes.slice(0, QUOTES).map((q, i) => (
           <li key={i}>
@@ -126,40 +132,82 @@ function Mentions({ mentions }: { mentions: Mention[] }) {
 }
 
 const Nobody = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="m-auto max-w-sm py-16 text-center">
-    <p className="text-balance text-lead font-semibold">{title}</p>
+  <div className="mx-auto max-w-sm py-8 text-center">
+    <h2 className="text-balance text-lead font-semibold">{title}</h2>
     <p className="mt-3 text-soft">{children}</p>
   </div>
 );
 
 const useTerms = () => {
   const { t } = useWords();
-  return (x: AskResult) => x.terms.join(x.any_of ? t.ask.or : t.ask.and);
+  return (x: Pick<AskResult, "terms" | "any_of">) => x.terms.join(x.any_of ? t.ask.or : t.ask.and);
 };
 
-function Found({ result: x, onAsk }: { result: AskResult; onAsk: (question: string) => void }) {
+/** What was asked besides the skills: nobody has to guess how the question was read. */
+const useLimits = () => {
+  const w = useWords().t.ask;
+  return (x: AskResult) => [
+    x.without.length > 0 && (x.without_at_work ? w.withoutAtWork : w.without)(x.without.join(w.or)),
+    (x.min_years !== null || x.max_years !== null) && w.worked(x.min_years, x.max_years),
+  ].filter(Boolean).join(" · ");
+};
+
+/** Nobody fits: what could be asked instead, and how many would fit then. HR chooses, nothing widens by itself. */
+function Wider({ result: x, onAsk }: { result: AskResult; onAsk: (question: string, nearby?: boolean) => void }) {
+  const w = useWords().t.ask;
+  const terms = useTerms();
+  const label = (n: Nearby) => (n.change === "years" ? w.anyYears : n.change === "without" ? w.alsoWith(x.without.join(w.or)) : n.change === "any" ? w.oneOf(terms(n)) : n.change === "related" ? w.related(terms(n)) : w.only(terms(n)));
+  return (
+    <section className="mt-6 rounded-sheet bg-paper px-6 py-5 text-left shadow-sheet">
+      <h3 className="font-semibold">{w.wider}</h3>
+      <ul className="mt-1">
+        {x.nearby.map((n) => (
+          <li key={n.question}><button type="button" className="press-text py-1.5 text-left" onClick={() => onAsk(n.question)}>{label(n)}</button> <span className="whitespace-nowrap text-small text-soft">{w.people(n.people)}</span></li>
+        ))}
+        <li className="mt-2 border-t border-line pt-2 first:mt-0 first:border-0"><button type="button" className="press-text py-1.5 text-left" onClick={() => onAsk(x.question, true)}>{w.closest}</button>
+          <span className="block text-small text-soft">{w.closestNote}</span></li>
+      </ul>
+    </section>
+  );
+}
+
+function Found({ result: x, onAsk }: { result: AskResult; onAsk: (question: string, nearby?: boolean) => void }) {
   const w = useWords().t.ask;
   const terms = useTerms()(x);
+  const limits = useLimits()(x);
   if (x.method === "words") {
-    if (!x.mentions.length) return (
-      <Nobody title={w.noWord(terms)}>
-        {w.noWordHint(x.pool)}
-        {x.terms.length > 1 && (
-          <span className="mt-4 block">{w.askOne}
-            {x.terms.map((name) => <button key={name} type="button" className="press-text mx-auto block py-1" onClick={() => onAsk(`Who has used ${name}${x.at_work ? " at work" : ""}?`)}>{name}</button>)}
-          </span>
-        )}
-      </Nobody>
-    );
     const work = at(x.mentions, "work").length;
+    const plain = x.mentions.filter((m) => m.place === null);
+    const n = x.terms.length ? work + (x.at_work ? 0 : at(x.mentions, "other").length) : plain.length;
+    const several = limits !== "" || x.terms.length > 1;
+    const rest = x.mentions.length + x.unsure.length > 0;
     return (
       <>
-        <h2 className="text-title font-semibold">{x.at_work ? w.foundAtWork(work, terms) : w.foundAny(work + at(x.mentions, "other").length, terms)}</h2>
-        <HideNames />
+        {n > 0 || rest ? <h2 className="text-title font-semibold">{!x.terms.length ? w.foundFit(n) : (x.at_work ? w.foundAtWork : w.foundAny)(n, terms)}</h2>
+          : <Nobody title={several ? w.nobodyFits : w.noWord(terms)}>{several ? w.nobodyHint(x.pool) : w.noWordHint(x.pool)}</Nobody>}
+        {(n > 0 || rest) && limits && <p className="mt-1">{limits}</p>}
+        {n === 0 && <Wider result={x} onAsk={onAsk} />}
+        {rest && <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6"><ChooseJob /><HideNames /></div>}
+        {plain.length > 0 && <Group title={w.fits} people={plain} />}
         <Mentions mentions={x.mentions} />
+        <Group title={w.unsure(x.unsure.length)} note={w.unsureNote} people={x.unsure} />
+        {x.left_out.length > 0 && (
+          <details className="mt-8 border-t border-line pt-4">
+            <summary className="press-text w-fit cursor-pointer py-1">{w.leftOut(x.left_out.length, x.without.join(w.or))}</summary>
+            <Group title={w.leftOutTitle} note={w.leftOutNote} people={x.left_out} />
+          </details>
+        )}
       </>
     );
   }
+  if (x.method === "near") return (
+    <>
+      <h2 className="text-title font-semibold">{w.nearTitle(x.answers.length)}</h2>
+      <p className="mt-2 font-medium">{w.nearNote}</p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6"><ChooseJob /><HideNames /></div>
+      <Group title={w.nearest} people={x.answers} />
+    </>
+  );
   // A model read a part of the resumes: whoever it named is a start, never "everyone".
   const answered = new Set(x.answers.map((a) => a.resume));
   const others = x.mentions.filter((m) => !answered.has(m.resume));
@@ -167,7 +215,7 @@ function Found({ result: x, onAsk }: { result: AskResult; onAsk: (question: stri
     <>
       <h2 className="text-title font-semibold">{x.answers.length ? w.modelFound(x.answers.length) : w.modelNobody}</h2>
       <p className="mt-2 font-medium">{w.incomplete}</p>
-      <HideNames />
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6"><ChooseJob /><HideNames /></div>
       <Group title={w.modelNamed} people={x.answers} />
       {others.length > 0 && (
         <section className="mt-12 border-t border-line pt-8">
@@ -185,13 +233,24 @@ function How({ result: x }: { result: AskResult }) {
   const w = useWords().t.ask;
   const open = useOpenResume();
   const terms = useTerms()(x);
+  const limits = useLimits()(x);
+  if (x.method === "words") return (
+    <div className="pt-4">
+      <p role="status">{x.terms.length ? w.howWords(terms, x.pool) : w.howAll(x.pool)}</p>
+      {limits && <p className="mt-3">{w.andAlso}: <span className="font-medium">{limits}</span></p>}
+      <ul className="mt-3 list-disc space-y-1 pl-5 text-soft marker:text-soft">
+        {(x.min_years !== null || x.max_years !== null) && <li>{w.yearsNote(x.terms.length > 0)}</li>}
+        {x.without.length > 0 && <li>{w.withoutNote}</li>}
+        {x.terms.length > 0 && <li>{w.otherWords}</li>}
+      </ul>
+    </div>
+  );
   return (
     <div className="pt-4">
-      <p role="status">{x.method === "words" ? w.howWords(terms, x.pool) : w.howModel}</p>
-      {x.method === "words" && <p className="mt-3 text-soft">{w.otherWords}</p>}
+      <p role="status">{x.method === "near" ? w.howNear : w.howModel}</p>
       {x.searched.length > 0 && (
         <>
-          <h2 className="mt-6 text-small text-soft">{w.searched}</h2>
+          <h2 className="mt-6 text-small text-soft">{x.method === "near" ? w.nearest : w.searched}</h2>
           <ul className="mt-1">
             {x.searched.map((id) => <li key={id}><button type="button" className="press-text py-1 text-left" onClick={() => open({ resume: id })}><Who id={id} /></button></li>)}
           </ul>

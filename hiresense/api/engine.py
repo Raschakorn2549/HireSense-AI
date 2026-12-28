@@ -29,6 +29,7 @@ from hiresense.embed import Embedder
 from hiresense.find import ask as read_question
 from hiresense.judge import JudgeError, judge, private_view
 from hiresense.match import TfidfMatcher, fit, resume_doc
+from hiresense.pdf_text import heading_section
 from hiresense.profile import read_profile
 from hiresense.store_pg import EMBED, ThreadBusy, index_missing, index_resume, load_pool, load_resumes, pg_agent
 from hiresense.taxonomy import load_taxonomy
@@ -153,12 +154,19 @@ class Engine:
         _, pool, lines, _ = self._load()
         question = job.payload["question"]
         passages = [pool.chunks[c] for c in pool.retriever.search(question, pool.k)]
+        asked = self.people.find(read_question(question, load_taxonomy()[1]))
+        if job.payload.get("nearby"):
+            # HR chose to see what comes closest in meaning. No model reads it, so nothing is claimed about it.
+            near: dict[str, dict[int, str]] = {}
+            for c in passages:
+                text = {x.no: x.text for x in pool.resumes[c.rid].lines}
+                near.setdefault(c.rid, {}).update({lines[c.rid][n]: text[n] for n in range(c.first, c.last + 1)
+                                                    if n in text and not heading_section(text[n])})
+            return {**asked, "question": question, "method": "near", "mentions": [], "unsure": [], "left_out": [], "searched": list(near),
+                    "answers": [{"resume": rid, "quotes": [{"line": n, "quote": q} for n, q in sorted(x.items())]} for rid, x in near.items()]}
         found, context = answer(pool.readers.answer, "ask", question, passages, pool.resumes)
         # The model read ten passages. Everyone who names the skill is listed beside its answer.
-        asked = read_question(question, load_taxonomy()[1])
-        read, mentions = self.people.find(asked) if asked.terms else (len(pool.resumes), [])
-        return {"question": question, "method": "model", "terms": [t.name for t in asked.terms], "any_of": asked.any_of,
-                "at_work": asked.at_work, "pool": read, "mentions": mentions, "searched": list(context.order),
+        return {**asked, "question": question, "method": "model", "searched": list(context.order),
                 "answers": [{"resume": rid, "quotes": [{"line": lines[rid][n], "quote": q} for n, q in found.quotes[rid]]}
                             for rid in found.resumes]}
 
