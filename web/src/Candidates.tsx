@@ -5,7 +5,7 @@ import { useWords, type Words } from "./i18n";
 import { HideNames, usePeople, Who } from "./people";
 import { useOpenResume } from "./ResumeDrawer";
 import { Upload } from "./Resumes";
-import { address, comparing, poolOf } from "./route";
+import { address, comparing, poolOf, reviewing } from "./route";
 import { isOut, NEXT, REASONS, STAGES, type Status, tone } from "./stages";
 import { problemText } from "./task";
 import { eitherOf, More, Sheet } from "./ui";
@@ -17,12 +17,12 @@ const MOST = 3;                                                // side by side; 
 const MAX = "max";                                             // the filter "not above the highest number of years"
 
 const passes = (x: Screened, f: Filter) => x.status !== null && (f === "all" || (f === "active" ? !isOut(x.status) : x.status === f));
-const has = (c: Check) => c.state === "met" || c.state === "listed";
-const keyOf = (c: Check) => `${c.kind}:${c.name}`;
+export const has = (c: Check) => c.state === "met" || c.state === "listed";
+export const keyOf = (c: Check) => `${c.kind}:${c.name}`;
 const degreeName = (value: string, t: Words) => (value ? t.resumes.degrees[value as keyof typeof t.resumes.degrees] : t.match.degree);
 
 /** What a check found, in words that stand on their own: a sign alone had to be looked up. */
-function told(c: Check, t: Words): string {
+export function told(c: Check, t: Words): string {
   const s = t.match.state;
   if (c.kind === "years") return c.state === "unknown" ? s.yearsUnread : c.state === "missing" ? s.fewYears(c.value) : t.match.worked(c.value);
   if (c.kind === "degree") return c.state === "unknown" ? s.degreeUnread : c.state === "missing" ? s.lowDegree(degreeName(c.value, t)) : degreeName(c.value, t);
@@ -47,7 +47,7 @@ function CheckButton({ check, onShow }: { check: Check; onShow: (lines: number[]
 const small = "min-h-10 rounded-full border px-3 text-small font-medium transition-colors duration-200 sm:min-h-8";
 
 /** Where somebody stands: the usual next step is one press away, the others are behind the status itself. */
-function Stage({ person, onDecide }: { person: Screened; onDecide: (d: DecisionRequest) => void }) {
+export function Stage({ person, onDecide }: { person: Screened; onDecide: (d: DecisionRequest) => void }) {
   const w = useWords().t.match;
   const [open, setOpen] = useState(false);
   const { status, applied, reason } = person;
@@ -107,9 +107,33 @@ function Note({ person, onDecide }: { person: Screened; onDecide: (d: DecisionRe
   );
 }
 
-type Shared = { onDecide: (person: Screened, d: DecisionRequest) => Promise<boolean>; onInvite: (resume: string) => void; inviting: boolean; maxYears: number | null };
+export type People = (change: (old: Screened[] | "failed" | null) => Screened[] | "failed" | null) => void;
 
-function About({ person, maxYears }: { person: Screened; maxYears: number | null }) {
+/** Stores a decision. It shows at once and is taken back if it could not be stored. */
+export function useDecide(job: string, setPeople: People) {
+  const { t } = useWords();
+  const { reload } = usePeople();
+  const [problem, setProblem] = useState<string | null>(null);
+  const decide = async (person: Screened, d: DecisionRequest) => {
+    const put = (x: Partial<Screened>) => setPeople((old) => (Array.isArray(old) ? old.map((p) => (p.resume === person.resume ? { ...p, ...x } : p)) : old));
+    setProblem(null);
+    put({ applied: d.applied, status: d.status, reason: d.reason ?? (d.status === person.status ? person.reason : ""), note: d.note ?? person.note });
+    try {
+      await api.decide(job, person.resume, d);
+      reload();
+      return true;
+    } catch (e) {
+      put({ applied: person.applied, status: person.status, reason: person.reason, note: person.note });
+      setProblem(problemText(e, t, t.saveFailed));
+      return false;
+    }
+  };
+  return { decide, problem };
+}
+
+type Shared = { job: string; onDecide: (person: Screened, d: DecisionRequest) => Promise<boolean>; onInvite: (resume: string) => void; inviting: boolean; maxYears: number | null };
+
+export function About({ person, maxYears }: { person: Screened; maxYears: number | null }) {
   const { t } = useWords();
   return (
     <p className="text-small text-soft">
@@ -123,7 +147,7 @@ function About({ person, maxYears }: { person: Screened; maxYears: number | null
 }
 
 /** One person in a few lines: what is not complete is named, the rest is one press away. */
-function Row({ person, picked, full, onPick, onDecide, onInvite, inviting, maxYears }: Shared & { person: Screened; picked: boolean; full: boolean; onPick: () => void }) {
+function Row({ job, person, picked, full, onPick, onDecide, onInvite, inviting, maxYears }: Shared & { person: Screened; picked: boolean; full: boolean; onPick: () => void }) {
   const { t } = useWords();
   const w = t.match;
   const open = useOpenResume();
@@ -172,6 +196,7 @@ function Row({ person, picked, full, onPick, onDecide, onInvite, inviting, maxYe
             {list(w.preferred, nice)}
             <Note person={person} onDecide={(d) => onDecide(person, d)} />
             <p className="mt-1">{invite} <span className="text-small text-soft">{w.inviteNote}</span></p>
+            <a className="press-text block w-fit py-1.5 text-small" href={reviewing(job, null, person.resume)}>{w.review.beside}</a>
             <a className="press-text inline-block py-1.5 text-small" href={address("resumes", person.resume)}>{w.allAbout}</a>
           </div>
         )}
@@ -199,13 +224,13 @@ function download(name: string, text: string) {
 
 const chip = (on: boolean) => `min-h-10 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-small transition-colors duration-200 sm:min-h-9 ${on ? "border-ink bg-ink text-paper" : "border-line bg-paper hover:border-soft"}`;
 
-type Props = { id: string; job: JobPosting | null; people: Screened[]; setPeople: (change: (old: Screened[] | "failed" | null) => Screened[] | "failed" | null) => void; onReload: () => void; side: string[]; pool: boolean };
+type Props = { id: string; job: JobPosting | null; people: Screened[]; setPeople: People; onReload: () => void; side: string[]; pool: boolean };
 
 /** Two lists of the same people: the candidates of this job, and everyone else in the pool. */
 export function Candidates({ id, job, people, setPeople, onReload, side, pool }: Props) {
   const { t } = useWords();
   const w = t.match;
-  const { hideNames, reload } = usePeople();
+  const { hideNames } = usePeople();
   const [filter, setFilter] = useState<Filter>("active");
   // Whoever was just moved stays in sight until another filter is chosen: a reason or a note comes next.
   const [touched, setTouched] = useState<string[]>([]);
@@ -231,22 +256,12 @@ export function Candidates({ id, job, people, setPeople, onReload, side, pool }:
     else if (picked.length) document.getElementById(`row-${picked[0]}`)?.scrollIntoView({ block: "center" });
   }, [together]);
 
-  // Shown at once, taken back if it could not be stored.
+  const { decide: store, problem: refused } = useDecide(id, setPeople);
   const decide = async (person: Screened, d: DecisionRequest) => {
-    const put = (x: Partial<Screened>) => setPeople((old) => (Array.isArray(old) ? old.map((p) => (p.resume === person.resume ? { ...p, ...x } : p)) : old));
-    setProblem(null);
-    put({ applied: d.applied, status: d.status, reason: d.reason ?? (d.status === person.status ? person.reason : ""), note: d.note ?? person.note });
     setTouched((old) => [...old, person.resume]);
-    try {
-      await api.decide(id, person.resume, d);
-      reload();
-      if (!person.status !== !d.status) setMoved({ person, text: (d.status ? w.wasAdded : w.wasTakenOff)(person.resume) });
-      return true;
-    } catch (e) {
-      put({ applied: person.applied, status: person.status, reason: person.reason, note: person.note });
-      setProblem(problemText(e, t, t.saveFailed));
-      return false;
-    }
+    const ok = await store(person, d);
+    if (ok && !person.status !== !d.status) setMoved({ person, text: (d.status ? w.wasAdded : w.wasTakenOff)(person.resume) });
+    return ok;
   };
   const invite = async (resume: string) => {
     setInviting(true);
@@ -265,15 +280,18 @@ export function Candidates({ id, job, people, setPeople, onReload, side, pool }:
     const now = people.find((x) => x.resume === person.resume);
     if (now && await decide(now, { applied: person.applied, status: person.status, ...(person.reason && { reason: person.reason }) })) setMoved(null);
   };
-  const shared = { onDecide: decide, onInvite: invite, inviting, maxYears };
-  const failed = problem && <p role="alert" className="mt-4 text-no">{problem}</p>;
-  if (together) return <>{failed}<Compare job={id} people={side.flatMap((x) => people.find((p) => p.resume === x) ?? [])} {...shared} /></>;
+  const shared = { job: id, onDecide: decide, onInvite: invite, inviting, maxYears };
+  const failed = (problem ?? refused) && <p role="alert" className="mt-4 text-no">{problem ?? refused}</p>;
+  if (together) return <>{failed}<Compare people={side.flatMap((x) => people.find((p) => p.resume === x) ?? [])} {...shared} /></>;
 
   const wanted = words.trim().toLowerCase();
   const meets = (x: Screened) => needs.every((n) => (n === MAX ? x.years !== null && maxYears !== null && x.years <= maxYears : x.checks.some((c) => keyOf(c) === n && has(c))));
   const candidates = people.filter((x) => x.status !== null);
   const rest = people.filter((x) => x.status === null);
   const mine = pool ? rest : candidates;
+  // One after the other: the new ones, or those of the status that is chosen.
+  const inTurn: Status = filter !== "active" && filter !== "all" && filter in NEXT ? filter : "new";
+  const turns = pool ? 0 : candidates.filter((x) => x.status === inTurn).length;
   const filters: Filter[] = ["active", ...STAGES.filter((s) => s === filter || candidates.some((x) => x.status === s)), ...(candidates.some((x) => isOut(x.status)) ? ["all" as const] : [])];
   const shown = mine.filter((x) => (pool || passes(x, filter) || touched.includes(x.resume)) && meets(x) && `${x.resume} ${hideNames ? "" : (x.name ?? "")} ${x.title ?? ""}`.toLowerCase().includes(wanted));
   const toggle = (list: string[], x: string) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
@@ -311,6 +329,7 @@ export function Candidates({ id, job, people, setPeople, onReload, side, pool }:
         <h2 role="status" className="font-semibold">{w.everyone(shown.length, mine.length)}</h2>
         <input type="search" value={words} onChange={(e) => setWords(e.target.value)} aria-label={t.people.find} placeholder={t.people.find} className="field w-full sm:w-72" />
       </div>
+      {turns > 0 && <a href={reviewing(id, inTurn)} className={`${inTurn === "new" ? "press-main" : "press border border-line bg-paper hover:border-soft"} mt-3 self-start`}>{w.review.start[inTurn]!(turns)}</a>}
       {/* One line that scrolls sideways on a phone, so that the people come sooner. */}
       {!pool && filters.length > 2 && (
         <div className="-mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={w.filter}>
@@ -362,7 +381,7 @@ export function Candidates({ id, job, people, setPeople, onReload, side, pool }:
 }
 
 /** Two or three people, one requirement after the other. HR reads across; nothing is added up. */
-function Compare({ job, people, onDecide, onInvite, inviting, maxYears }: Shared & { job: string; people: Screened[] }) {
+function Compare({ job, people, onDecide, onInvite, inviting, maxYears }: Shared & { people: Screened[] }) {
   const { t } = useWords();
   const w = t.match;
   const open = useOpenResume();

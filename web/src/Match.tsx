@@ -6,13 +6,14 @@ import { useWords } from "./i18n";
 import { JobForm } from "./JobForm";
 import { useName, usePeople } from "./people";
 import { Failed } from "./Resumes";
-import { address, type Route } from "./route";
+import { Review } from "./Review";
+import { address, reviewing, type Route } from "./route";
 import { isOut, STAGES, type Status } from "./stages";
 import { problemText } from "./task";
 import { DeskSide, eitherOf, EmptyDesk, isWide, Opening, Sheet, Split, Writing } from "./ui";
 
-export function Match({ route: { item, people, pool } }: { route: Route }) {
-  return item === "new" ? <NewJob /> : item ? <OneJob key={item} id={item} side={people} pool={pool} /> : <AllJobs />;
+export function Match({ route: { item, people, pool, review } }: { route: Route }) {
+  return item === "new" ? <NewJob /> : item ? <OneJob key={item} id={item} side={review ? [] : people} pool={pool} review={review} person={review ? people[0] ?? null : null} /> : <AllJobs />;
 }
 
 function AllJobs() {
@@ -105,7 +106,7 @@ function Todo({ jobs }: { jobs: JobItem[] }) {
       {part(w.toApprove, waiting.flatMap((x) => x.actions.map((a) => ({
         key: `${x.thread}-${a.id}`, href: address("approvals", x.thread),
         text: a.kind === "send_email" ? t.emailTo(name(String(a.args.to)) ?? String(a.args.to)) : t.shortlistFor(String(a.args.job)) }))))}
-      {part(w.toDecide, toDecide.map((x) => ({ key: x.id, href: address("match", x.id), text: x.title, side: `${x.id} · ${w.undecided(count(x, "new"))}` })))}
+      {part(w.toDecide, toDecide.map((x) => ({ key: x.id, href: reviewing(x.id, "new"), text: x.title, side: `${x.id} · ${w.undecided(count(x, "new"))}` })))}
       {part(w.toClose, toClose.map((x) => ({ key: x.id, href: address("match", x.id), text: x.title, side: `${x.id} · ${w.hiredOf(count(x, "hired"), x.openings!)}` })))}
       {part(w.nobodyYet, nobody.map((x) => ({ key: x.id, href: address("match", x.id), text: x.title, side: x.id })))}
     </>
@@ -200,7 +201,7 @@ function State({ job, hired, onChange }: { job: JobPosting; hired: number; onCha
   );
 }
 
-function OneJob({ id, side, pool }: { id: string; side: string[]; pool: boolean }) {
+function OneJob({ id, side, pool, review, person }: { id: string; side: string[]; pool: boolean; review: Route["review"]; person: string | null }) {
   const { t } = useWords();
   const [job, setJob] = useState<JobPosting | "missing" | "failed" | null>(null);
   const [people, setPeople] = useState<Screened[] | "failed" | null>(null);
@@ -226,6 +227,9 @@ function OneJob({ id, side, pool }: { id: string; side: string[]; pool: boolean 
       </details>
     </>
   );
+  if (review && posting && Array.isArray(people)) {
+    return <Review key={review === "one" ? person : review} job={posting} people={people} setPeople={setPeople} stage={review === "one" ? null : review} id={person} />;
+  }
   return (
     <Split short label={t.nav.match} desk={
       <DeskSide label={t.match.candidates}>
