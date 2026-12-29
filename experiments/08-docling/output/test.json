@@ -1,0 +1,187 @@
+{
+ "split": "test",
+ "resumes": 40,
+ "model_calls": 67,
+ "seconds_docling": 1.21,
+ "job title + employer": {
+  "own": 1.0,
+  "docling": 0.983,
+  "xycut": 1.0,
+  "docling - own": [
+   -0.017,
+   -0.058,
+   0.0
+  ],
+  "xycut - own": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "job dates": {
+  "own": 1.0,
+  "docling": 1.0,
+  "xycut": 1.0,
+  "docling - own": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "xycut - own": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "degree + year": {
+  "own": 0.928,
+  "docling": 0.958,
+  "xycut": 1.0,
+  "docling - own": [
+   0.03,
+   -0.044,
+   0.107
+  ],
+  "xycut - own": [
+   0.072,
+   0.0,
+   0.167
+  ]
+ },
+ "subject + school": {
+  "own": 0.907,
+  "docling": 1.0,
+  "xycut": 1.0,
+  "docling - own": [
+   0.093,
+   0.02,
+   0.196
+  ],
+  "xycut - own": [
+   0.093,
+   0.02,
+   0.196
+  ]
+ },
+ "all facts": {
+  "own": 0.962,
+  "docling": 0.986,
+  "xycut": 1.0,
+  "docling - own": [
+   0.024,
+   -0.004,
+   0.055
+  ],
+  "xycut - own": [
+   0.038,
+   0.009,
+   0.077
+  ]
+ },
+ "skills": {
+  "own": 0.979,
+  "docling": 0.978,
+  "xycut": 0.981,
+  "docling - own": [
+   -0.001,
+   -0.005,
+   0.0
+  ],
+  "xycut - own": [
+   0.002,
+   0.0,
+   0.005
+  ]
+ },
+ "own": {
+  "blocks_in_the_right_section": 0.821,
+  "resumes_with_personal_data_shown": [],
+  "resumes_with_wrong_years_of_work": [
+   "X-B3-3",
+   "X-B3-4",
+   "X-B3-5",
+   "X-B3-6",
+   "X-B4-3",
+   "X-B4-4",
+   "X-B4-5",
+   "X-B4-6"
+  ],
+  "resumes_with_a_wrong_fact": [
+   "X-B3-4",
+   "X-C1-3",
+   "X-C1-4",
+   "X-C1-5",
+   "X-C1-6"
+  ]
+ },
+ "docling": {
+  "blocks_in_the_right_section": 0.844,
+  "resumes_with_personal_data_shown": [],
+  "resumes_with_wrong_years_of_work": [
+   "X-B3-6"
+  ],
+  "resumes_with_a_wrong_fact": [
+   "X-B3-6",
+   "X-C1-5",
+   "X-C1-6"
+  ]
+ },
+ "xycut": {
+  "blocks_in_the_right_section": 0.959,
+  "resumes_with_personal_data_shown": [],
+  "resumes_with_wrong_years_of_work": [],
+  "resumes_with_a_wrong_fact": []
+ },
+ "all facts by layout": {
+  "A1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "A2": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "A3": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "B1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "B2": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "B3": [
+   0.917,
+   0.958,
+   1.0
+  ],
+  "B4": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "C1": [
+   0.76,
+   0.917,
+   1.0
+  ],
+  "C2": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "D1": [
+   1.0,
+   1.0,
+   1.0
+  ]
+ }
+}

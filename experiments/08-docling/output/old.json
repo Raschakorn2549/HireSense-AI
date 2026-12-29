@@ -1,0 +1,122 @@
+{
+ "split": "old",
+ "resumes": 50,
+ "model_calls": 28,
+ "seconds_docling": 1.25,
+ "job title + employer": {
+  "own": 1.0,
+  "docling": 1.0,
+  "xycut": 1.0,
+  "docling - own": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "xycut - own": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "job dates": {
+  "own": 1.0,
+  "docling": 0.988,
+  "xycut": 1.0,
+  "docling - own": [
+   -0.012,
+   -0.037,
+   0.0
+  ],
+  "xycut - own": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "degree + year": {
+  "own": 1.0,
+  "docling": 1.0,
+  "xycut": 1.0,
+  "docling - own": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "xycut - own": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "subject + school": {
+  "own": 1.0,
+  "docling": 1.0,
+  "xycut": 1.0,
+  "docling - own": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "xycut - own": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "all facts": {
+  "own": 1.0,
+  "docling": 0.996,
+  "xycut": 1.0,
+  "docling - own": [
+   -0.004,
+   -0.011,
+   0.0
+  ],
+  "xycut - own": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "skills": {
+  "own": 0.99,
+  "docling": 0.99,
+  "xycut": 0.99,
+  "docling - own": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "xycut - own": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "own": {
+  "blocks_in_the_right_section": null,
+  "resumes_with_personal_data_shown": [],
+  "resumes_with_wrong_years_of_work": [],
+  "resumes_with_a_wrong_fact": []
+ },
+ "docling": {
+  "blocks_in_the_right_section": null,
+  "resumes_with_personal_data_shown": [],
+  "resumes_with_wrong_years_of_work": [
+   "R-020",
+   "R-023",
+   "R-041",
+   "R-083",
+   "R-116"
+  ],
+  "resumes_with_a_wrong_fact": [
+   "R-116"
+  ]
+ },
+ "xycut": {
+  "blocks_in_the_right_section": null,
+  "resumes_with_personal_data_shown": [],
+  "resumes_with_wrong_years_of_work": [],
+  "resumes_with_a_wrong_fact": []
+ }
+}

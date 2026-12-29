@@ -1,0 +1,184 @@
+{
+ "split": "dev",
+ "resumes": 20,
+ "model_calls": 0,
+ "seconds_docling": 1.23,
+ "job title + employer": {
+  "own": 0.954,
+  "docling": 1.0,
+  "xycut": 1.0,
+  "docling - own": [
+   0.046,
+   0.0,
+   0.125
+  ],
+  "xycut - own": [
+   0.046,
+   0.0,
+   0.125
+  ]
+ },
+ "job dates": {
+  "own": 0.985,
+  "docling": 1.0,
+  "xycut": 1.0,
+  "docling - own": [
+   0.015,
+   0.0,
+   0.051
+  ],
+  "xycut - own": [
+   0.015,
+   0.0,
+   0.051
+  ]
+ },
+ "degree + year": {
+  "own": 0.875,
+  "docling": 0.958,
+  "xycut": 1.0,
+  "docling - own": [
+   0.083,
+   -0.077,
+   0.261
+  ],
+  "xycut - own": [
+   0.125,
+   0.0,
+   0.28
+  ]
+ },
+ "subject + school": {
+  "own": 0.939,
+  "docling": 0.98,
+  "xycut": 0.98,
+  "docling - own": [
+   0.041,
+   0.0,
+   0.136
+  ],
+  "xycut - own": [
+   0.041,
+   0.0,
+   0.136
+  ]
+ },
+ "all facts": {
+  "own": 0.943,
+  "docling": 0.987,
+  "xycut": 0.996,
+  "docling - own": [
+   0.044,
+   0.0,
+   0.097
+  ],
+  "xycut - own": [
+   0.053,
+   0.009,
+   0.104
+  ]
+ },
+ "skills": {
+  "own": 0.969,
+  "docling": 0.969,
+  "xycut": 0.969,
+  "docling - own": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "xycut - own": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "own": {
+  "blocks_in_the_right_section": 0.803,
+  "resumes_with_personal_data_shown": [],
+  "resumes_with_wrong_years_of_work": [
+   "X-B3-1",
+   "X-B3-2",
+   "X-B4-1",
+   "X-B4-2"
+  ],
+  "resumes_with_a_wrong_fact": [
+   "X-B3-1",
+   "X-B3-2",
+   "X-C1-1",
+   "X-C1-2",
+   "X-D1-1"
+  ]
+ },
+ "docling": {
+  "blocks_in_the_right_section": 0.858,
+  "resumes_with_personal_data_shown": [],
+  "resumes_with_wrong_years_of_work": [
+   "X-B4-2"
+  ],
+  "resumes_with_a_wrong_fact": [
+   "X-C1-1",
+   "X-D1-1"
+  ]
+ },
+ "xycut": {
+  "blocks_in_the_right_section": 0.967,
+  "resumes_with_personal_data_shown": [],
+  "resumes_with_wrong_years_of_work": [],
+  "resumes_with_a_wrong_fact": [
+   "X-D1-1"
+  ]
+ },
+ "all facts by layout": {
+  "A1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "A2": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "A3": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "B1": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "B2": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "B3": [
+   0.636,
+   1.0,
+   1.0
+  ],
+  "B4": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "C1": [
+   0.857,
+   0.929,
+   1.0
+  ],
+  "C2": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "D1": [
+   0.941,
+   0.941,
+   0.941
+  ]
+ }
+}

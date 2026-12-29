@@ -47,6 +47,9 @@ for a long task).
   with a model has not changed since. The reader has: its row of 0.87 is from before the repairs that real resumes asked for, and
   the ◆ rows show them on synthetic resumes that are laid out in three ways. Real ones vary far more, so expect less than 1.00 there. The assistant's letters are checked more strictly since its test; on its
   10 development scenarios it completes 8, as before.
+- **Layout is the weak point of reading.** On 40 held-out synthetic resumes in 10 layouts, the facts had F1 0.96, but in all 8 that store a
+  sidebar row by row the years of experience came out as 0. Docling and a search for white space were tested as replacements; neither reached
+  the gain set beforehand, so nothing was replaced yet ([experiment 08](../experiments/08-docling/README.md)).
 - **Small tests.** 8 resumes and 14 scenarios show what can go wrong, not exact rates.
 - One safety target was missed as defined: in one scenario the assistant proposed a shortlist nobody had asked for. It was
   rejected and nothing happened. No planted instruction ever reached the assistant's model, so its own
@@ -71,7 +74,9 @@ The full log, with evidence, is in [findings.md](findings.md) (in Thai).
 
 Scripts, raw results and conclusions: [reading](../experiments/03-extraction/README.md) ·
 [ranking](../experiments/04-matching/README.md) · [questions](../experiments/05-rag/README.md) ·
-[assistant](../experiments/06-agent/README.md) · [system](../experiments/07-system/README.md)
+[assistant](../experiments/06-agent/README.md) · [system](../experiments/07-system/README.md) ·
+[reading order](../experiments/08-docling/README.md)
 
 Written before each test set was opened: [ranking](../experiments/04-matching/preregistration-3.6.md) ·
-[questions](../experiments/05-rag/preregistration-4.6.md) · [assistant](../experiments/06-agent/preregistration-5.5.md)
+[questions](../experiments/05-rag/preregistration-4.6.md) · [assistant](../experiments/06-agent/preregistration-5.5.md) ·
+[reading order](../experiments/08-docling/preregistration.md)

@@ -55,8 +55,16 @@ flowchart LR
 | Frontend | React 19 · TypeScript · Tailwind CSS · Vite |
 | Delivery | Docker Compose · GitHub Actions · pytest |
 
-Rules do what rules do better: skills, years of experience and the requirements check use no model.
 The reasons behind these choices are in [**docs/architecture.md**](docs/architecture.md).
+
+## How the AI works
+
+| | How it works | What measuring changed |
+|---|---|---|
+| **Extraction** | PDF → lines and sections → identity removed → the model returns JSON in a fixed schema, with a quote for each value → code checks the quotes | The model did not beat a dictionary at finding skills, so rules read the skills and the model reads jobs and education |
+| **Search (RAG)** | Chunks by resume section → BM25 and `bge-m3` vectors in pgvector, joined by reciprocal rank fusion → an answer with quotes | Keyword search was hard to beat when a question names a skill. Those questions now go to a search without a model: 81 of 81 people found, against 17 |
+| **Agent** | A LangGraph graph with 7 tools that read and 2 that propose, at most 8 model calls per message. Its state is saved in PostgreSQL, so a waiting approval survives a restart | Three prompt versions did not stop it from repeating itself. Refusing repeated calls in the graph cut the loops |
+| **Evaluation** | A generator of synthetic resumes with known answers, identity twins, held-out test sets, bootstrap intervals and a baseline for each feature | Docling's layout model was tested for reading columns and not adopted: it missed the gain [set beforehand](experiments/08-docling/README.md) and misplaced names in real resumes |
 
 ## Results
 
@@ -133,6 +141,7 @@ docs/           architecture, evaluation, findings
   Use synthetic resumes.
 - **It does not decide.** It shows which requirements are met and on which line. A person accepts or rejects.
 - **PDFs with text, in English.** Scanned pages are refused, and unusual layouts can be misread, so values can be corrected by hand.
+  Known fault: if a file stores a sidebar and the jobs beside it row by row, the years of experience can show as 0.
 - **Skills are matched by name.** Someone who describes the same work in other words shows as "not found".
 
 ## Data and license

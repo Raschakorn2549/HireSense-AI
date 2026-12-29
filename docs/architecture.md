@@ -52,6 +52,8 @@ All three run in [Ollama](https://ollama.com) on a 6 GB graphics card.
 
 ## Known limits
 
+- **Two columns stored row by row are mixed.** The jobs can then land under another heading, and the years of experience, which come from
+  the dates in that section, show as 0. [Experiment 08](../experiments/08-docling/README.md) compares two ways to fix this.
 - **No login.** Every port is bound to `127.0.0.1`. Do not put it on a network.
 - **Deleting a resume leaves traces**: conversations and approved letters that mention the person, and the model's answer cache.
 - **The assistant searches 10 passages at a time** and can miss people. The job page and the search by skill cover every resume.
